@@ -201,6 +201,23 @@ select.auto+.sel-btn{border-color:var(--gold);background:var(--warn)}
 .rw-dt{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
 .rw-del{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#ef4444;font-size:1.1rem;cursor:pointer;box-shadow:none;padding:0;margin:0}
 .rw-del:active{background:rgba(239,68,68,.12)}
+.rw-cf{position:absolute;inset:0;z-index:5;background:rgba(5,12,9,.55);display:flex;align-items:center;justify-content:center;padding:20px;border-radius:inherit}
+.rw-cfb{background:var(--card);color:var(--tx);border-radius:16px;padding:18px 16px 14px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center}
+.rw-cfb b{display:block;font-size:1.05rem;margin-bottom:6px}
+.rw-cfb p{margin:0 0 14px;color:var(--mut);font-size:.92rem;line-height:1.4}
+.rw-cfb div{display:flex;gap:8px}
+.rw-cfb button{flex:1;margin:0;padding:11px 8px;border-radius:12px;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:none;width:auto}
+.rw-cfb .no{border:1.5px solid var(--line);background:var(--card);color:var(--tx)}
+.rw-cfb .ya{border:1.5px solid #dc2626;background:#dc2626;color:#fff}
+.rw-all{flex:1 1 100%!important;border-color:#dc2626!important;color:#dc2626!important}
+.rw-act{flex-wrap:wrap}
+.rw-mt{padding:10px 16px 12px;border-bottom:1px solid var(--line);flex:none}
+.rw-mt .l{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--mut);margin-bottom:6px}.rw-mt .l b{color:var(--tx)}
+.rw-mt .rbar{height:8px;border-radius:6px;background:var(--soft);overflow:hidden}.rw-mt .rbar i{display:block;height:100%;width:0;background:var(--ac);border-radius:6px}
+.rw-mt.w .rbar i{background:#f59e0b}.rw-mt.d .rbar i{background:#dc2626}
+.rw-mt .pn{display:none;margin-top:8px;font-size:.85rem;font-weight:700;line-height:1.35;color:#b91c1c}.rw-mt.w .pn,.rw-mt.d .pn{display:block}
+.rw-ft{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:var(--soft);color:var(--ac);font-size:.72rem;font-weight:800}
+.rw-act .rw-cb{flex:1 1 100%;padding:0 2px 2px}.rw-cb{display:flex;align-items:center;gap:8px;padding:2px 14px 0;font-size:.85rem;color:var(--mut);flex:none}.rw-cb input{width:18px;height:18px;margin:0;accent-color:var(--ac);appearance:auto;-webkit-appearance:checkbox;box-shadow:none}
 .rw-kos{padding:26px 14px;text-align:center;color:var(--mut)}
 .rw-act{display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--line);flex:none}
 .rw-act button{flex:1;margin:0;padding:11px 8px;border:1.5px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:none;width:auto}
@@ -426,7 +443,7 @@ var pelaksanaan=
   F("kota","Kota/kabupaten (untuk surat)",{val:"Jember"})+F("tsurat","Tanggal surat",{type:"date"});
 var berkas='<div class="chips">'+
   [["n1s","N1 &ndash; Pengantar Nikah Calon Suami","1 lembar"],["n1i","N1 &ndash; Pengantar Nikah Calon Istri","1 lembar"],["n2","N2 &ndash; Permohonan Kehendak Nikah","1 lembar"],["n4","N4 &ndash; Persetujuan Calon Pengantin","1 lembar"],["n5","N5 &ndash; Surat Izin Orang Tua","Otomatis, hanya untuk calon pengantin &lt; 21 tahun"],["status","Surat Pernyataan Status","2 lembar: suami &amp; istri, ditempel materai"],["data","Surat Pernyataan Data Calon Suami, Istri, Wali &amp; Saksi","1 lembar, perlu data saksi lengkap"],["wali","Surat Pernyataan Wali Nikah","1 lembar, hanya untuk wali nasab"],["sptjm","SPTJM Catin (Kurang 10 Hari Kerja)","1 lembar, untuk akad kurang dari 10 hari kerja, ditempel materai"],["ktp","Lampiran Fotocopy KTP","1 lembar: KTP yang diunggah otomatis dipotong rapi"]].map(function(x){
-    return '<label class="chip"><input type="checkbox" id="c_'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></label>'}).join("")+'<div class="chipact"><button type="button" id="selAll">Pilih semua berkas</button><button type="button" id="selNone">Kosongkan</button></div><div class="ktpm" id="pilihHint"></div><div class="prev nd" id="n5info"><b class="pgt">Peringatan!</b><div id="cekList"></div></div><div class="f w" id="kertas_f"><label for="kertas">Ukuran kertas</label><select id="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option></select></div></div>';
+    return '<label class="chip"><input type="checkbox" id="c_'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></label>'}).join("")+'<div class="chipact"><button type="button" id="selAll">Pilih semua berkas</button><button type="button" id="selNone">Kosongkan</button></div><label class="chip" style="margin-top:10px"><input type="checkbox" id="simpanFoto"><span>Simpan foto KTP di riwayat<small>Opsional. Foto ikut tersimpan di perangkat ini bersama data pendaftar</small></span></label><div class="ktpm" id="pilihHint"></div><div class="prev nd" id="n5info"><b class="pgt">Peringatan!</b><div id="cekList"></div></div><div class="f w" id="kertas_f"><label for="kertas">Ukuran kertas</label><select id="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option></select></div></div>';
 
 $("form").innerHTML=
   sec(1,"👨 Data Calon Suami","Beserta wilayah asal",couple("s",true))+
@@ -646,12 +663,9 @@ function saveKtp(p,im,box){
   var r=cropKtp(im);KTPIMG[p]=r;KTPSRC[p]={im:im};
   var pv=$(p+"_ktp_pv");if(!pv){pv=document.createElement("img");pv.id=p+"_ktp_pv";pv.className="ktpv";pv.alt="Hasil potongan KTP";box.parentNode.appendChild(pv)}
   pv.src=r.url;
-  var bt=$(p+"_ktp_adj");if(!bt){bt=document.createElement("button");bt.type="button";bt.id=p+"_ktp_adj";
-    bt.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
-    bt.textContent="\u2702\ufe0f Atur potongan foto";bt.onclick=function(){openCrop(p)};pv.parentNode.appendChild(bt)}
   var bw=$(p+"_ktp_warp");if(!bw){bw=document.createElement("button");bw.type="button";bw.id=p+"_ktp_warp";
     bw.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
-    bw.textContent="\uD83D\uDCD0 Luruskan 4 sudut";bw.onclick=function(){openWarp(p)};pv.parentNode.appendChild(bw)}}
+    bw.textContent="\u2702\ufe0f Atur potong foto";bw.onclick=function(){openWarp(p)};pv.parentNode.appendChild(bw)}}
 /* atur potongan manual: geser sudut/kotak, atau pakai foto utuh */
 function openCrop(p){
   var src=KTPSRC[p];if(!src)return;
@@ -755,12 +769,14 @@ function openWarp(p){
   var k=1;
   function sizeC(){k=Math.min((window.innerWidth-20)/SW,(window.innerHeight-250)/SH,900/SW);cv.width=Math.round(SW*k);cv.height=Math.round(SH*k)}
   sizeC();
+  var bg=document.createElement("canvas");bg.width=cv.width;bg.height=cv.height;
+  (function(){var g=bg.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(sc,0,0,bg.width,bg.height)})();   /* foto diperkecil sekali saja, bukan tiap gerakan jari */
   var cx=cv.getContext("2d"),pvw=document.createElement("canvas"),lp=document.createElement("canvas");
   lp.width=lp.height=112;lp.style.cssText="position:absolute;top:10px;width:112px;height:112px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.6);display:none;pointer-events:none;z-index:2";
   function P(i){return [Q[i][0]*SW*k,Q[i][1]*SH*k]}
   var HR=15;
   function draw(){
-    cx.drawImage(sc,0,0,cv.width,cv.height);
+    cx.drawImage(bg,0,0);
     var pts=[0,1,2,3].map(P);
     cx.save();cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.moveTo(pts[0][0],pts[0][1]);for(var i=3;i>=0;i--)cx.lineTo(pts[i][0],pts[i][1]);cx.closePath();
     cx.fillStyle="rgba(0,0,0,.5)";cx.fill("evenodd");cx.restore();
@@ -774,23 +790,29 @@ function openWarp(p){
       cx.beginPath();cx.arc(pts[i][0],pts[i][1],HR+2.5,0,6.2832);cx.strokeStyle="#2b8cff";cx.lineWidth=2;cx.stroke()}}
   function loupe(x,y){var lg=lp.getContext("2d"),z=3,R=lp.width/2/(k*z);
     lg.fillStyle="#222";lg.fillRect(0,0,lp.width,lp.height);lg.drawImage(sc,x/k-R,y/k-R,2*R,2*R,0,0,lp.width,lp.height);
+    /* garis sisi persegi ikut tampil di lingkaran zoom supaya pojok presisi */
+    var hw=lp.width/2,pp=[0,1,2,3].map(P).map(function(q){return [(q[0]-x)*z+hw,(q[1]-y)*z+hw]});
+    lg.beginPath();lg.moveTo(pp[0][0],pp[0][1]);for(var u=1;u<4;u++)lg.lineTo(pp[u][0],pp[u][1]);lg.closePath();
+    lg.strokeStyle="#fff";lg.lineWidth=4.5;lg.stroke();lg.strokeStyle="#2b8cff";lg.lineWidth=2.5;lg.stroke();
     lg.strokeStyle="#ff3b30";lg.lineWidth=1.5;lg.beginPath();lg.moveTo(lp.width/2-14,lp.height/2);lg.lineTo(lp.width/2+14,lp.height/2);lg.moveTo(lp.width/2,lp.height/2-14);lg.lineTo(lp.width/2,lp.height/2+14);lg.stroke();
     lp.style.display="block";lp.style.left=(x<cv.width/2?"auto":"10px");lp.style.right=(x<cv.width/2?"10px":"auto")}
   function ptr(e){var b=cv.getBoundingClientRect();return [(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]}
   var drag=null;
   cv.onpointerdown=function(e){var q=ptr(e),pts=[0,1,2,3].map(P),best=-1,bd=1e9,i,d;
     for(i=0;i<4;i++){d=Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]);if(d<bd){bd=d;best=i}}
-    if(bd<=44){drag={t:"c",i:best}}
+    if(bd<=44){drag={t:"c",i:best,ox:pts[best][0]-q[0],oy:pts[best][1]-q[1]}}
     else{bd=1e9;best=-1;for(i=0;i<4;i++){var a=pts[i],b=pts[(i+1)%4];d=Math.hypot(q[0]-(a[0]+b[0])/2,q[1]-(a[1]+b[1])/2);if(d<bd){bd=d;best=i}}
       if(bd<=40)drag={t:"e",i:best,px:q[0],py:q[1]}}
     if(drag){cv.setPointerCapture(e.pointerId);e.preventDefault();if(drag.t==="c")loupe(pts[drag.i][0],pts[drag.i][1])}};
+  var rq=0,pt0=0;
+  function soon(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;draw();var n=Date.now();if(n-pt0>140){pt0=n;prev(true)}})}   /* gambar ulang maksimal sekali per frame; pratinjau ikut hidup saat digeser */
   function clamp01(v){return Math.max(0,Math.min(1,v))}
-  cv.onpointermove=function(e){if(!drag)return;var q=ptr(e),fx=clamp01(q[0]/(SW*k)),fy=clamp01(q[1]/(SH*k));
+  cv.onpointermove=function(e){if(!drag)return;var q=ptr(e),fx=clamp01((q[0]+(drag.ox||0))/(SW*k)),fy=clamp01((q[1]+(drag.oy||0))/(SH*k));
     if(drag.t==="c"){Q[drag.i]=[fx,fy];loupe(fx*SW*k,fy*SH*k)}
     else{var dx=(q[0]-drag.px)/(SW*k),dy=(q[1]-drag.py)/(SH*k),a=drag.i,b=(a+1)%4;
       var nax=Q[a][0]+dx,nay=Q[a][1]+dy,nbx=Q[b][0]+dx,nby=Q[b][1]+dy;
       if(nax>=0&&nax<=1&&nbx>=0&&nbx<=1&&nay>=0&&nay<=1&&nby>=0&&nby<=1){Q[a]=[nax,nay];Q[b]=[nbx,nby];drag.px=q[0];drag.py=q[1]}}
-    draw()};
+    soon()};
   cv.onpointerup=cv.onpointercancel=function(){drag=null;lp.style.display="none";prev()};
   /* ---- koreksi perspektif: persegi panjang hasil dipetakan ke 4 sudut di foto (homografi), sampel bilinear ---- */
   function warp(W,H){
@@ -812,7 +834,7 @@ function openWarp(p){
     return {por:por,long:Math.max(w,h)}}
   /* pratinjau kecil hasil luruskan */
   pvw.style.cssText="border-radius:6px;border:2px solid #fff;background:#222;max-width:100%";
-  function prev(){var d=dims(),lw=Math.min(300,Math.max(120,Math.round(d.long))),W=d.por?Math.round(lw*54/85.6):lw,H=d.por?lw:Math.round(lw*54/85.6);
+  function prev(fast){var d=dims(),lw=fast?150:Math.min(300,Math.max(120,Math.round(d.long))),W=d.por?Math.round(lw*54/85.6):lw,H=d.por?lw:Math.round(lw*54/85.6);
     var o=warp(W,H);pvw.width=W;pvw.height=H;pvw.getContext("2d").drawImage(o,0,0);pvw.style.width=Math.min(W,150)+"px";pvw.style.height="auto"}
   function close(){document.body.removeChild(ov)}
   function B(t,f,pri){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;
@@ -828,7 +850,7 @@ function openWarp(p){
   var wrap=document.createElement("div");wrap.style.cssText="position:relative;display:flex;justify-content:center";wrap.appendChild(cv);wrap.appendChild(lp);
   var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:10px;color:#fff;font-size:12px";
   var lbl=document.createElement("span");lbl.textContent="Hasil setelah diluruskan:";row.appendChild(lbl);row.appendChild(pvw);
-  ov.appendChild(tx);ov.appendChild(wrap);ov.appendChild(row);ov.appendChild(bar);document.body.appendChild(ov);draw();prev()}
+  ov.appendChild(tx);ov.appendChild(wrap);ov.appendChild(row);ov.appendChild(bar);document.body.appendChild(ov);draw();setTimeout(function(){prev()},30)}
 /* ---------- upload KTP (OCR di browser) ---------- */
 (function(){
   var ocr=null,nikLabel=null,onProg=function(){};
@@ -1984,41 +2006,92 @@ function hSave(a){if(!store)return false;a=a.slice(0,HMAX);
 function hKey(v){var g=function(i){return String(v[i]||"").replace(/\s+/g," ").trim().toUpperCase()};
   return (g("s_nik")&&g("i_nik"))?g("s_nik")+"|"+g("i_nik"):g("s_nama")+"|"+g("i_nama")}
 function hRender(){var n=hLoad().length,e=$("riwN");if(e)e.textContent=n?String(n):""}
-function addRiwayat(){if(!store)return;var sn=V("s_nama"),sI=V("i_nama");if(!sn&&!sI)return;
-  var o=snapshot(false),r={k:hKey(o.v),t:Date.now(),s:sn,i:sI,v:o.v,c:o.c},a=hLoad().filter(function(x){return x.k!==r.k});
-  a.unshift(r);hSave(a);hRender()}
+/* ---- penyimpanan foto KTP riwayat (IndexedDB) + kuota 30 MB ---- */
+var HBUD=30*1024*1024,FDB=null;
+function fdb(){return FDB||(FDB=new Promise(function(ok,no){try{var q=indexedDB.open("nikahFoto",1);
+  q.onupgradeneeded=function(){q.result.createObjectStore("f")};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}}catch(e){no(e)}}))}
+function ftx(m,fn){return fdb().then(function(d){return new Promise(function(ok,no){var t=d.transaction("f",m),st=t.objectStore("f"),r=fn(st);
+  t.oncomplete=function(){ok(r&&r.result)};t.onerror=t.onabort=function(){no(t.error)}})})}
+function fPut(k,v){return ftx("readwrite",function(s){return s.put(v,k)})}
+function fGet(k){return ftx("readonly",function(s){return s.get(k)})}
+function fDel(k){return ftx("readwrite",function(s){return s.delete(k)})}
+function fClear(){return ftx("readwrite",function(s){return s.clear()})}
+function fKeys(){return ftx("readonly",function(s){return s.getAllKeys()})}
+function fPrune(){return fKeys().then(function(ks){var live={};hLoad().forEach(function(r){if(r.z)live[r.k]=1});
+  return Promise.all((ks||[]).filter(function(k){return !live[k]}).map(fDel))}).catch(function(){})}
+function hStat(a){a=a||hLoad();var u=0;a.forEach(function(r){u+=JSON.stringify(r).length+(r.z||0)});return{used:u,pct:Math.min(100,Math.round(u*100/HBUD)),raw:u*100/HBUD}}
+function mb(n){return (n/1048576).toFixed(1).replace(".",",")}
+function hPeringatan(){var st=hStat();if(st.raw>=90)toast((st.raw>=100?"Penyimpanan riwayat PENUH ":"Penyimpanan riwayat hampir penuh ")+"("+st.pct+"%). Buka Riwayat, lalu hapus data lama atau simpan cadangan.")}
+function addRiwayat(quiet){if(!store)return;var sn=V("s_nama"),sI=V("i_nama");if(!sn&&!sI)return;
+  var o=snapshot(false),r={k:hKey(o.v),t:Date.now(),s:sn,i:sI,v:o.v,c:o.c},a=hLoad(),old=null;
+  a=a.filter(function(x){if(x.k===r.k){old=x;return false}return true});
+  var foto=null,z=0;
+  if($("simpanFoto")&&$("simpanFoto").checked){foto={};for(var p in KTPIMG)if(KTPIMG[p]&&KTPIMG[p].url){foto[p]=KTPIMG[p];z+=KTPIMG[p].url.length}
+    if(!z)foto=null}
+  if(foto){var rest=hStat(a).used+JSON.stringify(r).length+z;
+    if(rest>HBUD){foto=null;z=0;toast("Penyimpanan riwayat penuh, foto KTP tidak ikut disimpan. Hapus data lama atau simpan cadangan dulu.")}}
+  if(foto){r.z=z}else if(old&&old.z){r.z=old.z}
+  a.unshift(r);hSave(a);hRender();
+  if(foto)fPut(r.k,foto).then(fPrune).catch(function(){var b=hLoad();b.forEach(function(x){if(x.k===r.k)x.z=0});hSave(b);hRender();toast("Foto KTP tidak dapat disimpan di browser ini.")});
+  else fPrune();
+  if(!quiet)setTimeout(hPeringatan,50)}
 function hTgl(t){var d=new Date(t),z=function(n){return("0"+n).slice(-2)};return d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear()+" · "+z(d.getHours())+"."+z(d.getMinutes())}
 function hMuat(r){
-  addRiwayat();                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
+  addRiwayat(true);                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
   Object.keys(KTPIMG).forEach(function(k){delete KTPIMG[k]});
   ["s","i","ay","ib","w"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_warp"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
   Array.prototype.forEach.call(document.querySelectorAll("#form input,#form textarea"),function(e){if(e.type==="checkbox"||e.type==="file")return;e.value=""});
-  restoreDraft({v:r.v,c:r.c,t:r.t});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
-  toast("Data "+(r.s||"-")+" & "+(r.i||"-")+" dimuat. Periksa kembali, lalu unggah KTP bila perlu.")}
+  function pasang(k){var c=Object.assign({},r.c||{});c.simpanFoto=!!k;
+    restoreDraft({v:r.v,c:c,t:r.t,k:k||undefined});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
+    toast("Data "+(r.s||"-")+" & "+(r.i||"-")+" dimuat."+(k?" Foto KTP ikut dimuat.":" Periksa kembali, lalu unggah KTP bila perlu."))}
+  if(r.z)fGet(r.k).then(function(k){pasang(k||null)}).catch(function(){pasang(null)});else pasang(null)}
+function rwKonfirm(o,jd,ket,ya,fn){var sh=o.querySelector(".sheet");if(!sh||sh.querySelector(".rw-cf"))return;
+  var c=document.createElement("div");c.className="rw-cf";
+  c.innerHTML='<div class="rw-cfb" role="alertdialog" aria-modal="true"><b>'+esc(jd)+'</b><p>'+esc(ket)+'</p><div><button type="button" class="no">Batal</button><button type="button" class="ya">'+esc(ya)+'</button></div></div>';
+  sh.style.position="relative";sh.appendChild(c);
+  c.addEventListener("click",function(e){e.stopPropagation();
+    if(e.target.closest(".ya")){fn();return}
+    if(e.target===c||e.target.closest(".no"))c.remove()})}
+function meterHtml(a){var st=hStat(a),cl=st.raw>=100?"d":st.raw>=90?"w":st.raw>=70?"w":"";if(st.raw>=90)cl="d";
+  return '<div class="rw-mt '+cl+'"><div class="l"><span>Penyimpanan riwayat</span><b>'+st.pct+'% &middot; '+mb(st.used)+' dari 30 MB</b></div><div class="rbar"><i style="width:'+st.pct+'%"></i></div><div class="pn">'+(st.raw>=100?'Penyimpanan PENUH. ':'Penyimpanan hampir penuh. ')+'Hapus riwayat lama atau simpan cadangan dulu.</div></div>'}
 function openRiwayat(){
   var old=document.getElementById("shov");if(old)old.remove();var a=hLoad();
   var o=document.createElement("div");o.id="shov";o.className="shov";o._btn={classList:{remove:function(){}}};
-  var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>Riwayat pendaftar</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div><div class="sh-list">';
+  var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>Riwayat pendaftar</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div>'+meterHtml(a)+'<div class="sh-list">';
   if(!a.length)h+='<div class="rw-kos">Belum ada riwayat.<br>Data tersimpan otomatis setiap berkas selesai dibuat.</div>';
-  a.forEach(function(r,i){h+='<div class="rw-row"><button type="button" class="rw-main" data-m="'+i+'"><span class="rw-nm">'+esc(r.s||"-")+' &amp; '+esc(r.i||"-")+'</span><span class="rw-dt">'+esc(hTgl(r.t))+'</span></button><button type="button" class="rw-del" data-d="'+i+'" aria-label="Hapus">&#128465;</button></div>'});
-  h+='</div><div class="rw-act"><button type="button" id="rwBak">Simpan cadangan</button><button type="button" id="rwPul">Pulihkan cadangan</button></div><input type="file" id="rwFile" accept=".json,application/json" hidden></div>';
+  a.forEach(function(r,i){h+='<div class="rw-row"><button type="button" class="rw-main" data-m="'+i+'"><span class="rw-nm">'+esc(r.s||"-")+' &amp; '+esc(r.i||"-")+'</span><span class="rw-dt">'+esc(hTgl(r.t))+(r.z?'<span class="rw-ft">&#128247; foto KTP &middot; '+mb(r.z)+' MB</span>':'')+'</span></button><button type="button" class="rw-del" data-d="'+i+'" aria-label="Hapus">&#128465;</button></div>'});
+  h+='</div><div class="rw-act">'+(a.length?'<button type="button" id="rwAll" class="rw-all">Hapus semua riwayat</button>':'')+'<label class="rw-cb"><input type="checkbox" id="rwFotoCb"> Sertakan foto KTP dalam cadangan</label><button type="button" id="rwBak">Simpan cadangan</button><button type="button" id="rwPul">Pulihkan cadangan</button></div><input type="file" id="rwFile" accept=".json,application/json" hidden></div>';
   o.innerHTML=h;document.body.appendChild(o);
   o.addEventListener("click",function(e){
     if(e.target===o||e.target.closest(".sh-x")){closeSheet();return}
     var d=e.target.closest(".rw-del");
-    if(d){var b=hLoad();b.splice(+d.getAttribute("data-d"),1);hSave(b);hRender();openRiwayat();return}
+    if(d){var di=+d.getAttribute("data-d"),dr=hLoad()[di];if(!dr)return;
+      rwKonfirm(o,"Hapus riwayat ini?",(dr.s||"-")+" & "+(dr.i||"-")+" akan dihapus dari perangkat ini.","Ya, hapus",function(){var b=hLoad();b.splice(di,1);hSave(b);hRender();fPrune();openRiwayat();toast("Riwayat dihapus.")});return}
+    if(e.target.closest("#rwAll")){var n=hLoad().length;
+      rwKonfirm(o,"Hapus semua riwayat?","Seluruh "+n+" catatan akan dihapus dan tidak bisa dikembalikan, kecuali Anda punya berkas cadangan.","Ya, hapus semua",function(){hSave([]);hRender();fClear().catch(function(){});openRiwayat();toast("Semua riwayat dihapus.")});return}
     var m=e.target.closest(".rw-main");
     if(m){var r=hLoad()[+m.getAttribute("data-m")];closeSheet();if(r)hMuat(r);return}
     if(e.target.closest("#rwBak")){var b2=hLoad();if(!b2.length){toast("Belum ada riwayat untuk dicadangkan.");return}
-      saveBlob({blob:new Blob([JSON.stringify({app:"nikah-riwayat",v:1,data:b2})],{type:"application/json"}),name:"CADANGAN_RIWAYAT_NIKAH.json"});
-      toast("Cadangan diunduh ("+b2.length+" catatan). Simpan berkasnya di tempat aman.");return}
+      var withF=o.querySelector("#rwFotoCb").checked;
+      function tulis(foto){var data=b2.map(function(x){var y=Object.assign({},x);if(withF&&foto&&foto[x.k]&&x.z)y.p=foto[x.k];else y.z=0;return y});
+        saveBlob({blob:new Blob([JSON.stringify({app:"nikah-riwayat",v:2,data:data})],{type:"application/json"}),name:"CADANGAN_RIWAYAT_NIKAH.json"});
+        toast("Cadangan diunduh ("+b2.length+" catatan"+(withF?", dengan foto KTP":"")+"). Simpan berkasnya di tempat aman.")}
+      if(!withF){tulis(null);return}
+      Promise.all(b2.filter(function(x){return x.z}).map(function(x){return fGet(x.k).then(function(v){return[x.k,v]})})).then(function(ps){var m={};ps.forEach(function(q){if(q[1])m[q[0]]=q[1]});tulis(m)}).catch(function(){tulis(null)});return}
     if(e.target.closest("#rwPul"))o.querySelector("#rwFile").click()});
   o.querySelector("#rwFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();
     fr.onload=function(){try{var j=JSON.parse(fr.result),d=Array.isArray(j)?j:j.data;if(!Array.isArray(d))throw 0;
-        var cur=hLoad(),ks={};cur.forEach(function(x){ks[x.k]=x});
-        d.forEach(function(x){if(x&&x.k&&x.v&&(!ks[x.k]||(x.t||0)>(ks[x.k].t||0)))ks[x.k]=x});
-        var all=Object.keys(ks).map(function(k){return ks[k]}).sort(function(p,q){return(q.t||0)-(p.t||0)});
-        hSave(all);hRender();openRiwayat();toast("Cadangan dipulihkan: "+d.length+" catatan dibaca.")}
+        var cur=hLoad(),ks={},fotos={};cur.forEach(function(x){ks[x.k]=x});
+        d.forEach(function(x){if(x&&x.k&&x.v&&(!ks[x.k]||(x.t||0)>(ks[x.k].t||0))){var y=Object.assign({},x),pf=y.p;delete y.p;
+          if(pf){fotos[y.k]=pf;y.z=Object.keys(pf).reduce(function(n,q){return n+((pf[q]&&pf[q].url)||"").length},0)}
+          else y.z=(ks[y.k]&&ks[y.k].z)||0;
+          ks[y.k]=y}});
+        var all=Object.keys(ks).map(function(k){return ks[k]}).sort(function(p,q){return(q.t||0)-(p.t||0)}),skip=0;
+        var tot=hStat(all).used;
+        all.forEach(function(x){if(fotos[x.k]&&tot>HBUD){tot-=x.z;x.z=0;delete fotos[x.k];skip++}});
+        hSave(all);hRender();
+        Promise.all(Object.keys(fotos).map(function(k){return fPut(k,fotos[k])})).catch(function(){}).then(fPrune).then(function(){
+          openRiwayat();toast("Cadangan dipulihkan: "+d.length+" catatan dibaca."+(skip?" Foto "+skip+" catatan dilewati karena penyimpanan penuh.":""));hPeringatan()})}
       catch(er){toast("Berkas cadangan tidak dapat dibaca.")}};fr.readAsText(f)});
   requestAnimationFrame(function(){o.classList.add("on")})}
 $("btnRiw").addEventListener("click",openRiwayat);hRender();
