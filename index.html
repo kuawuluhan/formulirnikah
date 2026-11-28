@@ -27,8 +27,9 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 
 /* ===== HEADER ===== */
-.tema{position:fixed;top:10px;left:10px;z-index:60;width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(255,255,255,.5);border-radius:10px;
+.tema{position:static;z-index:60;width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(255,255,255,.5);border-radius:10px;
   background:rgba(8,30,22,.62);color:#fff;font:700 .78rem/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);backdrop-filter:blur(4px)}
+#temaTx{display:none}.tema{padding:7px 10px;font-size:1.05rem;line-height:1}
 .tema:hover{background:rgba(8,30,22,.82);filter:none}
 .tema:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .kop{position:relative;overflow:hidden;color:#fff;
@@ -108,19 +109,20 @@ input[type=date],input[type=time]{min-height:46px}
 
 .nd{display:none!important}
 .chipact{display:flex;gap:8px;margin-top:10px}
-.chipact button{border:1px solid var(--line);background:#fff;color:#111827;border-radius:9px;padding:7px 12px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
+.chipact button{box-shadow:none;background-image:none;filter:none;border:1px solid var(--line);background:#fff;color:#111827;border-radius:9px;padding:7px 12px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
 /* ===== UPLOAD KTP ===== */
 .ktpb{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0;padding:10px 14px;border:1.5px dashed color-mix(in srgb,var(--ac) 60%,var(--line));border-radius:11px;background:var(--soft);color:var(--ac);font-weight:700;font-size:.88rem}
 .ktpb:hover{border-color:var(--ac)}
 .ktpm{display:block;margin-top:6px;color:var(--mut);font-size:.8rem}.ktpm:empty{display:none}
 .same{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border:1.5px dashed color-mix(in srgb,var(--ac) 55%,var(--line));border-radius:11px;background:var(--soft);color:var(--ac);font-weight:700;font-size:.85rem;cursor:pointer}
 .same input{width:20px;height:20px;padding:0;margin:0;flex:none;accent-color:var(--ac);appearance:auto;-webkit-appearance:checkbox;box-shadow:none}
-.reset{position:fixed;top:10px;right:10px;z-index:60;width:auto;margin:0;padding:8px 12px;border:0;border-radius:10px;background:#d92d20;color:#fff;font:700 .78rem/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.reset{position:static;z-index:60;width:auto;margin:0;padding:8px 12px;border:0;border-radius:10px;background:#d92d20;color:#fff;font:700 .78rem/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .reset:hover{background:#b42318}
 .f.req>label:not(.ktpb):not(.same)::after{content:" *";color:#d92d20;font-weight:800}
 .cek{margin:8px 0 0;padding:9px 12px;border-radius:10px;font-size:.84rem;line-height:1.45;background:var(--card);border:1px solid var(--line)}
 .cek.warn{background:var(--warn);border-color:var(--warnb);color:var(--warnx)}
 .cek.info{color:var(--mut)}
+.prev b.pgt{color:#ef4444;font-weight:800;font-size:1rem}
 .prev .cek b{display:inline;font-size:inherit;color:inherit}
 .cekb{display:inline-block;width:auto;margin:4px 0 0;padding:5px 10px;border:1px solid var(--warnb);border-radius:8px;background:#fff;color:#111827;font:700 .78rem system-ui,sans-serif;cursor:pointer}
 .missl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:26vh;overflow:auto}
@@ -129,16 +131,81 @@ a.miss{display:inline-block;padding:4px 9px;border-radius:999px;background:var(-
 .hasil{display:flex;gap:8px;margin-top:8px}
 .hasil button{flex:1;width:auto;margin:0;padding:10px 8px;border-radius:10px;font:700 .85rem system-ui,sans-serif;cursor:pointer;border:1.5px solid #25d366;background:#25d366;color:#052e16}
 .hasil #btnUnduh,.hasil #btnUnduhDocx{background:#fff;color:#111827;border-color:var(--line)}
-.kop{padding-top:54px}
+.kop{padding-top:58px}
+.fabs{position:fixed;top:10px;right:10px;z-index:60;display:flex;gap:8px;align-items:center}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:92vw;padding:10px 16px;border-radius:10px;background:#12372a;color:#fff;font:600 .85rem/1.35 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .ktpv{display:block;max-width:260px;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px}
 input.auto,select.auto,textarea.auto{border-color:var(--gold);background:var(--warn)}
 
+.pvbtn{display:block;width:100%;margin:0 0 7px;padding:9px 12px;border:1.5px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.pvov{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}
+.pvtop{flex:none;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.pvtop button{width:auto;flex:none;margin:0;box-shadow:none;line-height:1.2;white-space:nowrap;font:inherit;font-weight:800;font-size:.95rem;border-radius:11px;padding:10px 12px;cursor:pointer;border:1.5px solid var(--ac);background:var(--card);color:var(--ac)}
+.pvtop #pvok{flex:1;min-width:0;white-space:normal;background:linear-gradient(135deg,#3fd29b,#1f8f69);color:#06261c;border-color:transparent}
+.pvbody{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.pvbody canvas{display:block;margin:0 auto 12px;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.pvnote{max-width:820px;margin:0 auto 10px;color:var(--mut);font-size:.85rem;text-align:center}
 .gorow{display:flex;gap:8px}.gorow #go{flex:1}
-.fmt{flex:none;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:6px 10px;border:1.5px solid var(--ac);border-radius:13px;background:var(--card);color:var(--ac);cursor:pointer}
+.fmt{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:6px 8px;border:1.5px solid var(--ac);border-radius:13px;background:var(--card);color:var(--ac);cursor:pointer}
+.fmt .fic{width:20px;height:24px;flex:none}
+.fmt .fx{display:flex;flex-direction:column;gap:2px}
 .fmt span{font-size:.7rem;font-weight:700;line-height:1.1;opacity:.85}
 .fmt select{width:auto;min-width:0;border:0;background:transparent;color:var(--ac);font:inherit;font-weight:800;font-size:.95rem;padding:2px 0;margin:0;cursor:pointer;outline:none}
 .fmt select option{color:#111827;background:#fff}
+.jamrow{display:flex;align-items:center;gap:10px}.jamrow select{flex:1;min-width:0;font-size:1.15rem;font-weight:700}.jamrow span{font-weight:700;color:var(--mut)}
+
+/* pilihan modern: tombol + lembar pilihan dari bawah (pengganti daftar bawaan HP) */
+.f{position:relative}
+select.cs-native{position:absolute!important;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
+.sel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:.96rem;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--tx);cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s;-webkit-tap-highlight-color:transparent;min-height:46px}
+.sel-btn .sv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-btn.ph .sv{color:var(--mut);opacity:.75}
+.sel-btn svg{flex:none;width:18px;height:18px;color:var(--mut)}
+.sel-btn:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.sel-btn:active,.sel-btn.open{border-color:var(--ac);background:var(--card);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
+select.bad+.sel-btn{border-color:var(--err);box-shadow:0 0 0 4px color-mix(in srgb,var(--err) 16%,transparent)}
+select.auto+.sel-btn{border-color:var(--gold);background:var(--warn)}
+.fmt .sel-btn{border:0;background:transparent;padding:2px 0;min-height:0;box-shadow:none;color:var(--ac);font-weight:800;font-size:.95rem;width:auto;gap:6px}
+.fmt .sel-btn svg{display:none}
+.fmt .sel-btn .sv{color:var(--ac);opacity:1}
+.jamrow .sel-btn{font-size:1.15rem;font-weight:700}
+.shov{position:fixed;inset:0;z-index:150;background:rgba(5,12,9,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .18s;-webkit-tap-highlight-color:transparent}
+.shov.on{opacity:1}
+.sheet{background:var(--card);color:var(--tx);width:100%;max-width:560px;border-radius:24px 24px 0 0;max-height:80vh;display:flex;flex-direction:column;transform:translateY(40px);transition:transform .22s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.28);padding-bottom:env(safe-area-inset-bottom)}
+.shov.on .sheet{transform:none}
+.sh-top{flex:none;padding:10px 18px 6px;text-align:center}
+.sh-grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.sh-ttl{font-weight:800;font-size:1.02rem;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.sh-x{border:0;background:var(--soft);color:var(--ac);width:34px;height:34px;border-radius:50%;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:none;padding:0;margin:0}
+.sh-list{overflow:auto;padding:6px 12px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sh-grp{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding:14px 14px 4px;font-weight:800}
+.sh-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;font:inherit;font-size:1.06rem;font-weight:600;padding:15px 14px;border:0;border-radius:14px;background:transparent;color:var(--tx);cursor:pointer;box-shadow:none;margin:0;-webkit-tap-highlight-color:transparent}
+.sh-opt:active{background:var(--soft)}
+.sh-opt{position:relative}
+.sh-opt+.sh-opt::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:var(--line)}
+.sh-opt.sel::before,.sh-opt.sel+.sh-opt::before,.sh-grp+.sh-opt::before{display:none}
+.sh-opt.sel{background:var(--soft);color:var(--ac);font-weight:800}
+.sh-opt .ck{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ac);color:var(--acx);display:none;align-items:center;justify-content:center}
+.sh-opt.sel .ck{display:flex}
+.sh-opt.kos{color:var(--mut);font-weight:500}
+.sh-opt.kos.sel{background:transparent;color:var(--mut);font-weight:500}.sh-opt.kos.sel .ck{display:none}
+.intro{position:relative}
+.riwbtn{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:7px 12px;border:1.5px solid var(--ac);border-radius:99px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:none}
+.riwbtn b{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--ac);color:var(--acx);font-size:.78rem;display:inline-flex;align-items:center;justify-content:center}
+.riwbtn b:empty{display:none}
+.rw-row{display:flex;align-items:center;gap:6px;border-radius:14px}
+.rw-row+.rw-row{border-top:1px solid var(--line)}
+.rw-main{display:block!important;width:auto;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--tx);font:inherit;padding:13px 12px;cursor:pointer;box-shadow:none;margin:0;border-radius:14px}
+.rw-main:active{background:var(--soft)}
+.rw-nm{display:block;font-weight:800;font-size:1rem;line-height:1.3}
+.rw-dt{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
+.rw-del{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#ef4444;font-size:1.1rem;cursor:pointer;box-shadow:none;padding:0;margin:0}
+.rw-del:active{background:rgba(239,68,68,.12)}
+.rw-kos{padding:26px 14px;text-align:center;color:var(--mut)}
+.rw-act{display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--line);flex:none}
+.rw-act button{flex:1;margin:0;padding:11px 8px;border:1.5px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;box-shadow:none;width:auto}
+.fmt select:focus,.fmt select:active{box-shadow:none;background:transparent;border:0;outline:none}
+.fmt{-webkit-tap-highlight-color:transparent}
 .fmt:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .gorow .alt{width:auto;flex:none;padding:8px 16px;line-height:1.15;font-size:.85rem;background:var(--card);color:var(--ac);border:1.5px solid var(--ac);box-shadow:none}
 /* ===== KREDIT ===== */
@@ -146,6 +213,7 @@ input.auto,select.auto,textarea.auto{border-color:var(--gold);background:var(--w
 .kredit b{color:var(--tx)}
 .kredit .kr2{margin:2px 0 10px}
 .kredit .wa{max-width:100%;text-align:left;line-height:1.3;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:22px;background:#25d366;color:#052e16;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.kredit .wat{display:flex;flex-direction:column;align-items:flex-start;gap:1px}.kredit .wan{font-weight:800;line-height:1.25}.kredit .waj{font-weight:600;font-size:.86em;opacity:.85;line-height:1.25}
 .kredit .wa:hover{filter:brightness(1.06)}
 .kredit .wa:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* ===== NOTE + ACTION ===== */
@@ -177,7 +245,9 @@ button:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
-<header class="kop"><button type="button" class="tema" id="tema" aria-label="Ganti tema terang atau gelap"><span id="temaIc" aria-hidden="true">🌙</span><span id="temaTx">Gelap</span></button><div class="kop-in">
+
+<div class="fabs"><button type="button" class="tema" id="tema" aria-label="Ganti tema terang atau gelap"><span id="temaIc" aria-hidden="true">🌙</span><span id="temaTx">Gelap</span></button><button type="button" class="reset" id="resetDraft" title="Hapus semua isian yang tersimpan otomatis di browser ini">Hapus riwayat inputan</button></div>
+<header class="kop"><div class="kop-in">
   <div class="logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAAB6CAMAAABA6auGAAABgFBMVEVyk2Gap1nL0aMRDwFdAACgqJQgMRXDvcE/AABFNAhgZ16qVQCDXQP/AAD/qgDAur5HPwVJRT5Yghe6wXv/9BY7PkQGcBg5VkJtYQmFfYDh2t8AYxYAAAD01xP+5BX4+PgAWhEFRQ7vtwKThQrUpgUEBATtqATTtQ6wlQjMmgXr6unwxwlUhy2sigVweQrKx8oJOw0tahEtcxlzlTY1eCRRdQ65owrY1tQtRgtydnIAAACpp6gUFhSXl5f//wBSWFOIiYeLeAkGBAAnJydHR0fS17FQWAu4trfm5tM/PwA2NzaquHFnaWhygwp1aAltZwqVqE5ljS6SojxVVQDGjgaRaQXbxBFORQaqqgBLaQxymUnEy5aHnDcqJAKqeQWXlQi6w4c6NAQoSCtlWQhJTAhYZ1hCfSSDdQqPq2fomwMaFgE1UzhvVgbk3OIxKwNDPAQiHQJPRgWrvIMJIw1cUgfc4MobRyFjWAd9cQmbsW40KQhZjkR/PwBlSgV/fwA8Uw+H/PvzAAAAgHRSTlP///9gAv///wT//wP/AQP/sf////////+9////AP7+//////z//////v/////+///////////+////Lv///wH///ZP////////BP/////M/////wP///+tA/////94////jf+4////3P//Zv///4OUb5r//67//8TY////BP8D/7w+jdgAABDdSURBVHjaxVqJY9pG+iVp0253u9vu8Tt2RazRaUlIHEKAMWDAgMEcCVA7iY/YTho7zuG2mzRpk6btv75vJGFLQgJf7U4c22DQvHnv+95886FY/ApjPR6/f9/+cfkRu8J7V+LLd27fvrOMX/47AOIPlYXbtxeUh/8VBh6A/kXMDwSL9+2HvzcDq/XbdP30/+2nq78zA1/F448o/eDf/fGN/eTvBeBBfPmHe/bS73Jc0ibi3g/Ll5Phcgx8JNjULy5xDMM9WbSlED76nRgA09+KNu9GmjAYJO3IIH57GRlil0p+l37GHdxd55nLWMLFGXgoOOtdIszp4JYcToSHvzEDk+RfWKinGe8gaQcWtYQ//ZYMrD61yU6scUxgcGuJiSWs/EYAEGDfuFn/CWGmBlnKX8YSYpdI/mSaCR3p+iUs4QIMrLrJ/4Rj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" alt="Logo Kementerian Agama RI" width="54" height="51"></div>
   <div class="kop-tx">
     <div class="kop-1">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>
@@ -188,10 +258,10 @@ button:disabled{opacity:.6;cursor:wait}
 
 <main>
 <section class="intro">
+  <button type="button" id="btnRiw" class="riwbtn" aria-label="Riwayat pendaftar"><span>&#128339; Riwayat</span><b id="riwN"></b></button>
   <span class="badge">Pendaftaran Nikah</span>
   <h1>Formulir Pendaftaran Nikah</h1>
   <p class="sub">Silakan pilih atau centang model surat yang dibutuhkan, isi data yang diminta, lalu pilih simpan dalam bentuk PDF atau Word document.</p>
-  <div class="docs"><span>N1 Pengantar Nikah</span><span>N2 Kehendak Nikah</span><span>N4 Persetujuan</span><span>N5 Izin Orang Tua (calon pengantin &lt; 21 tahun)</span><span>Pernyataan Status</span><span>Pernyataan Data</span><span>Surat Wali Nikah</span><span>SPTJM Catin</span><span>Lampiran Fotocopy KTP</span></div>
 </section>
 
 <div class="note">
@@ -199,7 +269,6 @@ button:disabled{opacity:.6;cursor:wait}
   <div><b class="t">PERHATIAN</b>Tulis nama <b>sesuai akta kelahiran</b>. Contoh: jika di KTP/KK tertulis &ldquo;Muhammad&rdquo; tetapi di akta kelahiran tertulis &ldquo;Muchamad&rdquo;, maka yang dipakai adalah &ldquo;Muchamad&rdquo;.<br>Jika status catin <b>Cerai Hidup</b>, pastikan nama yang tertulis sesuai dengan <b>akta cerai</b>.</div>
 </div>
 
-<button type="button" class="reset" id="resetDraft" title="Hapus semua isian yang tersimpan otomatis di browser ini">Hapus riwayat inputan</button>
 <div id="form"></div>
 
 <div class="note">
@@ -210,7 +279,7 @@ button:disabled{opacity:.6;cursor:wait}
   <div class="kr2">Jika mengalami kendala, silakan hubungi admin:</div>
   <a class="wa" href="https://wa.me/6282228186878" rel="noopener" aria-label="Hubungi admin lewat WhatsApp: Muhammad Hasbi Assiddiqi, Penghulu KUA Wuluhan">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.8-.7-1.4-1.6-1.6-1.9-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
-    <span>Muhammad Hasbi Assiddiqi | Penghulu KUA Wuluhan</span></a>
+    <span class="wat"><span class="wan">Muhammad Hasbi Assiddiqi</span><span class="waj">Penghulu KUA Wuluhan</span></span></a>
 </footer>
 </main>
 
@@ -220,7 +289,7 @@ button:disabled{opacity:.6;cursor:wait}
   <div class="gorow"><button id="go" type="button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
     <span>Cetak Berkas Pendaftaran Nikah</span>
-  </button><label class="fmt"><span>Format file &#9662;</span><select id="fmt" aria-label="Format file hasil"><option value="pdf">PDF</option><option value="docx">Word (.docx)</option></select></label></div>
+  </button><label class="fmt"><svg class="fic" id="icPdf" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#e5352b"/><path d="M20 1v8h8z" fill="#a8201a"/><text x="15.5" y="26" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">PDF</text></svg><svg class="fic" id="icDoc" viewBox="0 0 30 36" aria-hidden="true" style="display:none"><path d="M3 1h17l8 8v26H3z" fill="#2b6cd9"/><path d="M20 1v8h8z" fill="#1b4aa0"/><text x="15.5" y="27" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">W</text></svg><div class="fx"><span>Format file &#9662;</span><select id="fmt" aria-label="Format file hasil"><option value="pdf">PDF (.pdf)</option><option value="docx">Word (.docx)</option></select></div></label></div>
   <div id="msg" role="status"></div>
   <div id="hasil" style="display:none"><div class="hasil" id="hasilPdf" style="display:none"><button type="button" id="btnWA">WhatsApp (PDF)</button><button type="button" id="btnUnduh">Unduh PDF lagi</button></div><div class="hasil" id="hasilDocx" style="display:none"><button type="button" id="btnWAdocx">WhatsApp (Word)</button><button type="button" id="btnUnduhDocx">Unduh Word lagi</button></div></div>
 </div></div>
@@ -322,20 +391,20 @@ function saksiBlk(k,t){return H(t)+KTP(k)+
   F(k+"_nama","Nama lengkap &amp; alias",{w:1})+F(k+"_nik","NIK (16 digit)",{inm:"numeric",max:16})+
   F(k+"_tmp","Tempat lahir",{ph:"mis. Jember"})+F(k+"_tgl","Tanggal lahir",{type:"date"})+KJ(k)+
   F(k+"_alm","Alamat",{t:"ta",w:1,ph:ALM})}
-var saksi=saksiBlk("sk1","👨 Saksi 1 (harus laki-laki)")+saksiBlk("sk2","👨 Saksi 2 (harus laki-laki)")+
+var saksi=saksiBlk("sk1","👨 Saksi 1 (Laki-Laki)")+saksiBlk("sk2","👨 Saksi 2 (Laki-Laki)")+
   H("Pemeriksa","Untuk kolom tanda tangan pada surat pernyataan data")+
-  F("modin","Nama modin / perangkat desa yang memeriksa (opsional)",{w:1});
+  (LAB.modin="Nama modin / perangkat desa yang memeriksa",'<div class="f w" id="modin_f"><label for="modinSel">Nama modin / perangkat desa yang memeriksa (opsional)</label><select id="modinSel"></select><input id="modin" style="display:none;margin-top:8px" placeholder="Tulis nama modin" autocomplete="off"></div>');
 var pelaksanaan=
   H("Waktu &amp; tempat akad")+
   F("kuaKec","Kecamatan tempat akad (KUA)",{val:"Wuluhan"})+
   F("kuaKab","Kabupaten/Kota tempat akad",{val:"Kabupaten Jember"})+
   F("kepKua","Nama Kepala KUA (opsional, bisa diedit)",{w:1,val:"MUHAMMAD SUBKHAN ZAEN, S.H."})+
   F("nipKua","NIP Kepala KUA (opsional, bisa diedit)",{w:1,val:"197107301992031003"})+
-  F("akad","Tanggal akad",{type:"date"})+F("jam","Jam akad",{type:"time"})+
+  F("akad","Tanggal akad",{type:"date"})+(LAB.jam="Jam akad",'<div class="f" id="jam_f"><label for="jamSel">Jam akad</label><div class="jamrow"><select id="jamSel" aria-label="Jam akad"><option value="">Pilih jam…</option><option value="06:00">06.00</option><option value="06:30">06.30</option><option value="07:00">07.00</option><option value="07:30">07.30</option><option value="08:00">08.00</option><option value="08:30">08.30</option><option value="09:00">09.00</option><option value="09:30">09.30</option><option value="10:00">10.00</option><option value="10:30">10.30</option><option value="11:00">11.00</option><option value="11:30">11.30</option><option value="12:00">12.00</option><option value="12:30">12.30</option><option value="13:00">13.00</option><option value="13:30">13.30</option><option value="14:00">14.00</option><option value="14:30">14.30</option><option value="15:00">15.00</option><option value="15:30">15.30</option><option value="16:00">16.00</option><option value="16:30">16.30</option><option value="17:00">17.00</option><option value="17:30">17.30</option><option value="18:00">18.00</option><option value="18:30">18.30</option><option value="19:00">19.00</option><option value="19:30">19.30</option><option value="20:00">20.00</option></select><span>WIB</span></div><input id="jam" type="hidden"></div>')+
   F("tempat","Tempat akad nikah",{t:"sel",w:1,opts:[["KUA","Di Balai Nikah KUA"],["ISTRI","Di alamat calon istri"],["SUAMI","Di alamat calon suami"],["LAIN","Lokasi lainnya"]]})+
   F("tempat_lain","Alamat lokasi akad (isi manual)",{t:"ta",w:1,hide:1,ph:"Tulis alamat lengkap lokasi akad, mis. Dusun Krajan RT 001/RW 001, Kesilir, Wuluhan, Jember"})+
   F("mahar","Mahar / mas kawin",{w:1,ph:"mis. Uang Rp.5.000.000 dan Emas 5 Gram"})+
-  F("alasan","Alasan mendesak (kurang dari 10 hari kerja)",{t:"ta",w:1,ph:"mis. Mencari hari baik"})+
+  F("alasan","Alasan jarak pendaftaran nikah dengan hari akad kurang dari 10 hari kerja (untuk SPTJM Catin)",{t:"ta",w:1,ph:"mis. Mencari hari baik"})+
   H("👨 Wali nikah")+
   F("w_jenis","Jenis wali",{t:"sel",w:1,opts:[["HAKIM","Wali Hakim"],["NASAB","Wali Nasab"]]})+
   F("w_hakim","Alasan menggunakan wali hakim",{t:"sel",w:1,hide:1,opts:HAKIM_OPTS})+
@@ -356,8 +425,8 @@ var pelaksanaan=
   H("Surat")+
   F("kota","Kota/kabupaten (untuk surat)",{val:"Jember"})+F("tsurat","Tanggal surat",{type:"date"});
 var berkas='<div class="chips">'+
-  [["n1s","N1 &ndash; Pengantar Nikah Calon Suami","1 lembar"],["n1i","N1 &ndash; Pengantar Nikah Calon Istri","1 lembar"],["n2","N2 &ndash; Permohonan Kehendak Nikah","1 lembar"],["n4","N4 &ndash; Persetujuan Calon Pengantin","1 lembar"],["n5","N5 &ndash; Surat Izin Orang Tua","Otomatis, hanya untuk calon pengantin &lt; 21 tahun"],["status","Surat Pernyataan Status","2 lembar: suami &amp; istri, ditempel materai"],["data","Surat Pernyataan Data Calon Suami, Istri, Wali &amp; Saksi","1 lembar, perlu data saksi lengkap"],["wali","Surat Pernyataan Wali Nikah","1 lembar, hanya untuk wali nasab"],["sptjm","SPTJM Catin (Surat Pernyataan Tanggung Jawab Mutlak)","1 lembar, untuk akad kurang dari 10 hari kerja, ditempel materai"],["ktp","Lampiran Fotocopy KTP","1 lembar: KTP yang diunggah otomatis dipotong rapi"]].map(function(x){
-    return '<label class="chip"><input type="checkbox" id="c_'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></label>'}).join("")+'<div class="chipact"><button type="button" id="selAll">Pilih semua berkas</button><button type="button" id="selNone">Kosongkan</button></div><div class="ktpm" id="pilihHint"></div><div class="prev nd" id="n5info"><b>Pengecekan otomatis</b><div id="cekList"></div></div><div class="f w" id="kertas_f"><label for="kertas">Ukuran kertas</label><select id="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option></select></div></div>';
+  [["n1s","N1 &ndash; Pengantar Nikah Calon Suami","1 lembar"],["n1i","N1 &ndash; Pengantar Nikah Calon Istri","1 lembar"],["n2","N2 &ndash; Permohonan Kehendak Nikah","1 lembar"],["n4","N4 &ndash; Persetujuan Calon Pengantin","1 lembar"],["n5","N5 &ndash; Surat Izin Orang Tua","Otomatis, hanya untuk calon pengantin &lt; 21 tahun"],["status","Surat Pernyataan Status","2 lembar: suami &amp; istri, ditempel materai"],["data","Surat Pernyataan Data Calon Suami, Istri, Wali &amp; Saksi","1 lembar, perlu data saksi lengkap"],["wali","Surat Pernyataan Wali Nikah","1 lembar, hanya untuk wali nasab"],["sptjm","SPTJM Catin (Kurang 10 Hari Kerja)","1 lembar, untuk akad kurang dari 10 hari kerja, ditempel materai"],["ktp","Lampiran Fotocopy KTP","1 lembar: KTP yang diunggah otomatis dipotong rapi"]].map(function(x){
+    return '<label class="chip"><input type="checkbox" id="c_'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></label>'}).join("")+'<div class="chipact"><button type="button" id="selAll">Pilih semua berkas</button><button type="button" id="selNone">Kosongkan</button></div><div class="ktpm" id="pilihHint"></div><div class="prev nd" id="n5info"><b class="pgt">Peringatan!</b><div id="cekList"></div></div><div class="f w" id="kertas_f"><label for="kertas">Ukuran kertas</label><select id="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option></select></div></div>';
 
 $("form").innerHTML=
   sec(1,"👨 Data Calon Suami","Beserta wilayah asal",couple("s",true))+
@@ -390,6 +459,35 @@ $("tempat_lain").addEventListener("input",function(){delete this.dataset.auto});
 ["s_alm","i_alm"].forEach(function(id){$(id).addEventListener("input",syncTempat)});
 
 /* desa: pilihan Lainnya */
+/* daftar modin per desa: pilihan menyesuaikan desa yang dipilih di data calon suami/istri; bila belum ada desa dipilih, tampil semua */
+var MODIN={DUKUHDEMPOK:["Wawan","Saiful","Muwafiqul Anwar","A. Rizal Ansori"],
+  KESILIR:["Moh. Bastoni","Imanurrokhim","Eksan Idris"],
+  TANJUNGREJO:["Arif Rahman","Yayas Sudarmaji","Khoirul Anwar","Moh. Syamsul Arifin"],
+  AMPEL:["Rohmatulloh","Moh. Ridwan","Imam Suhada'","Moh. Thoyyib"],
+  LOJEJER:["Misbahul Munir","Abdul Wahid","Lihi Swiking","Mohammad Fanani"],
+  TAMANSARI:["Al Badri","Martoyo","Nurkholik","Tihar"],
+  GLUNDENGAN:["Moh. Nasir","Mahfud Kholiq"]};
+function refreshModin(){
+  var sel=$("modinSel"),txt=$("modin");if(!sel||!txt)return;
+  var cur=txt.value.trim(),ds=[];
+  ["s","i"].forEach(function(p){var d=$(p+"_desa");var k=d?d.value:"";if(MODIN[k]&&ds.indexOf(k)<0)ds.push(k)});
+  if(!ds.length)ds=Object.keys(MODIN);
+  function tc(n){return n.charAt(0)+n.slice(1).toLowerCase()}
+  var h='<option value="">Pilih nama modin…</option>',found=false;
+  ds.forEach(function(k){h+='<optgroup label="Desa '+tc(k)+'">'+MODIN[k].map(function(n){if(n===cur)found=true;return '<option value="'+n.replace(/"/g,"&quot;")+'">'+n+'</option>'}).join("")+'</optgroup>'});
+  h+='<option value="__LAIN">Lainnya (tulis sendiri)</option>';
+  sel.innerHTML=h;
+  if(!cur)sel.value="";else if(found)sel.value=cur;else sel.value="__LAIN";
+  txt.style.display=sel.value==="__LAIN"?"block":"none"}
+$("modinSel").addEventListener("change",function(){var v=this.value,t=$("modin");
+  if(v==="__LAIN"){t.style.display="block";if(MODIN_ALL.indexOf(t.value)>=0)t.value="";t.focus()}
+  else{t.style.display="none";t.value=v}
+  t.dispatchEvent(new Event("input",{bubbles:true}))});
+var MODIN_ALL=[].concat.apply([],Object.keys(MODIN).map(function(k){return MODIN[k]}));
+["s","i"].forEach(function(p){["input","change"].forEach(function(ev){$(p+"_desa").addEventListener(ev,refreshModin)})});
+refreshModin();
+/* jam akad: satu pilihan (tiap 30 menit) agar mudah bagi orang tua; nilai gabungan disimpan di kolom tersembunyi #jam */
+$("jamSel").addEventListener("change",function(){$("jam").value=this.value;$("jam").dispatchEvent(new Event("input",{bubbles:true}))});
 ["s","i"].forEach(function(p){var e=$(p+"_desa");
   e.addEventListener("change",function(){$(p+"_desa_lain_f").style.display=e.value==="LAINNYA"?"block":"none"})});
 
@@ -550,7 +648,10 @@ function saveKtp(p,im,box){
   pv.src=r.url;
   var bt=$(p+"_ktp_adj");if(!bt){bt=document.createElement("button");bt.type="button";bt.id=p+"_ktp_adj";
     bt.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
-    bt.textContent="\u2702\ufe0f Atur potongan foto";bt.onclick=function(){openCrop(p)};pv.parentNode.appendChild(bt)}}
+    bt.textContent="\u2702\ufe0f Atur potongan foto";bt.onclick=function(){openCrop(p)};pv.parentNode.appendChild(bt)}
+  var bw=$(p+"_ktp_warp");if(!bw){bw=document.createElement("button");bw.type="button";bw.id=p+"_ktp_warp";
+    bw.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
+    bw.textContent="\uD83D\uDCD0 Luruskan 4 sudut";bw.onclick=function(){openWarp(p)};pv.parentNode.appendChild(bw)}}
 /* atur potongan manual: geser sudut/kotak, atau pakai foto utuh */
 function openCrop(p){
   var src=KTPSRC[p];if(!src)return;
@@ -631,6 +732,103 @@ function openCrop(p){
     var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close()},true));
   ov.appendChild(tx);ov.appendChild(cv);ov.appendChild(rot);ov.appendChild(bar);document.body.appendChild(ov);lab();alab();draw()}
 
+
+/* luruskan 4 sudut: tiap sudut digeser bebas mengikuti tepi KTP di foto; hasil diluruskan (koreksi perspektif) menjadi persegi panjang KTP */
+function openWarp(p){
+  var src=KTPSRC[p];if(!src)return;
+  var base=src.im,W0=base.naturalWidth,H0=base.naturalHeight,ks=Math.min(1,2400/Math.max(W0,H0)),
+      SW=Math.max(1,Math.round(W0*ks)),SH=Math.max(1,Math.round(H0*ks)),sc=document.createElement("canvas");sc.width=SW;sc.height=SH;
+  var sg=sc.getContext("2d");sg.imageSmoothingQuality="high";sg.drawImage(base,0,0,SW,SH);
+  var sd=null;function sdata(){if(!sd)sd=sg.getImageData(0,0,SW,SH).data;return sd}
+  /* sudut disimpan sebagai pecahan 0..1 (kiri-atas, kanan-atas, kanan-bawah, kiri-bawah) */
+  function rectQ(x,y,w,h){return [[x/W0,y/H0],[(x+w)/W0,y/H0],[(x+w)/W0,(y+h)/H0],[x/W0,(y+h)/H0]]}
+  function fullQ(){var m=.04;return [[m,m],[1-m,m],[1-m,1-m],[m,1-m]]}
+  var cur=KTPIMG[p],Q;
+  if(cur&&cur.quad)Q=cur.quad.map(function(q){return q.slice()});
+  else if(cur&&cur.box&&!cur.ang&&!(cur.box[2]>=W0-1&&cur.box[3]>=H0-1))Q=rectQ(cur.box[0],cur.box[1],cur.box[2],cur.box[3]);
+  else Q=fullQ();
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#0c1210;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:10px;touch-action:none;overflow:auto";
+  var tx=document.createElement("div");tx.style.cssText="color:#fff;font-size:13px;text-align:center;max-width:480px";
+  tx.textContent="Geser 4 lingkaran putih ke sudut-sudut KTP (boleh miring). Hasilnya otomatis diluruskan.";
+  var cv=document.createElement("canvas");cv.style.cssText="touch-action:none;border-radius:6px;background:#222;max-width:100%";
+  var k=1;
+  function sizeC(){k=Math.min((window.innerWidth-20)/SW,(window.innerHeight-250)/SH,900/SW);cv.width=Math.round(SW*k);cv.height=Math.round(SH*k)}
+  sizeC();
+  var cx=cv.getContext("2d"),pvw=document.createElement("canvas"),lp=document.createElement("canvas");
+  lp.width=lp.height=112;lp.style.cssText="position:absolute;top:10px;width:112px;height:112px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.6);display:none;pointer-events:none;z-index:2";
+  function P(i){return [Q[i][0]*SW*k,Q[i][1]*SH*k]}
+  var HR=15;
+  function draw(){
+    cx.drawImage(sc,0,0,cv.width,cv.height);
+    var pts=[0,1,2,3].map(P);
+    cx.save();cx.beginPath();cx.rect(0,0,cv.width,cv.height);cx.moveTo(pts[0][0],pts[0][1]);for(var i=3;i>=0;i--)cx.lineTo(pts[i][0],pts[i][1]);cx.closePath();
+    cx.fillStyle="rgba(0,0,0,.5)";cx.fill("evenodd");cx.restore();
+    cx.beginPath();cx.moveTo(pts[0][0],pts[0][1]);for(i=1;i<4;i++)cx.lineTo(pts[i][0],pts[i][1]);cx.closePath();
+    cx.fillStyle="rgba(70,170,255,.14)";cx.fill();cx.strokeStyle="#2b8cff";cx.lineWidth=3;cx.stroke();
+    /* pegangan sisi (persegi kecil) */
+    for(i=0;i<4;i++){var a=pts[i],b=pts[(i+1)%4],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      cx.save();cx.translate(mx,my);cx.rotate(ang);cx.fillStyle="#fff";cx.strokeStyle="#2b8cff";cx.lineWidth=2.5;
+      cx.beginPath();if(cx.roundRect)cx.roundRect(-13,-5,26,10,4);else cx.rect(-13,-5,26,10);cx.fill();cx.stroke();cx.restore()}
+    for(i=0;i<4;i++){cx.beginPath();cx.arc(pts[i][0],pts[i][1],HR,0,6.2832);cx.fillStyle="rgba(255,255,255,.35)";cx.fill();cx.strokeStyle="#fff";cx.lineWidth=3;cx.stroke();
+      cx.beginPath();cx.arc(pts[i][0],pts[i][1],HR+2.5,0,6.2832);cx.strokeStyle="#2b8cff";cx.lineWidth=2;cx.stroke()}}
+  function loupe(x,y){var lg=lp.getContext("2d"),z=3,R=lp.width/2/(k*z);
+    lg.fillStyle="#222";lg.fillRect(0,0,lp.width,lp.height);lg.drawImage(sc,x/k-R,y/k-R,2*R,2*R,0,0,lp.width,lp.height);
+    lg.strokeStyle="#ff3b30";lg.lineWidth=1.5;lg.beginPath();lg.moveTo(lp.width/2-14,lp.height/2);lg.lineTo(lp.width/2+14,lp.height/2);lg.moveTo(lp.width/2,lp.height/2-14);lg.lineTo(lp.width/2,lp.height/2+14);lg.stroke();
+    lp.style.display="block";lp.style.left=(x<cv.width/2?"auto":"10px");lp.style.right=(x<cv.width/2?"10px":"auto")}
+  function ptr(e){var b=cv.getBoundingClientRect();return [(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]}
+  var drag=null;
+  cv.onpointerdown=function(e){var q=ptr(e),pts=[0,1,2,3].map(P),best=-1,bd=1e9,i,d;
+    for(i=0;i<4;i++){d=Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]);if(d<bd){bd=d;best=i}}
+    if(bd<=44){drag={t:"c",i:best}}
+    else{bd=1e9;best=-1;for(i=0;i<4;i++){var a=pts[i],b=pts[(i+1)%4];d=Math.hypot(q[0]-(a[0]+b[0])/2,q[1]-(a[1]+b[1])/2);if(d<bd){bd=d;best=i}}
+      if(bd<=40)drag={t:"e",i:best,px:q[0],py:q[1]}}
+    if(drag){cv.setPointerCapture(e.pointerId);e.preventDefault();if(drag.t==="c")loupe(pts[drag.i][0],pts[drag.i][1])}};
+  function clamp01(v){return Math.max(0,Math.min(1,v))}
+  cv.onpointermove=function(e){if(!drag)return;var q=ptr(e),fx=clamp01(q[0]/(SW*k)),fy=clamp01(q[1]/(SH*k));
+    if(drag.t==="c"){Q[drag.i]=[fx,fy];loupe(fx*SW*k,fy*SH*k)}
+    else{var dx=(q[0]-drag.px)/(SW*k),dy=(q[1]-drag.py)/(SH*k),a=drag.i,b=(a+1)%4;
+      var nax=Q[a][0]+dx,nay=Q[a][1]+dy,nbx=Q[b][0]+dx,nby=Q[b][1]+dy;
+      if(nax>=0&&nax<=1&&nbx>=0&&nbx<=1&&nay>=0&&nay<=1&&nby>=0&&nby<=1){Q[a]=[nax,nay];Q[b]=[nbx,nby];drag.px=q[0];drag.py=q[1]}}
+    draw()};
+  cv.onpointerup=cv.onpointercancel=function(){drag=null;lp.style.display="none";prev()};
+  /* ---- koreksi perspektif: persegi panjang hasil dipetakan ke 4 sudut di foto (homografi), sampel bilinear ---- */
+  function warp(W,H){
+    var pt=Q.map(function(q){return [q[0]*SW,q[1]*SH]}),x0=pt[0][0],y0=pt[0][1],x1=pt[1][0],y1=pt[1][1],x2=pt[2][0],y2=pt[2][1],x3=pt[3][0],y3=pt[3][1],
+        sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,a,b,c,d,e,f,g,h;
+    if(Math.abs(sx)<1e-9&&Math.abs(sy)<1e-9){a=x1-x0;b=x3-x0;c=x0;d=y1-y0;e=y3-y0;f=y0;g=0;h=0}
+    else{var dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,del=dx1*dy2-dx2*dy1;
+      g=(sx*dy2-dx2*sy)/del;h=(dx1*sy-sx*dy1)/del;a=x1-x0+g*x1;b=x3-x0+h*x3;c=x0;d=y1-y0+g*y1;e=y3-y0+h*y3;f=y0}
+    var out=document.createElement("canvas");out.width=W;out.height=H;var og=out.getContext("2d"),im=og.createImageData(W,H),o=im.data,S=sdata(),i,j,u,v,den,X,Y,xi,yi,fx,fy,p00,p10,p01,p11,t,ch;
+    for(j=0;j<H;j++){v=(j+.5)/H;for(i=0;i<W;i++){u=(i+.5)/W;den=g*u+h*v+1;X=(a*u+b*v+c)/den-.5;Y=(d*u+e*v+f)/den-.5;
+        X=Math.max(0,Math.min(SW-1.001,X));Y=Math.max(0,Math.min(SH-1.001,Y));xi=X|0;yi=Y|0;fx=X-xi;fy=Y-yi;
+        p00=(yi*SW+xi)*4;p10=p00+4;p01=p00+SW*4;p11=p01+4;t=(j*W+i)*4;
+        for(ch=0;ch<3;ch++)o[t+ch]=(S[p00+ch]*(1-fx)+S[p10+ch]*fx)*(1-fy)+(S[p01+ch]*(1-fx)+S[p11+ch]*fx)*fy;
+        o[t+3]=255}}
+    og.putImageData(im,0,0);return out}
+  function dims(){var pt=Q.map(function(q){return [q[0]*SW,q[1]*SH]});
+    function L(a,b){return Math.hypot(pt[a][0]-pt[b][0],pt[a][1]-pt[b][1])}
+    var w=(L(0,1)+L(3,2))/2,h=(L(0,3)+L(1,2))/2,r=85.6/54,por=h>w*1.1;
+    return {por:por,long:Math.max(w,h)}}
+  /* pratinjau kecil hasil luruskan */
+  pvw.style.cssText="border-radius:6px;border:2px solid #fff;background:#222;max-width:100%";
+  function prev(){var d=dims(),lw=Math.min(300,Math.max(120,Math.round(d.long))),W=d.por?Math.round(lw*54/85.6):lw,H=d.por?lw:Math.round(lw*54/85.6);
+    var o=warp(W,H);pvw.width=W;pvw.height=H;pvw.getContext("2d").drawImage(o,0,0);pvw.style.width=Math.min(W,150)+"px";pvw.style.height="auto"}
+  function close(){document.body.removeChild(ov)}
+  function B(t,f,pri){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;
+    b.style.cssText="width:auto;margin:0;box-shadow:none;padding:9px 14px;border-radius:8px;border:1px solid #fff;font:inherit;font-size:14px;cursor:pointer;"+(pri?"background:#0b4d36;color:#fff":"background:#fff;color:#111");return b}
+  var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
+  bar.appendChild(B("Deteksi otomatis",function(){var r=cropKtp(base);if(r&&r.box&&r.mode!=="utuh")Q=rectQ(r.box[0],r.box[1],r.box[2],r.box[3]);else Q=fullQ();draw();prev()}));
+  bar.appendChild(B("Foto utuh",function(){Q=[[0,0],[1,0],[1,1],[0,1]];draw();prev()}));
+  bar.appendChild(B("Batal",close));
+  bar.appendChild(B("Simpan",function(){var d=dims(),W=Math.min(1400,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
+    if(d.por){var t2=W;W=H;H=t2}
+    o=warp(W,H);var r=renderKtp(o,0,0,W,H,"lurus");r.ang=0;r.box=null;r.quad=Q.map(function(q){return q.slice()});KTPIMG[p]=r;
+    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close()},true));
+  var wrap=document.createElement("div");wrap.style.cssText="position:relative;display:flex;justify-content:center";wrap.appendChild(cv);wrap.appendChild(lp);
+  var row=document.createElement("div");row.style.cssText="display:flex;align-items:center;gap:10px;color:#fff;font-size:12px";
+  var lbl=document.createElement("span");lbl.textContent="Hasil setelah diluruskan:";row.appendChild(lbl);row.appendChild(pvw);
+  ov.appendChild(tx);ov.appendChild(wrap);ov.appendChild(row);ov.appendChild(bar);document.body.appendChild(ov);draw();prev()}
 /* ---------- upload KTP (OCR di browser) ---------- */
 (function(){
   var ocr=null,nikLabel=null,onProg=function(){};
@@ -768,7 +966,7 @@ function parseKTP(text){
   var nk=ktpDigits(pick(/\bN[I1l|]K\b\s*[:;.\-]*\s*(.+)/i)).slice(0,16);
   if(nk.length<16){for(var i=0;i<L.length;i++){var m=L[i].replace(/\s/g,"").match(/[0-9OoDQIl|!ZSBG]{15,17}/);if(m){var d=ktpDigits(m[0]);if(d.length===16){nk=d;break}}}}
   if(nk.length===16)out.nik=nk;
-  out.nama=(pick(/^\s*nama\s*[:;.\-]*\s*(.+)/i)||fz("nama")).replace(/[^A-Za-z'.\- ]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();/* nama panjang di KTP turun ke baris berikutnya (tanpa label/titik dua): gabungkan sampai ketemu baris label berikutnya */
+  out.nama=(pick(/^\s*nama\s*[:;.\-]*\s*(.+)/i)||fz("nama")).replace(/[\u2018\u2019\u02BC\u02BB`\u00B4]/g,"'").replace(/[^A-Za-z'.\- ]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();/* nama panjang di KTP turun ke baris berikutnya (tanpa label/titik dua): gabungkan sampai ketemu baris label berikutnya */
   (function(){var ni=-1;for(var i=0;i<L.length;i++){if(/^\s*n[a4]ma\s*[:;.\-]/i.test(L[i])){ni=i;break}}
     if(ni<0)return;
     for(var j=ni+1;j<=ni+2&&j<L.length;j++){var ln=L[j].replace(/^[:;.\-\s]+/,"").trim();
@@ -853,7 +1051,7 @@ function parseKTP(text){
 function ktpFixNik(out){if(out.nik&&out.nik.length===16&&out.tgl&&out.jk){var tg=out.tgl.split("-"),ex=pad(+tg[2]+(out.jk==="P"?40:0))+pad(+tg[1])+tg[0].slice(2);
   if(out.nik.slice(6,12)!==ex){out.nik=out.nik.slice(0,6)+ex+out.nik.slice(12);out.nikFix=1}}}
 /* nama: PaddleOCR sering menempelkan kata tanpa spasi (IFFAMIFTAHUROHMAH). Dipisah lagi memakai daftar kata nama umum. */
-var NAMAW={};"MIFTAHUROHMAH MIFTAHURRAHMAN ASSIDDIQI ASSIDDIQ ASSIDIQI SIDDIQI ZAHROH ROHMAHWATI AS SYIFAUL ABDUL ABDULLAH ABDUR ABDURRAHIM ABDURRAHMAN ABU ABUL ACHMAD AFIF AFIFAH AFIFUDDIN AGUS AHMAD AHMADI AHSANUL AKBAR AKHMAD AKMAL ALFI ALFIN ALI ALIF ALIYA ALIYAH ALVI ALVIN AMALIA AMALIYAH AMELIA AMIN AMINAH AMIR AMIRUL ANA ANAS ANDI ANDRE ANDRI ANGGA ANGGRAINI ANI ANIS ANISA ANISAH ANNA APRILIA ARDI ARDIANSYAH ARI ARIEF ARIF ARIFIN ARINI ARIS ARIYANTO ARUM ARYA ASIH ASMA ASMAUL ASNA ASRI ASYIFA ASYROFI ATIK ATIKA AULIA AULIYA AYU AZHAR AZIZ AZIZAH AZKA AZZAHRA BADRUL BAGUS BAHRUL BAHTIAR BAIQ BAMBANG BASIR BASORI BAYU BELLA BINTANG BUDI CAHYA CAHYO CANDRA CHOIRIYAH CHOIRUL CHOIRUN CHOLIFAH CHUSNUL CINTA CITRA DANI DARMAWAN DAUD DAWAM DEDI DEVI DEWA DEWI DIAN DIANA DIKA DIMAS DINA DINI DITA DIYAH DIYAN DONI DWI DWIKI EFENDI EKA EKO ELI ELIS ELSA EMA ENDANG ERIK ERLINA ERNA ERWIN EVA EVI FADHIL FADIL FADILLAH FAHMA FAHMI FAHRUL FAIRUZ FAISAL FAIZ FAIZAH FAIZIN FAJAR FANI FARAH FARAS FARHAN FARHATUL FARID FARIDA FATHONI FATHUL FATHUR FATIMA FATIMAH FATMA FAUZAN FAUZI FAUZIA FAUZIAH FAUZIYAH FEBRI FERDY FIKRI FIRA FIRDA FIRDAUS FIRDHA FIRMAN FITA FITRAH FITRI FITRIA FITRIANI FITRIYAH GALIH GHOFUR GILANG GITA HABIB HADI HAFID HAFIDZ HAFSAH HAIRUL HAKIM HALIM HALIMAH HAMDAN HAMID HAMIDAH HAMZAH HANA HANIF HANIFAH HANIM HARI HARIS HARTONO HASAN HASANAH HASBI HASBIYALLAH HASIM HASYIM HAYATUN HENDRA HENDRI HERI HERMAN HERU HESTI HIDAYAT HIDAYATI HIDAYATUL HILMI HOLIFAH HUDA HUDAYA HUSAIN HUSEN HUSIN HUSNUL IBNU IBRAHIM IDA IDRIS IFA IFFA IFFAH IKA IKHSAN ILHAM ILMA IMAM IMRON IMRONI INAYAH INAYATUL INDAH INDAHSARI INDRA INTAN IQBAL IRAWAN IRFAN IRFANI IRMA ISKANDAR ISLAMIYAH ISMA ISMAIL ISNA ISNAINI ISROFIL ISTI ISTIQOMAH ITA IZZATUL IZZUL JAMAL JAMILA JANUAR JAUHAR JAZILAH JIHAN JOKO JULI JUMAT JUNAID JUNAIDI KAMAL KAMILA KARIM KARTIKA KHAIRIYAH KHAIRUL KHAIRUN KHALIL KHANSA KHOIRIN KHOIRIYAH KHOIRUL KHOIRUN KHOLIFAH KHOLIK KHOTIB KHUSNUL KIRANA KURNIA KURNIAWAN KUSUMA LAILA LAILATUL LAILATUN LAILI LAILIYAH LARAS LATHIFAH LATIF LENI LESTARI LIA LILIS LINA LISA LISTIANA LUBNA LUKMAN LUQMAN LUTFI LUTFIAH LUTFIYAH LUTHFI MAHARANI MAHDI MAHESA MAHFUD MAHFUDZ MAHMUD MAHMUDAH MAIMUNAH MAISAROH MALIK MALIKAH MANSUR MARDIANA MARDIYAH MARIA MARIAM MARIYAM MARTA MARYAM MARYATI MASITHOH MASRUR MASRUROH MASYITOH MAULANA MAULID MAULIDAH MAULIDIA MAULIDYA MAWAR MAYA MEGA MELA MELI MIFTA MIFTAH MIFTAHUL MIFTAHUR MIFTAHURROHMAH MILA MIRZA MISBAHUL MOCHAMAD MOCHAMMAD MOH MOHAMAD MOHAMED MOHAMMAD MUBARAK MUBAROK MUCHAMAD MUCHAMMAD MUFARIDAH MUFID MUFIDAH MUFLIHAH MUH MUHAIMIN MUHAJIR MUHAMAD MUHAMMAD MUHAMMADUN MUHIBBAH MUHLISIN MUHSIN MUHTADI MUHTAROM MUJIB MUJIONO MUKAROMAH MUKHLIS MUKTI MULYANI MUNA MUNAWAROH MUNIR MUNIRAH MUNTAHA MUSA MUSHOFA MUSLIM MUSLIMAH MUSTAFA MUSTAKIM MUSTAQIM MUSTOFA MUZAYYANAH NABIL NABILA NADIA NADIYA NAFI NAFISAH NAILA NAILUL NAJIB NAJLA NAJWA NANDA NANI NASIHIN NASIKHAH NASIR NASRUL NAUFAL NAYLA NAZILAH NIA NIDA NIKMAH NIKMATUL NIKMATUS NINA NINGRUM NINGSIH NISA NISAA NISAK NOVAL NOVI NOVITA NUGROHO NUR NURAINI NURANI NURCHOLIS NURDIN NURFADILAH NURFITRIA NURHADI NURHALIZA NURHASAN NURHAYATI NURI NURIL NURJANAH NURKHOLIS NURMALA NURMALASARI NURSALIM NURSYAFA NURUDDIN NURUL NURWAHID NUZULUL OKTA OKTAVIA ONI PANGESTU PARAMITA PERMATA PRASETYA PRASETYO PRATAMA PRATIWI PUJI PURNAMA PURWANTO PUSPA PUSPITA PUTERI PUTRA PUTRI PUTU QOLBI QOMARIYAH QURROTA QURROTUL RACHMAN RACHMAT RADEN RAFI RAFIQ RAFLI RAHARJO RAHAYU RAHIM RAHMA RAHMADI RAHMAH RAHMAN RAHMAT RAHMATUL RAHMAWATI RAHMI RAISA RAMADAN RAMADHAN RAMLI RANI RATIH RATNA RAYHAN REFI RENI RETNO REVA REZA RIANA RICKY RIDHO RIDWAN RIFAI RIFKI RIFQI RINA RISA RISKA RISKI RIZAL RIZKA RIZKI RIZQI ROBBY ROBI RODIAH ROFIQ ROFIQAH ROHIM ROHMAH ROHMAN ROHMAT ROHMATUL ROIS ROMADHON ROMLAH ROSA ROSIDAH ROSITA ROSYAD ROSYID ROSYIDA ROSYIDAH ROZI RUDI RUDY RUKMANA RUSDI SABRINA SAFIRA SAFITRI SAHRUL SAID SAIFA SAIFI SAIFUDDIN SAIFUL SAIFULLAH SALAMAH SALEHA SALIM SALMA SALSABILA SAMSUL SAMSURI SANTI SANTOSO SAPUTRA SAPUTRI SARI SARIFAH SARIFUDDIN SAVITRI SAYYIDAH SELVI SEPTIAN SEPTIANI SETIAWAN SETIAWATI SHINTA SHOFIA SHOFIYAH SHOLEH SHOLEHAH SHOLIHAH SHOLIHIN SIDDIQ SIDIQ SINTA SIROJUL SITI SOFIA SOFIAN SOFIYAH SOLEH SOLEHA SOLIHIN SOLIKHIN SRI SUBUR SUCI SUDARSONO SUGENG SUHARTO SUKAMTI SUKMA SULAIMAN SULTAN SULTON SUMARNI SUMIATI SUNARTO SUPARMAN SUPRAPTO SUPRIYANTO SURYA SURYANI SUSANTI SUSANTO SUSILO SUTIKNO SUTRISNO SUWITO SYAFI SYAFIQ SYAHDAN SYAHRA SYAHRIL SYAHRUL SYAIFUDDIN SYAIFUL SYAIFULLAH SYAKIRA SYARIF SYARIFAH SYARIFUDDIN SYIFA SYIFAUL TAUFAN TAUFIK TAUFIQ TAUFIQOH TAUFIQURROHMAN TAZKIYA TEGUH TIARA TITIK TOHA TOHIR TRI TRIA TRIANA TSALITSA ULFA ULFAH ULIL UMAIROH UMAMI UMAR UMI UMMI UMMU URSULA USMAN UTAMI UTOMO VANIA VERA VIA VINA WAFA WAHID WAHIDAH WAHYU WAHYUDI WAHYUNI WAHYUNINGSIH WANTI WARDAH WARDI WIDIA WIDODO WIDYA WIJAYA WIJI WILDAN WINARTI WINDA WINDI YAHYA YANTI YASIN YASMIN YASMINE YENI YOGA YOSI YUDHA YUDI YULI YULIA YULIANA YULIANTI YUNI YUNITA YUSRIL YUSRON YUSUF ZAENAL ZAHIRA ZAHRA ZAHROTUL ZAHROTUN ZAIDAH ZAINAB ZAINAL ZAINUDDIN ZAINUL ZAKARIA ZAKI ZAKIA ZAKIYAH ZIDAN ZUBAIDAH ZUHDI ZUHRI ZUHRIYAH ZULAIKHA ZULAIKHAH ZULFA ZULFIKAR ZULKIFLI".split(" ").forEach(function(w){NAMAW[w]=1});
+var NAMAW={};"RISQI RISQY RISKY RIZQY RISTA MIFTAHUROHMAH MIFTAHURRAHMAN ASSIDDIQI ASSIDDIQ ASSIDIQI SIDDIQI ZAHROH ROHMAHWATI AS SYIFAUL ABDUL ABDULLAH ABDUR ABDURRAHIM ABDURRAHMAN ABU ABUL ACHMAD AFIF AFIFAH AFIFUDDIN AGUS AHMAD AHMADI AHSANUL AKBAR AKHMAD AKMAL ALFI ALFIN ALI ALIF ALIYA ALIYAH ALVI ALVIN AMALIA AMALIYAH AMELIA AMIN AMINAH AMIR AMIRUL ANA ANAS ANDI ANDRE ANDRI ANGGA ANGGRAINI ANI ANIS ANISA ANISAH ANNA APRILIA ARDI ARDIANSYAH ARI ARIEF ARIF ARIFIN ARINI ARIS ARIYANTO ARUM ARYA ASIH ASMA ASMAUL ASNA ASRI ASYIFA ASYROFI ATIK ATIKA AULIA AULIYA AYU AZHAR AZIZ AZIZAH AZKA AZZAHRA BADRUL BAGUS BAHRUL BAHTIAR BAIQ BAMBANG BASIR BASORI BAYU BELLA BINTANG BUDI CAHYA CAHYO CANDRA CHOIRIYAH CHOIRUL CHOIRUN CHOLIFAH CHUSNUL CINTA CITRA DANI DARMAWAN DAUD DAWAM DEDI DEVI DEWA DEWI DIAN DIANA DIKA DIMAS DINA DINI DITA DIYAH DIYAN DONI DWI DWIKI EFENDI EKA EKO ELI ELIS ELSA EMA ENDANG ERIK ERLINA ERNA ERWIN EVA EVI FADHIL FADIL FADILLAH FAHMA FAHMI FAHRUL FAIRUZ FAISAL FAIZ FAIZAH FAIZIN FAJAR FANI FARAH FARAS FARHAN FARHATUL FARID FARIDA FATHONI FATHUL FATHUR FATIMA FATIMAH FATMA FAUZAN FAUZI FAUZIA FAUZIAH FAUZIYAH FEBRI FERDY FIKRI FIRA FIRDA FIRDAUS FIRDHA FIRMAN FITA FITRAH FITRI FITRIA FITRIANI FITRIYAH GALIH GHOFUR GILANG GITA HABIB HADI HAFID HAFIDZ HAFSAH HAIRUL HAKIM HALIM HALIMAH HAMDAN HAMID HAMIDAH HAMZAH HANA HANIF HANIFAH HANIM HARI HARIS HARTONO HASAN HASANAH HASBI HASBIYALLAH HASIM HASYIM HAYATUN HENDRA HENDRI HERI HERMAN HERU HESTI HIDAYAT HIDAYATI HIDAYATUL HILMI HOLIFAH HUDA HUDAYA HUSAIN HUSEN HUSIN HUSNUL IBNU IBRAHIM IDA IDRIS IFA IFFA IFFAH IKA IKHSAN ILHAM ILMA IMAM IMRON IMRONI INAYAH INAYATUL INDAH INDAHSARI INDRA INTAN IQBAL IRAWAN IRFAN IRFANI IRMA ISKANDAR ISLAMIYAH ISMA ISMAIL ISNA ISNAINI ISROFIL ISTI ISTIQOMAH ITA IZZATUL IZZUL JAMAL JAMILA JANUAR JAUHAR JAZILAH JIHAN JOKO JULI JUMAT JUNAID JUNAIDI KAMAL KAMILA KARIM KARTIKA KHAIRIYAH KHAIRUL KHAIRUN KHALIL KHANSA KHOIRIN KHOIRIYAH KHOIRUL KHOIRUN KHOLIFAH KHOLIK KHOTIB KHUSNUL KIRANA KURNIA KURNIAWAN KUSUMA LAILA LAILATUL LAILATUN LAILI LAILIYAH LARAS LATHIFAH LATIF LENI LESTARI LIA LILIS LINA LISA LISTIANA LUBNA LUKMAN LUQMAN LUTFI LUTFIAH LUTFIYAH LUTHFI MAHARANI MAHDI MAHESA MAHFUD MAHFUDZ MAHMUD MAHMUDAH MAIMUNAH MAISAROH MALIK MALIKAH MANSUR MARDIANA MARDIYAH MARIA MARIAM MARIYAM MARTA MARYAM MARYATI MASITHOH MASRUR MASRUROH MASYITOH MAULANA MAULID MAULIDAH MAULIDIA MAULIDYA MAWAR MAYA MEGA MELA MELI MIFTA MIFTAH MIFTAHUL MIFTAHUR MIFTAHURROHMAH MILA MIRZA MISBAHUL MOCHAMAD MOCHAMMAD MOH MOHAMAD MOHAMED MOHAMMAD MUBARAK MUBAROK MUCHAMAD MUCHAMMAD MUFARIDAH MUFID MUFIDAH MUFLIHAH MUH MUHAIMIN MUHAJIR MUHAMAD MUHAMMAD MUHAMMADUN MUHIBBAH MUHLISIN MUHSIN MUHTADI MUHTAROM MUJIB MUJIONO MUKAROMAH MUKHLIS MUKTI MULYANI MUNA MUNAWAROH MUNIR MUNIRAH MUNTAHA MUSA MUSHOFA MUSLIM MUSLIMAH MUSTAFA MUSTAKIM MUSTAQIM MUSTOFA MUZAYYANAH NABIL NABILA NADIA NADIYA NAFI NAFISAH NAILA NAILUL NAJIB NAJLA NAJWA NANDA NANI NASIHIN NASIKHAH NASIR NASRUL NAUFAL NAYLA NAZILAH NIA NIDA NIKMAH NIKMATUL NIKMATUS NINA NINGRUM NINGSIH NISA NISAA NISAK NOVAL NOVI NOVITA NUGROHO NUR NURAINI NURANI NURCHOLIS NURDIN NURFADILAH NURFITRIA NURHADI NURHALIZA NURHASAN NURHAYATI NURI NURIL NURJANAH NURKHOLIS NURMALA NURMALASARI NURSALIM NURSYAFA NURUDDIN NURUL NURWAHID NUZULUL OKTA OKTAVIA ONI PANGESTU PARAMITA PERMATA PRASETYA PRASETYO PRATAMA PRATIWI PUJI PURNAMA PURWANTO PUSPA PUSPITA PUTERI PUTRA PUTRI PUTU QOLBI QOMARIYAH QURROTA QURROTUL RACHMAN RACHMAT RADEN RAFI RAFIQ RAFLI RAHARJO RAHAYU RAHIM RAHMA RAHMADI RAHMAH RAHMAN RAHMAT RAHMATUL RAHMAWATI RAHMI RAISA RAMADAN RAMADHAN RAMLI RANI RATIH RATNA RAYHAN REFI RENI RETNO REVA REZA RIANA RICKY RIDHO RIDWAN RIFAI RIFKI RIFQI RINA RISA RISKA RISKI RIZAL RIZKA RIZKI RIZQI ROBBY ROBI RODIAH ROFIQ ROFIQAH ROHIM ROHMAH ROHMAN ROHMAT ROHMATUL ROIS ROMADHON ROMLAH ROSA ROSIDAH ROSITA ROSYAD ROSYID ROSYIDA ROSYIDAH ROZI RUDI RUDY RUKMANA RUSDI SABRINA SAFIRA SAFITRI SAHRUL SAID SAIFA SAIFI SAIFUDDIN SAIFUL SAIFULLAH SALAMAH SALEHA SALIM SALMA SALSABILA SAMSUL SAMSURI SANTI SANTOSO SAPUTRA SAPUTRI SARI SARIFAH SARIFUDDIN SAVITRI SAYYIDAH SELVI SEPTIAN SEPTIANI SETIAWAN SETIAWATI SHINTA SHOFIA SHOFIYAH SHOLEH SHOLEHAH SHOLIHAH SHOLIHIN SIDDIQ SIDIQ SINTA SIROJUL SITI SOFIA SOFIAN SOFIYAH SOLEH SOLEHA SOLIHIN SOLIKHIN SRI SUBUR SUCI SUDARSONO SUGENG SUHARTO SUKAMTI SUKMA SULAIMAN SULTAN SULTON SUMARNI SUMIATI SUNARTO SUPARMAN SUPRAPTO SUPRIYANTO SURYA SURYANI SUSANTI SUSANTO SUSILO SUTIKNO SUTRISNO SUWITO SYAFI SYAFIQ SYAHDAN SYAHRA SYAHRIL SYAHRUL SYAIFUDDIN SYAIFUL SYAIFULLAH SYAKIRA SYARIF SYARIFAH SYARIFUDDIN SYIFA SYIFAUL TAUFAN TAUFIK TAUFIQ TAUFIQOH TAUFIQURROHMAN TAZKIYA TEGUH TIARA TITIK TOHA TOHIR TRI TRIA TRIANA TSALITSA ULFA ULFAH ULIL UMAIROH UMAMI UMAR UMI UMMI UMMU URSULA USMAN UTAMI UTOMO VANIA VERA VIA VINA WAFA WAHID WAHIDAH WAHYU WAHYUDI WAHYUNI WAHYUNINGSIH WANTI WARDAH WARDI WIDIA WIDODO WIDYA WIJAYA WIJI WILDAN WINARTI WINDA WINDI YAHYA YANTI YASIN YASMIN YASMINE YENI YOGA YOSI YUDHA YUDI YULI YULIA YULIANA YULIANTI YUNI YUNITA YUSRIL YUSRON YUSUF ZAENAL ZAHIRA ZAHRA ZAHROTUL ZAHROTUN ZAIDAH ZAINAB ZAINAL ZAINUDDIN ZAINUL ZAKARIA ZAKI ZAKIA ZAKIYAH ZIDAN ZUBAIDAH ZUHDI ZUHRI ZUHRIYAH ZULAIKHA ZULAIKHAH ZULFA ZULFIKAR ZULKIFLI".split(" ").forEach(function(w){NAMAW[w]=1});
 function segTok(t){var n=t.length,i,j,c=[0],bk=[];
   for(i=1;i<=n;i++){c[i]=1e9;for(j=Math.max(0,i-16);j<i;j++){var w=t.slice(j,i),k=NAMAW[w]?1:(i-j===1?5:1e9);
     if(w.length>=2&&NAMAW[w])k=1;
@@ -862,7 +1060,19 @@ function segTok(t){var n=t.length,i,j,c=[0],bk=[];
   var out=[],cur="";parts.forEach(function(w){if(NAMAW[w]&&w.length>=2){if(cur){if(cur.length<=2&&out.length)out[out.length-1]+=cur;else out.push(cur);cur=""}out.push(w)}else cur+=w});if(cur){if(cur.length<=2&&out.length)out[out.length-1]+=cur;else out.push(cur)}
   var unk=out.filter(function(w){return!NAMAW[w]}).join("").length;
   return (out.length>=2&&unk<=n*.25)?out.join(" "):t}
-function fixNama(v){return String(v||"").split(/\s+/).map(function(t){return (t.length>=10&&!NAMAW[t])?segTok(t):t}).join(" ")}
+var APOS={};"MUA'WANAH MU'MIN MU'MINAH MU'ALIM MU'TAMAR MU'IZZAH MU'ID MA'RUF MA'RUFAH MA'MUN MA'SUM MA'SUMAH MA'RIFAH MA'ARIF MA'FUFAH MA'UNAH MA'ULIDIYAH MAS'UD MAS'UDAH MAS'ADAH MUS'ADAH MUS'AB MUS'IDAH SA'DIAH SA'DIYAH SA'ADAH SA'IDAH SA'ID SA'DUDIN SA'ADUDDIN SA'ADI SYA'BAN SYA'RONI SYA'IRAH SYU'AIB SYU'BAH ROFI'AH RIFA'I RIFA'AH RIFA'AT NI'MAH NI'MATUL NI'MATUN NI'MATUS DA'I DA'WAH JAMA'AH JAMA'ATUL NAFI'AH NAFI'AN SYAFI'I SYAFI'AH SYAFI'UDDIN SAFI'I LU'LU LU'LUIL LU'LU'UL RA'IS RA'UF RO'UF RO'IS TA'LIM TA'RIF TA'AT WAFI'AH SYAMA'UN QUR'ANI ZUHRI'AH".split(" ").forEach(function(w){APOS[w.replace(/'/g,"")]=w});
+/* tanda baca nama: tambahkan lagi apostrof yang hilang (Mua'wanah), titik inisial (M. Risqi) */
+function fixTanda(v){var t=String(v||"").split(/\s+/).filter(Boolean),o=[],i;
+  for(i=0;i<t.length;i++){var k1=t[i].replace(/[^A-Z]/g,""),k2=i+1<t.length?k1+t[i+1].replace(/[^A-Z]/g,""):"";
+    if(APOS[k1]&&t[i].indexOf("'")<0){o.push(APOS[k1]);continue}
+    if(k2&&APOS[k2]&&k1.length>=2&&t[i+1].replace(/[^A-Z]/g,"").length>=2){o.push(APOS[k2]);i++;continue}
+    var w=t[i];
+    if(/^[A-Z]$/.test(w)&&i+1<t.length&&t[i+1].length>=2)w+=".";            /* "M RISQI" -> "M. RISQI" */
+    else if(/^[A-Z]\.[A-Z]{2,}/.test(w))w=w.charAt(0)+". "+w.slice(2);       /* "M.RISQI" -> "M. RISQI" */
+    else if(/^M[BCDFGHJKLNPQRSTVWXYZ][A-Z]{3,}$/.test(w)&&!NAMAW[w]&&NAMAW[w.slice(1)])w="M. "+w.slice(1);   /* "MRISQI" -> "M. RISQI" */
+    o.push(w)}
+  return o.join(" ")}
+function fixNama(v){return fixTanda(String(v||"").split(/\s+/).map(function(t){return (t.length>=10&&!NAMAW[t])?segTok(t):t}).join(" "))}
 /* nama dari Paddle masih menempel panjang: pakai spasi dari Tesseract bila huruf-hurufnya mirip */
 function spasiNama(m,rp,rt){var a=(rp.nama||""),b=(rt.nama||"");
   if(/\S{13,}/.test(a)&&b.indexOf(" ")>0){var x=a.replace(/ /g,""),y=b.replace(/ /g,"");if(lev(x,y)<=Math.max(2,Math.floor(x.length*.2)))m.nama=b}
@@ -1043,8 +1253,8 @@ function validate(){
   missIds=[];
   visibleReq().forEach(function(id){if(!V(id))missIds.push(id)});
   if(missIds.length){
-    missIds.forEach(function(id){$(id).classList.add("bad")});
-    var f=$(missIds[0]);f.focus();f.scrollIntoView({block:"center",behavior:"smooth"});
+    missIds.forEach(function(id){if(id==="jam"){$("jamSel").classList.add("bad")}else $(id).classList.add("bad")});
+    var f=$(missIds[0]==="jam"?"jamSel":missIds[0]);f.focus();f.scrollIntoView({block:"center",behavior:"smooth"});
     return "__MISS__"}
   if(!$("w_jenis_f").classList.contains("nd")&&V("w_jenis")==="NASAB"&&V("w_hub")==="AYAH"&&V("iA_st")!=="ADA")return bad("w_hub","Ayah calon istri berstatus "+V("iA_st").toLowerCase()+", jadi tidak bisa menjadi wali. Pilih wali nasab lain atau Wali Hakim.");
   var niks=["s_nik","i_nik"];
@@ -1073,7 +1283,7 @@ function schedRefresh(e){
     if((LAST||LASTD)&&sig()!==LASTSIG){LAST=null;LASTD=null;showHasil()}},140)}
 document.addEventListener("input",schedRefresh);document.addEventListener("change",schedRefresh);
 $("msg").addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.miss");if(!a)return;
-  e.preventDefault();var el=$(a.dataset.id);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.focus()}});
+  e.preventDefault();var el=$(a.dataset.id==="jam"?"jamSel":a.dataset.id);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.focus()}});
 
 /* ---------- isian menyesuaikan surat yang dicentang ---------- */
 function needState(){var c=function(k){return $("c_"+k).checked};
@@ -1447,7 +1657,7 @@ var LAST=null,LASTD=null,LASTSIG="";
 var MIME_DOCX="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 function sig(){var o=snapshot(false);return JSON.stringify([o.v,o.c])}
 /* file PDF dan Word sama-sama diingat; bila isian berubah, keduanya dianggap kedaluwarsa */
-function stamp(){var g=sig();if(g!==LASTSIG){LAST=null;LASTD=null;LASTSIG=g}}
+function stamp(){try{addRiwayat()}catch(er){}var g=sig();if(g!==LASTSIG){LAST=null;LASTD=null;LASTSIG=g}}
 function showHasil(){$("hasilPdf").style.display=LAST?"flex":"none";$("hasilDocx").style.display=LASTD?"flex":"none";$("hasil").style.display=(LAST||LASTD)?"block":"none"}
 function saveBlob(L){var a=document.createElement("a");a.href=URL.createObjectURL(L.blob);a.download=L.name;document.body.appendChild(a);a.click();a.remove()}
 function waShare(L,mime,jenis){
@@ -1500,9 +1710,49 @@ function runPdf(mode){
     document.addEventListener("visibilitychange",function(){if(document.hidden)clearTimeout(t)},{once:true});
     window.location.href="whatsapp://send?phone=6282228186878"})})();
 /* tombol cetak tunggal: ikut pilihan "Format file" (PDF dicetak langsung, Word diunduh) */
-$("go").addEventListener("click",function(){if($("fmt").value==="docx")runDocx();else runPdf("print")});
+/* PRATINJAU: buat PDF, tampilkan per halaman di layar (pdf.js), baru unduh/cetak bila sudah sesuai */
+var PDFJS_V="3.11.174",PDFJS_BASE="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/"+PDFJS_V+"/";
+function loadScript(u){return new Promise(function(ok,no){var sc=document.createElement("script");sc.src=u;sc.onload=ok;sc.onerror=function(){no(new Error("gagal memuat "+u.split("/").pop()))};document.head.appendChild(sc)})}
+function loadPdfJs(){
+  if(window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions.workerSrc)return Promise.resolve(window.pdfjsLib);
+  /* kedua skrip dimuat lewat tag script (sama seperti jsPDF) agar tetap jalan di WebView/HP yang memblokir worker lintas-situs */
+  return loadScript(PDFJS_BASE+"pdf.min.js").then(function(){return loadScript(PDFJS_BASE+"pdf.worker.min.js")})
+  .then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_BASE+"pdf.worker.min.js";return window.pdfjsLib})}
+function blobBuf(b){if(b.arrayBuffer)return b.arrayBuffer();return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(b)})}
+function closePv(){var o=$("pvov");if(o){o.remove();document.body.style.overflow=""}}
+function runPreview(){
+  var e=validate();if(e==="__MISS__"){renderMiss();return}if(e){msg(e,true);return}
+  if(!window.jspdf){msg("Pustaka PDF belum termuat. Periksa koneksi lalu muat ulang halaman.",true);return}
+  var pb=$("go"),pbHtml=pb.innerHTML;pb.disabled=true;pb.textContent="Menyiapkan pratinjau…";
+  setTimeout(function(){
+    var blob;try{blob=build()}catch(x){pb.disabled=false;pb.innerHTML=pbHtml;msg("Gagal membuat pratinjau: "+(x&&x.message||x),true);return}
+    var docx=$("fmt").value==="docx";
+    var o=document.createElement("div");o.id="pvov";o.className="pvov";
+    o.innerHTML='<div class="pvtop"><button id="pvback" type="button">&larr; Kembali edit</button><button id="pvok" type="button">'+(docx?"Lanjut, unduh Word":"Lanjut, cetak / unduh PDF")+'</button></div><div class="pvbody" id="pvbody"><div class="pvnote" id="pvnote">Memuat pratinjau…</div></div>';
+    document.body.appendChild(o);document.body.style.overflow="hidden";
+    $("pvback").onclick=closePv;
+    $("pvok").onclick=function(){closePv();lanjutCetak()};
+    var done=function(){pb.disabled=false;pb.innerHTML=pbHtml};
+    function fallback(er){$("pvnote").textContent="Pratinjau di layar tidak bisa dimuat"+(er&&er.message?" ("+er.message+")":"")+". Berkas dibuka di tab baru agar bisa diperiksa.";try{window.open(URL.createObjectURL(blob),"_blank")}catch(x){}}
+    loadPdfJs().then(function(lib){return blobBuf(blob).then(function(buf){return lib.getDocument({data:buf}).promise})})
+    .then(function(pdf){var body=$("pvbody"),n=pdf.numPages;
+      $("pvnote").textContent="Pratinjau "+n+" halaman"+(docx?" (tampilan PDF; isi Word sama, hanya tata letaknya bisa sedikit berbeda)":"")+". Gulir ke bawah untuk memeriksa semua halaman.";
+      var wcss=Math.min(820,body.clientWidth-24),dpr=Math.min(2,window.devicePixelRatio||1);
+      var chain=Promise.resolve();
+      for(var i=1;i<=n;i++)(function(i){chain=chain.then(function(){return pdf.getPage(i)}).then(function(pg){
+        var v1=pg.getViewport({scale:1}),sc=wcss/v1.width*dpr,v=pg.getViewport({scale:sc}),cv=document.createElement("canvas");
+        cv.width=Math.floor(v.width);cv.height=Math.floor(v.height);cv.style.width=Math.floor(v.width/dpr)+"px";
+        if(!$("pvbody"))return;body.appendChild(cv);
+        return pg.render({canvasContext:cv.getContext("2d"),viewport:v}).promise})})(i);
+      return chain})
+    .then(done,function(er){fallback(er);done()})
+  },30)}
+$("go").addEventListener("click",runPreview);
+function lanjutCetak(){if($("fmt").value==="docx")runDocx();else runPdf("print")}
 try{var fv=localStorage.getItem("fmtFile");if(fv==="pdf"||fv==="docx")$("fmt").value=fv}catch(e){}
-$("fmt").addEventListener("change",function(){try{localStorage.setItem("fmtFile",$("fmt").value)}catch(e){}});
+function fmtIc(){var w=$("fmt").value==="docx";$("icPdf").style.display=w?"none":"";$("icDoc").style.display=w?"":"none"}
+fmtIc();
+$("fmt").addEventListener("change",function(){fmtIc();try{localStorage.setItem("fmtFile",$("fmt").value)}catch(e){}});
 
 /* ---------- WORD (.docx): isi sama dengan PDF, tetapi bisa diedit ---------- */
 function buildDocx(){
@@ -1701,9 +1951,9 @@ function saveDraft(){if(!store||restoring)return;
   catch(e){try{store.setItem(KEY,JSON.stringify(snapshot(false)))}catch(e2){}}}
 function queueSave(){if(!store||restoring)return;clearTimeout(saveT);saveT=setTimeout(saveDraft,400)}
 document.addEventListener("input",queueSave);document.addEventListener("change",queueSave);
-function restoreDraft(){
-  if(!store)return false;var raw,o;
-  try{raw=store.getItem(KEY);if(!raw)return false;o=JSON.parse(raw)}catch(e){return false}
+function restoreDraft(o0){
+  if(!o0&&!store)return false;var raw,o;
+  if(o0)o=o0;else try{raw=store.getItem(KEY);if(!raw)return false;o=JSON.parse(raw)}catch(e){return false}
   if(!o||(!o.v&&!o.c))return false;
   restoring=true;
   var d0=new Date(),today=d0.getFullYear()+"-"+("0"+(d0.getMonth()+1)).slice(-2)+"-"+("0"+d0.getDate()).slice(-2);
@@ -1725,7 +1975,88 @@ $("resetDraft").addEventListener("click",function(){
   clearTimeout(saveT);restoring=true;
   try{if(store)store.removeItem(KEY)}catch(e){}
   location.reload()});
-if(restoreDraft())toast("Isian yang tadi Anda input sudah dipulihkan. Tekan tombol merah di pojok kanan atas bila ingin menghapusnya.");
+/* ---------- riwayat pendaftar (di perangkat ini saja; hanya teks isian, tanpa foto KTP) ---------- */
+var HKEY="formNikahRiwayat_v1",HMAX=30,BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function hLoad(){try{var a=JSON.parse(store.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function hSave(a){if(!store)return false;a=a.slice(0,HMAX);
+  while(a.length){try{store.setItem(HKEY,JSON.stringify(a));return true}catch(e){a.pop()}}
+  try{store.removeItem(HKEY)}catch(e){}return false}
+function hKey(v){var g=function(i){return String(v[i]||"").replace(/\s+/g," ").trim().toUpperCase()};
+  return (g("s_nik")&&g("i_nik"))?g("s_nik")+"|"+g("i_nik"):g("s_nama")+"|"+g("i_nama")}
+function hRender(){var n=hLoad().length,e=$("riwN");if(e)e.textContent=n?String(n):""}
+function addRiwayat(){if(!store)return;var sn=V("s_nama"),sI=V("i_nama");if(!sn&&!sI)return;
+  var o=snapshot(false),r={k:hKey(o.v),t:Date.now(),s:sn,i:sI,v:o.v,c:o.c},a=hLoad().filter(function(x){return x.k!==r.k});
+  a.unshift(r);hSave(a);hRender()}
+function hTgl(t){var d=new Date(t),z=function(n){return("0"+n).slice(-2)};return d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear()+" · "+z(d.getHours())+"."+z(d.getMinutes())}
+function hMuat(r){
+  addRiwayat();                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
+  Object.keys(KTPIMG).forEach(function(k){delete KTPIMG[k]});
+  ["s","i","ay","ib","w"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_warp"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
+  Array.prototype.forEach.call(document.querySelectorAll("#form input,#form textarea"),function(e){if(e.type==="checkbox"||e.type==="file")return;e.value=""});
+  restoreDraft({v:r.v,c:r.c,t:r.t});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
+  toast("Data "+(r.s||"-")+" & "+(r.i||"-")+" dimuat. Periksa kembali, lalu unggah KTP bila perlu.")}
+function openRiwayat(){
+  var old=document.getElementById("shov");if(old)old.remove();var a=hLoad();
+  var o=document.createElement("div");o.id="shov";o.className="shov";o._btn={classList:{remove:function(){}}};
+  var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>Riwayat pendaftar</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div><div class="sh-list">';
+  if(!a.length)h+='<div class="rw-kos">Belum ada riwayat.<br>Data tersimpan otomatis setiap berkas selesai dibuat.</div>';
+  a.forEach(function(r,i){h+='<div class="rw-row"><button type="button" class="rw-main" data-m="'+i+'"><span class="rw-nm">'+esc(r.s||"-")+' &amp; '+esc(r.i||"-")+'</span><span class="rw-dt">'+esc(hTgl(r.t))+'</span></button><button type="button" class="rw-del" data-d="'+i+'" aria-label="Hapus">&#128465;</button></div>'});
+  h+='</div><div class="rw-act"><button type="button" id="rwBak">Simpan cadangan</button><button type="button" id="rwPul">Pulihkan cadangan</button></div><input type="file" id="rwFile" accept=".json,application/json" hidden></div>';
+  o.innerHTML=h;document.body.appendChild(o);
+  o.addEventListener("click",function(e){
+    if(e.target===o||e.target.closest(".sh-x")){closeSheet();return}
+    var d=e.target.closest(".rw-del");
+    if(d){var b=hLoad();b.splice(+d.getAttribute("data-d"),1);hSave(b);hRender();openRiwayat();return}
+    var m=e.target.closest(".rw-main");
+    if(m){var r=hLoad()[+m.getAttribute("data-m")];closeSheet();if(r)hMuat(r);return}
+    if(e.target.closest("#rwBak")){var b2=hLoad();if(!b2.length){toast("Belum ada riwayat untuk dicadangkan.");return}
+      saveBlob({blob:new Blob([JSON.stringify({app:"nikah-riwayat",v:1,data:b2})],{type:"application/json"}),name:"CADANGAN_RIWAYAT_NIKAH.json"});
+      toast("Cadangan diunduh ("+b2.length+" catatan). Simpan berkasnya di tempat aman.");return}
+    if(e.target.closest("#rwPul"))o.querySelector("#rwFile").click()});
+  o.querySelector("#rwFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();
+    fr.onload=function(){try{var j=JSON.parse(fr.result),d=Array.isArray(j)?j:j.data;if(!Array.isArray(d))throw 0;
+        var cur=hLoad(),ks={};cur.forEach(function(x){ks[x.k]=x});
+        d.forEach(function(x){if(x&&x.k&&x.v&&(!ks[x.k]||(x.t||0)>(ks[x.k].t||0)))ks[x.k]=x});
+        var all=Object.keys(ks).map(function(k){return ks[k]}).sort(function(p,q){return(q.t||0)-(p.t||0)});
+        hSave(all);hRender();openRiwayat();toast("Cadangan dipulihkan: "+d.length+" catatan dibaca.")}
+      catch(er){toast("Berkas cadangan tidak dapat dibaca.")}};fr.readAsText(f)});
+  requestAnimationFrame(function(){o.classList.add("on")})}
+$("btnRiw").addEventListener("click",openRiwayat);hRender();
+/* ---------- pilihan modern (lembar dari bawah) menggantikan daftar bawaan HP; <select> asli tetap menyimpan nilainya ---------- */
+var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+    CHK='<span class="ck"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>';
+function closeSheet(){var o=document.getElementById("shov");if(!o)return;o.classList.remove("on");var b=o._btn;if(b)b.classList.remove("open");setTimeout(function(){o.remove()},200)}
+function openSheet(sel,btn){
+  closeSheet();
+  var lab=sel.getAttribute("aria-label"),f=sel.closest(".f"),l=f&&f.querySelector("label");
+  var ttl=(l?l.textContent:lab)||"Pilih";ttl=ttl.replace(/\s*\*\s*$/,"").replace(/\(opsional[^)]*\)/i,"").trim();
+  var o=document.createElement("div");o.id="shov";o.className="shov";o._btn=btn;
+  var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>'+esc(ttl)+'</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div><div class="sh-list">';
+  function row(op,i){var cls="sh-opt"+(op.value===sel.value?" sel":"")+(op.value===""?" kos":"");return '<button type="button" class="'+cls+'" data-i="'+i+'"><span>'+esc(op.text)+'</span>'+CHK+'</button>'}
+  Array.prototype.forEach.call(sel.children,function(c){
+    if(c.tagName==="OPTGROUP"){h+='<div class="sh-grp">'+esc(c.label)+'</div>';Array.prototype.forEach.call(c.children,function(op){h+=row(op,op.index)})}
+    else h+=row(c,c.index)});
+  h+='</div></div>';o.innerHTML=h;document.body.appendChild(o);btn.classList.add("open");
+  o.addEventListener("click",function(e){
+    if(e.target===o||e.target.closest(".sh-x")){closeSheet();return}
+    var r=e.target.closest(".sh-opt");if(!r)return;
+    var i=+r.getAttribute("data-i"),nv=sel.options[i].value,ch=nv!==sel.value;
+    sel.selectedIndex=i;
+    if(ch)sel.dispatchEvent(new Event("change",{bubbles:true}));
+    syncSel(sel);closeSheet()});
+  requestAnimationFrame(function(){o.classList.add("on");var s=o.querySelector(".sh-opt.sel");if(s)s.scrollIntoView({block:"center"})})}
+function syncSel(sel){var b=sel.nextElementSibling;if(!b||!b.classList.contains("sel-btn"))return;
+  var op=sel.options[sel.selectedIndex],t=op?op.text:"",ph=!sel.value;
+  var sv=b.firstChild;if(sv.textContent!==t)sv.textContent=t;b.classList.toggle("ph",ph)}
+function modernSelect(sel){if(sel.dataset.cs)return;sel.dataset.cs="1";sel.classList.add("cs-native");sel.tabIndex=-1;
+  var b=document.createElement("button");b.type="button";b.className="sel-btn";b.innerHTML='<span class="sv"></span>'+CHEV;
+  sel.parentNode.insertBefore(b,sel.nextSibling);
+  b.addEventListener("click",function(){openSheet(sel,b)});
+  sel.addEventListener("change",function(){syncSel(sel)});syncSel(sel)}
+Array.prototype.forEach.call(document.querySelectorAll("select"),modernSelect);
+setInterval(function(){Array.prototype.forEach.call(document.querySelectorAll("select.cs-native"),syncSel)},350);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+restoreDraft();
 })();
 </script>
 </body>
