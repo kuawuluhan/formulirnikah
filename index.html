@@ -127,6 +127,9 @@ input[type=date],input[type=time]{min-height:46px}
 .cekb{display:inline-block;width:auto;margin:4px 0 0;padding:5px 10px;border:1px solid var(--warnb);border-radius:8px;background:#fff;color:#111827;font:700 .78rem system-ui,sans-serif;cursor:pointer}
 .missl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:26vh;overflow:auto}
 a.miss{display:inline-block;padding:4px 9px;border-radius:999px;background:var(--warn);border:1px solid var(--warnb);color:var(--warnx);font-size:.78rem;font-weight:700;text-decoration:none}
+#msg.has-x{position:relative;padding-right:36px;text-align:left}
+.missx{position:absolute;top:-2px;right:0;width:32px!important;height:32px;margin:0!important;padding:0!important;box-shadow:none!important;border:0!important;border-radius:50%!important;background:rgba(185,28,28,.12)!important;color:#b91c1c!important;font:inherit;font-size:20px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.missx:active{background:rgba(185,28,28,.25)!important}
 .missm{align-self:center;font-size:.78rem;opacity:.8}
 .hasil{display:flex;gap:8px;margin-top:8px}
 .hasil button{flex:1;width:auto;margin:0;padding:10px 8px;border-radius:10px;font:700 .85rem system-ui,sans-serif;cursor:pointer;border:1.5px solid #25d366;background:#25d366;color:#052e16}
@@ -139,10 +142,10 @@ input.auto,select.auto,textarea.auto{border-color:var(--gold);background:var(--w
 
 .pvbtn{display:block;width:100%;margin:0 0 7px;padding:9px 12px;border:1.5px solid var(--ac);border-radius:12px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
 .pvov{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}
-.pvtop{flex:none;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
-.pvtop button{width:auto;flex:none;margin:0;box-shadow:none;line-height:1.2;white-space:nowrap;font:inherit;font-weight:800;font-size:.95rem;border-radius:11px;padding:10px 12px;cursor:pointer;border:1.5px solid var(--ac);background:var(--card);color:var(--ac)}
-.pvtop #pvok{flex:1;min-width:0;white-space:normal;background:linear-gradient(135deg,#3fd29b,#1f8f69);color:#06261c;border-color:transparent}
-.pvbody{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.pvtop{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:column-reverse;gap:8px;align-items:stretch;padding:0;background:transparent;border:0;pointer-events:none}
+.pvtop button{pointer-events:auto;width:100%;flex:none;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.28);line-height:1.2;white-space:nowrap;font:inherit;font-weight:800;font-size:.95rem;border-radius:14px;padding:15px 14px;cursor:pointer;border:1.5px solid var(--ac);background:var(--card);color:var(--ac)}
+.pvic{width:22px;height:26px;flex:none}.pvtop #pvback{padding:11px 14px;font-size:.9rem}.pvtop #pvok{min-width:0;white-space:nowrap;justify-content:center;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;background:linear-gradient(135deg,#3fd29b,#1f8f69);color:#06261c;border-color:transparent}
+.pvbody{flex:1;overflow:auto;padding:12px 12px calc(138px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .pvbody canvas{display:block;margin:0 auto 12px;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .pvnote{max-width:820px;margin:0 auto 10px;color:var(--mut);font-size:.85rem;text-align:center}
 .gorow{display:flex;gap:8px}.gorow #go{flex:1}
@@ -374,7 +377,7 @@ function couple(p,male){
     F(p+"_desa_lain","Nama desa/kelurahan (tulis sendiri)",{w:1,hide:1,ph:"mis. nama desa baru"})+
     F(p+"_kades_nama","Nama Kepala Desa/Lurah (terisi otomatis sesuai desa, bisa diedit)",{w:1,ph:"Tulis nama lengkap beserta gelar"})+
     F(p+"_kades_jab","Jabatan",{t:"sel",w:1,opts:JAB})+
-    F(p+"_nourut","No. urut surat pengantar N1 (opsional, kosongkan bila ditulis tangan)",{w:1,inm:"numeric",max:4,ph:"mis. 045"})+
+    F(p+"_nourut","No. urut surat pengantar N1 (opsional, kosongkan bila ditulis tangan)",{w:1,inm:"numeric",max:4,ph:"mis. 096"})+
     H("Data pribadi")+
     F(p+"_nama","Nama lengkap &amp; alias",{w:1,ph:"Sesuai akta kelahiran"})+
     F(p+"_nik","NIK (16 digit)",{inm:"numeric",max:16})+
@@ -899,9 +902,6 @@ function openWarp(p){
   function B(t,f,pri){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;
     b.style.cssText="width:auto;margin:0;box-shadow:none;padding:9px 14px;border-radius:8px;border:1px solid #fff;font:inherit;font-size:14px;cursor:pointer;"+(pri?"background:#0b4d36;color:#fff":"background:#fff;color:#111");return b}
   var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
-  bar.appendChild(B("Deteksi otomatis",function(){var dq=null;try{dq=detectQuad(base)}catch(er){}
-    if(dq){Q=dq;draw();return}
-    var r=cropKtp(base);if(r&&r.box&&r.mode!=="utuh")Q=rectQ(r.box[0],r.box[1],r.box[2],r.box[3]);else Q=fullQ();draw()}));
   bar.appendChild(B("Foto utuh",function(){Q=[[0,0],[1,0],[1,1],[0,1]];draw()}));
   bar.appendChild(B("Batal",close));
   bar.appendChild(B("Simpan",function(){var d=dims(),W=Math.min(1400,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
@@ -1333,8 +1333,8 @@ function visibleReq(){return reqIds().filter(function(id,i,a){var fe=$(id+"_f");
 function missLabel(id){var o=OWN[id.split("_")[0]];return (LAB[id]||id).replace(/&amp;/g,"&").replace(/\s*\(.*?\)\s*$/,function(m){return m.length<40&&/opsional|tulis|16 digit/.test(m)?"":m})+(o?" ("+o+")":"")}
 function renderMiss(){var m=$("msg"),n=missIds.length;
   var items=missIds.slice(0,14).map(function(id){return '<a href="#" class="miss" data-id="'+id+'">'+esc(missLabel(id))+'</a>'}).join("");
-  m.innerHTML='<b>Belum lengkap: '+n+' kolom wajib.</b> Ketuk untuk menuju kolomnya:<div class="missl">'+items+(n>14?'<span class="missm">dan '+(n-14)+' kolom lain</span>':'')+'</div>';
-  m.className="err"}
+  m.innerHTML='<button type="button" class="missx" aria-label="Tutup pemberitahuan">&times;</button><b>Belum lengkap: '+n+' kolom wajib.</b> Ketuk untuk menuju kolomnya:<div class="missl">'+items+(n>14?'<span class="missm">dan '+(n-14)+' kolom lain</span>':'')+'</div>';
+  m.className="err has-x"}
 function validate(){
   missIds=[];
   visibleReq().forEach(function(id){if(!V(id))missIds.push(id)});
@@ -1368,7 +1368,9 @@ function schedRefresh(e){
   clearTimeout(_rt);_rt=setTimeout(function(){refreshReq();refreshMiss();
     if((LAST||LASTD)&&sig()!==LASTSIG){LAST=null;LASTD=null;showHasil()}},140)}
 document.addEventListener("input",schedRefresh);document.addEventListener("change",schedRefresh);
-$("msg").addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.miss");if(!a)return;
+$("msg").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest(".missx")){var mm=$("msg");mm.innerHTML="";mm.className="";return}   /* tutup daftar kolom yang belum lengkap; muncul lagi hanya bila Cetak ditekan dan masih ada yang kosong */
+  var a=e.target.closest&&e.target.closest("a.miss");if(!a)return;
   e.preventDefault();var el=$(a.dataset.id==="jam"?"jamSel":a.dataset.id);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.focus()}});
 
 /* ---------- isian menyesuaikan surat yang dicentang ---------- */
@@ -1814,7 +1816,7 @@ function runPreview(){
     var blob;try{blob=build()}catch(x){pb.disabled=false;pb.innerHTML=pbHtml;msg("Gagal membuat pratinjau: "+(x&&x.message||x),true);return}
     var docx=$("fmt").value==="docx";
     var o=document.createElement("div");o.id="pvov";o.className="pvov";
-    o.innerHTML='<div class="pvtop"><button id="pvback" type="button">&larr; Kembali edit</button><button id="pvok" type="button">'+(docx?"Lanjut, unduh Word":"Lanjut, cetak / unduh PDF")+'</button></div><div class="pvbody" id="pvbody"><div class="pvnote" id="pvnote">Memuat pratinjau…</div></div>';
+    o.innerHTML='<div class="pvtop"><button id="pvback" type="button">&larr; Kembali edit</button><button id="pvok" type="button">'+(docx?'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#2b6cd9"/><path d="M20 1v8h8z" fill="#1b4aa0"/><text x="15.5" y="27" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">W</text></svg><span>Tetap Lanjut Unduh file Word (.docx)</span>':'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#e5352b"/><path d="M20 1v8h8z" fill="#a8201a"/><text x="15.5" y="26" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">PDF</text></svg><span>Tetap Lanjut Unduh file PDF (.pdf)</span>')+'</button></div><div class="pvbody" id="pvbody"><div class="pvnote" id="pvnote">Memuat pratinjau…</div></div>';
     document.body.appendChild(o);document.body.style.overflow="hidden";
     $("pvback").onclick=closePv;
     $("pvok").onclick=function(){closePv();lanjutCetak()};
@@ -2062,7 +2064,7 @@ $("resetDraft").addEventListener("click",function(){
   try{if(store)store.removeItem(KEY)}catch(e){}
   location.reload()});
 /* ---------- riwayat pendaftar (di perangkat ini saja; hanya teks isian, tanpa foto KTP) ---------- */
-var HKEY="formNikahRiwayat_v1",HMAX=30,BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+var HKEY="formNikahRiwayat_v1",HMAX=30;
 function hLoad(){try{var a=JSON.parse(store.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function hSave(a){if(!store)return false;a=a.slice(0,HMAX);
   while(a.length){try{store.setItem(HKEY,JSON.stringify(a));return true}catch(e){a.pop()}}
