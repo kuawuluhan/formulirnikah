@@ -144,7 +144,7 @@ input.auto,select.auto,textarea.auto{border-color:var(--gold);background:var(--w
 .pvov{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column}
 .pvtop{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;display:flex;flex-direction:row;gap:8px;align-items:stretch;padding:0;background:transparent;border:0;pointer-events:none}
 .pvtop button{pointer-events:auto;width:auto;flex:none;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.28);line-height:1.2;white-space:nowrap;font:inherit;font-weight:800;font-size:.95rem;border-radius:14px;padding:15px 14px;cursor:pointer;border:1.5px solid var(--ac);background:var(--card);color:var(--ac)}
-.pvic{width:19px;height:23px;flex:none}.pvtop #pvback{flex:1;min-width:0;padding:14px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.95rem;line-height:1.1;white-space:nowrap}.pvtop #pvback .ar{font-size:1.2rem;line-height:1}.pvtop #pvok{flex:none;max-width:calc(100% - 120px);font-size:clamp(12px,calc((100vw - 200px)/12),15px);padding:14px 18px;white-space:nowrap;justify-content:center;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;background:linear-gradient(135deg,#3fd29b,#1f8f69);color:#06261c;border-color:transparent}
+.pvic{width:19px;height:23px;flex:none}.pvtop #pvback{flex:1 1 0;min-width:0;padding:14px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.95rem;line-height:1.1;white-space:nowrap}.pvtop #pvback .ar{font-size:1.2rem;line-height:1}.pvtop #pvok{flex:2 1 0;min-width:0;font-size:clamp(9px,2.7vw,15px);padding:14px 6px;white-space:nowrap;justify-content:center;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;background:linear-gradient(135deg,#3fd29b,#1f8f69);color:#06261c;border-color:transparent}
 .pvbody{flex:1;overflow:auto;padding:12px 12px calc(100px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .pvbody canvas{display:block;margin:0 auto 12px;max-width:100%;height:auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .pvnote{max-width:820px;margin:0 auto 10px;color:var(--mut);font-size:.85rem;text-align:center}
@@ -202,7 +202,7 @@ select.auto+.sel-btn{border-color:var(--gold);background:var(--warn)}
 .rw-main:active{background:var(--soft)}
 .rw-nm{display:block;font-weight:800;font-size:1rem;line-height:1.3}
 .rw-dt{display:block;color:var(--mut);font-size:.82rem;margin-top:2px}
-.rw-del{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#ef4444;font-size:1.1rem;cursor:pointer;box-shadow:none;padding:0;margin:0}
+.rw-del{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#dc2626;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none;padding:0;margin:0}
 .rw-del:active{background:rgba(239,68,68,.12)}
 .rw-cf{position:absolute;inset:0;z-index:5;background:rgba(5,12,9,.55);display:flex;align-items:center;justify-content:center;padding:20px;border-radius:inherit}
 .rw-cfb{background:var(--card);color:var(--tx);border-radius:16px;padding:18px 16px 14px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center}
@@ -1168,6 +1168,7 @@ function parseKTP(text){
   out.desaKtp=desa.toUpperCase();
   function p3(x){x=String(x);while(x.length<3)x="0"+x;return x}
   a=String(a||"").replace(/^\s*(DUSUN|DUSUM|DUSUM|DSN)\.?\s*(?=[A-Za-z]{3})/i,function(m,w){return(/^DSN$/i.test(w)?"DUSUN":w.toUpperCase())+" "});
+  a=String(a||"").replace(/^\s*(JL|JLN|JALAN)\b\.?\s*(?=[A-Za-z0-9])|^\s*(JL|JLN)(?=[A-Z]{3})/i,"JL. ");
   out.alm=[a,rt?"RT "+p3(ktpDigits(rt[1]))+"/RW "+p3(ktpDigits(rt[2])):"",desa,kec,kb].filter(Boolean).join(", ").toUpperCase();
   out.agm=(pick(/agama\s*[:;.\-]*\s*(.+)/i)||fz("agama")).toUpperCase();
   out.stat=(pick(/status\s*perk\w*\s*[:;.\-]*\s*(.+)/i)||fz("statusperkawinan")).toUpperCase();
@@ -1212,7 +1213,7 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
   function nikInfo(n){var d=+n.slice(6,8);return {d:d>40?d-40:d,m:+n.slice(8,10),y:+n.slice(10,12),f:d>40}}
   function apply(p,r){
     var couple=(p==="s"||p==="i"),male=(p==="s"||p==="sA"||p==="iA"||p==="w"||p==="sk1"||p==="sk2"),n=0,warn=[];
-    function put(k,v){var el=$(p+"_"+k);if(!el||!v)return;
+    function put(k,v){var el=$(p+"_"+k);if(k==="tmp"&&v)v=String(v).replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");if(!el||!v)return;
       if(k==="kerja"){var has=false,oo=el.options,q;for(q=0;q<oo.length;q++)if(oo[q].value===v)has=true;
         if(!has){var nv=v.replace(/[^A-Za-z]/g,"").toUpperCase(),bo="",bdd=99,oo2=el.options;
           for(q=0;q<oo2.length;q++){var ov=oo2[q].value,no=ov.replace(/[^A-Za-z]/g,"").toUpperCase();if(!ov||ov==="LAINNYA"||no.length<4)continue;
@@ -1477,8 +1478,8 @@ $("selNone").addEventListener("click",function(){["n1s","n1i","n2","n4","n5","st
 applyNeed();
 
 /* ---------- data ---------- */
-function ttlOf(p){var t=V(p+"_tmp"),g=V(p+"_tgl");return (t&&g)?U(t)+", "+tgl(g):(t||"")}
-function C(p){var o={};["desa","kec","kab","nama","bin","nik","tmp","tgl","wn","agm","kerja","pend","stat","sebab","lama","hp","email","alm","kades_nama","kades_jab","nourut"].forEach(function(k){o[k]=V(p+"_"+k)});o.ttl=(o.tmp&&o.tgl)?U(o.tmp)+", "+tgl(o.tgl):"";return o}
+function ttlOf(p){var t=V(p+"_tmp").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),g=V(p+"_tgl");return (t&&g)?U(t)+", "+tgl(g):(t||"")}
+function C(p){var o={};["desa","kec","kab","nama","bin","nik","tmp","tgl","wn","agm","kerja","pend","stat","sebab","lama","hp","email","alm","kades_nama","kades_jab","nourut"].forEach(function(k){o[k]=V(p+"_"+k)});o.tmp=(o.tmp||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");o.ttl=(o.tmp&&o.tgl)?U(o.tmp)+", "+tgl(o.tgl):"";return o}
 /* Nomor surat pengantar N1: 400.12.3.2 / no.urut / 35.09.11.<kode desa> / tahun. No. urut dikosongkan (ditulis tangan) bila tidak diisi */
 var KODE_DESA={LOJEJER:"2001",AMPEL:"2002",TAMANSARI:"2003",DUKUHDEMPOK:"2004",GLUNDENGAN:"2005",TANJUNGREJO:"2006",KESILIR:"2007"};
 function nomorN1(p){
@@ -1858,7 +1859,7 @@ function runPreview(){
     var blob;try{blob=build()}catch(x){pb.disabled=false;pb.innerHTML=pbHtml;msg("Gagal membuat pratinjau: "+(x&&x.message||x),true);return}
     var docx=$("fmt").value==="docx";
     var o=document.createElement("div");o.id="pvov";o.className="pvov";
-    o.innerHTML='<div class="pvtop"><button id="pvback" type="button" aria-label="Kembali edit"><span class="ar">&larr;</span><span>Kembali</span></button><button id="pvok" type="button">'+(docx?'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#2b6cd9"/><path d="M20 1v8h8z" fill="#1b4aa0"/><text x="15.5" y="27" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">W</text></svg><span>Unduh file Word (.docx)</span>':'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#e5352b"/><path d="M20 1v8h8z" fill="#a8201a"/><text x="15.5" y="26" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">PDF</text></svg><span>Unduh file PDF (.pdf)</span>')+'</button></div><div class="pvbody" id="pvbody"><div class="pvnote" id="pvnote">Memuat pratinjau…</div></div>';
+    o.innerHTML='<div class="pvtop"><button id="pvback" type="button" aria-label="Kembali edit"><span class="ar">&larr;</span><span>Kembali</span></button><button id="pvok" type="button">'+(docx?'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#2b6cd9"/><path d="M20 1v8h8z" fill="#1b4aa0"/><text x="15.5" y="27" font-size="15" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">W</text></svg><span>Lanjutkan Unduh file Word (.docx)</span>':'<svg class="pvic" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h17l8 8v26H3z" fill="#e5352b"/><path d="M20 1v8h8z" fill="#a8201a"/><text x="15.5" y="26" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">PDF</text></svg><span>Lanjutkan Unduh file PDF (.pdf)</span>')+'</button></div><div class="pvbody" id="pvbody"><div class="pvnote" id="pvnote">Memuat pratinjau…</div></div>';
     document.body.appendChild(o);document.body.style.overflow="hidden";
     $("pvback").onclick=closePv;
     $("pvok").onclick=function(){closePv();lanjutCetak()};
@@ -2172,8 +2173,8 @@ function openRiwayat(){
   var o=document.createElement("div");o.id="shov";o.className="shov";o._btn={classList:{remove:function(){}}};
   var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>Riwayat pendaftar</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div>'+meterHtml(a)+'<div class="sh-list">';
   if(!a.length)h+='<div class="rw-kos">Belum ada riwayat.<br>Data tersimpan otomatis setiap berkas selesai dibuat.</div>';
-  a.forEach(function(r,i){h+='<div class="rw-row"><button type="button" class="rw-main" data-m="'+i+'"><span class="rw-nm">'+esc(r.s||"-")+' &amp; '+esc(r.i||"-")+'</span><span class="rw-dt">'+esc(hTgl(r.t))+(r.z?'<span class="rw-ft">&#128247; foto KTP &middot; '+mb(r.z)+' MB</span>':'')+'</span></button><button type="button" class="rw-del" data-d="'+i+'" aria-label="Hapus">&#128465;</button></div>'});
-  h+='</div><div class="rw-act">'+(a.length?'<button type="button" id="rwAll" class="rw-all">Hapus semua riwayat</button>':'')+'<label class="rw-cb"><input type="checkbox" id="rwFotoCb"> Sertakan foto KTP dalam cadangan</label><button type="button" id="rwBak">Simpan cadangan</button><button type="button" id="rwPul">Pulihkan cadangan</button></div><input type="file" id="rwFile" accept=".json,application/json" hidden></div>';
+  a.forEach(function(r,i){h+='<div class="rw-row"><button type="button" class="rw-main" data-m="'+i+'"><span class="rw-nm">'+esc(r.s||"-")+' &amp; '+esc(r.i||"-")+'</span><span class="rw-dt">'+esc(hTgl(r.t))+(r.z?'<span class="rw-ft">&#128247; foto KTP &middot; '+mb(r.z)+' MB</span>':'')+'</span></button><button type="button" class="rw-del" data-d="'+i+'" aria-label="Hapus"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block;margin:auto"><path fill="#dc2626" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div>'});
+  h+='</div><div class="rw-act">'+(a.length?'<button type="button" id="rwAll" class="rw-all"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:inline-block;vertical-align:-3px;margin-right:6px"><path fill="#dc2626" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Hapus semua riwayat</button>':'')+'<label class="rw-cb"><input type="checkbox" id="rwFotoCb"> Sertakan foto KTP dalam cadangan</label><button type="button" id="rwBak">Simpan cadangan</button><button type="button" id="rwPul">Pulihkan cadangan</button></div><input type="file" id="rwFile" accept=".json,application/json" hidden></div>';
   o.innerHTML=h;document.body.appendChild(o);
   o.addEventListener("click",function(e){
     if(e.target===o||e.target.closest(".sh-x")){closeSheet();return}
