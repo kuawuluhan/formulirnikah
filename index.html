@@ -661,14 +661,26 @@ function renderKtp(im,sx,sy,sw,sh,mode){
       res={url:url,w:ow,h:oh,mode:mode,box:[sx,sy,sw,sh]};
       if(url.length*.75<=MAXB)return res}}
   return res}
-var KTPSRC={};
+var KTPSRC={},SRCURL={};
+/* foto asli diperkecil (maks 1400 px) supaya "Atur potong foto" tetap bisa dipakai setelah halaman dibuka lagi atau data dimuat dari riwayat */
+function makeSrc(im){var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,1400/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+  var g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)}
+function useSrc(p,cb){if(KTPSRC[p])return cb();
+  var u=SRCURL[p],fb=false;if(!u){u=KTPIMG[p]&&KTPIMG[p].url;fb=true}if(!u)return;
+  var im=new Image();im.onload=function(){KTPSRC[p]={im:im,fb:fb};cb()};im.src=u}
+function ensureWarpBtn(p){var pv=$(p+"_ktp_pv");if(!pv||$(p+"_ktp_warp"))return;
+  var bw=document.createElement("button");bw.type="button";bw.id=p+"_ktp_warp";
+  bw.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
+  bw.textContent="\u2702\ufe0f Atur potong foto";bw.onclick=function(){useSrc(p,function(){openWarp(p)})};pv.parentNode.appendChild(bw)}
+var _dsig="";
+function syncDraftSrc(){var sig=Object.keys(SRCURL).map(function(q){return q+(SRCURL[q]||"").length}).join(",");if(sig===_dsig)return;_dsig=sig;
+  try{fPut("draft_src",Object.assign({},SRCURL)).catch(function(){})}catch(e){}}
 function saveKtp(p,im,box){
-  var r=cropKtp(im);KTPIMG[p]=r;KTPSRC[p]={im:im};
+  var r=cropKtp(im);KTPIMG[p]=r;KTPSRC[p]={im:im};try{SRCURL[p]=makeSrc(im)}catch(e){delete SRCURL[p]}
   var pv=$(p+"_ktp_pv");if(!pv){pv=document.createElement("img");pv.id=p+"_ktp_pv";pv.className="ktpv";pv.alt="Hasil potongan KTP";box.parentNode.appendChild(pv)}
   pv.src=r.url;
-  var bw=$(p+"_ktp_warp");if(!bw){bw=document.createElement("button");bw.type="button";bw.id=p+"_ktp_warp";
-    bw.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
-    bw.textContent="\u2702\ufe0f Atur potong foto";bw.onclick=function(){openWarp(p)};pv.parentNode.appendChild(bw)}}
+  try{openWarp(p,true)}catch(e){}      /* langsung deteksi & luruskan 4 sudut; bila gagal tetap hasil potong biasa, dan tombol "Atur potong foto" jadi cadangan */
+  ensureWarpBtn(p);syncDraftSrc()}
 /* atur potongan manual: geser sudut/kotak, atau pakai foto utuh */
 function openCrop(p){
   var src=KTPSRC[p];if(!src)return;
@@ -814,8 +826,8 @@ function detectQuad(im){
   if(ar<1.25||ar>2.1)return null;
   return Q.map(function(P){return [Math.max(0,Math.min(1,P[0]/w)),Math.max(0,Math.min(1,P[1]/h))]})}
 /* luruskan 4 sudut: tiap sudut digeser bebas mengikuti tepi KTP di foto; hasil diluruskan (koreksi perspektif) menjadi persegi panjang KTP */
-function openWarp(p){
-  var src=KTPSRC[p];if(!src)return;
+function openWarp(p,auto){
+  var src=KTPSRC[p];if(!src)return false;
   var base=src.im,W0=base.naturalWidth,H0=base.naturalHeight,ks=Math.min(1,2400/Math.max(W0,H0)),
       SW=Math.max(1,Math.round(W0*ks)),SH=Math.max(1,Math.round(H0*ks)),sc=document.createElement("canvas");sc.width=SW;sc.height=SH;
   var sg=sc.getContext("2d");sg.imageSmoothingQuality="high";sg.drawImage(base,0,0,SW,SH);
@@ -824,8 +836,8 @@ function openWarp(p){
   function rectQ(x,y,w,h){return [[x/W0,y/H0],[(x+w)/W0,y/H0],[(x+w)/W0,(y+h)/H0],[x/W0,(y+h)/H0]]}
   function fullQ(){var m=.04;return [[m,m],[1-m,m],[1-m,1-m],[m,1-m]]}
   var cur=KTPIMG[p],Q;
-  if(cur&&cur.quad)Q=cur.quad.map(function(q){return q.slice()});
-  else if(cur&&cur.box&&!cur.ang&&!(cur.box[2]>=W0-1&&cur.box[3]>=H0-1))Q=rectQ(cur.box[0],cur.box[1],cur.box[2],cur.box[3]);
+  if(cur&&cur.quad&&!src.fb)Q=cur.quad.map(function(q){return q.slice()});
+  else if(cur&&cur.box&&!src.fb&&!cur.ang&&!(cur.box[2]>=W0-1&&cur.box[3]>=H0-1))Q=rectQ(cur.box[0],cur.box[1],cur.box[2],cur.box[3]);
   else Q=fullQ();
   var ov=document.createElement("div");
   ov.style.cssText="position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:#0c1210;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:10px;touch-action:none;overflow:auto";
@@ -898,18 +910,23 @@ function openWarp(p){
     function L(a,b){return Math.hypot(pt[a][0]-pt[b][0],pt[a][1]-pt[b][1])}
     var w=(L(0,1)+L(3,2))/2,h=(L(0,3)+L(1,2))/2,r=85.6/54,por=h>w*1.1;
     return {por:por,long:Math.max(w,h)}}
-  function close(){document.body.removeChild(ov)}
+  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov)}
+  function simpan(){var d=dims(),W=Math.min(1400,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
+    if(d.por){var t2=W;W=H;H=t2}
+    o=warp(W,H);var r=renderKtp(o,0,0,W,H,"lurus");r.ang=0;r.box=null;r.quad=Q.map(function(q){return q.slice()});KTPIMG[p]=r;
+    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close();if(pv&&!auto)setTimeout(function(){try{pv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},50)}
   function B(t,f,pri){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;
     b.style.cssText="width:auto;margin:0;box-shadow:none;padding:9px 14px;border-radius:8px;border:1px solid #fff;font:inherit;font-size:14px;cursor:pointer;"+(pri?"background:#0b4d36;color:#fff":"background:#fff;color:#111");return b}
   var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
   bar.appendChild(B("Foto utuh",function(){Q=[[0,0],[1,0],[1,1],[0,1]];draw()}));
   bar.appendChild(B("Batal",close));
-  bar.appendChild(B("Simpan",function(){var d=dims(),W=Math.min(1400,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
-    if(d.por){var t2=W;W=H;H=t2}
-    o=warp(W,H);var r=renderKtp(o,0,0,W,H,"lurus");r.ang=0;r.box=null;r.quad=Q.map(function(q){return q.slice()});KTPIMG[p]=r;
-    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close();if(pv)setTimeout(function(){try{pv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},50)},true));
+  bar.appendChild(B("Simpan",simpan,true));
   var wrap=document.createElement("div");wrap.style.cssText="position:relative;display:flex;justify-content:center";wrap.appendChild(cv);ov.appendChild(lp);
-  ov.appendChild(tx);ov.appendChild(wrap);ov.appendChild(bar);document.body.appendChild(ov);draw()}
+  ov.appendChild(tx);ov.appendChild(wrap);ov.appendChild(bar);
+  if(auto){   /* mode otomatis: deteksi 4 sudut lalu langsung luruskan, tanpa membuka layar atur potong */
+    var dq=null;try{dq=detectQuad(base)}catch(er){}
+    if(!dq)return false;Q=dq;simpan();return true}
+  document.body.appendChild(ov);draw();return true}
 /* ---------- upload KTP (OCR di browser) ---------- */
 (function(){
   var ocr=null,nikLabel=null,onProg=function(){};
@@ -2036,7 +2053,8 @@ function snapshot(withImg){var v={},c={};
   return o}
 function saveDraft(){if(!store||restoring)return;
   try{store.setItem(KEY,JSON.stringify(snapshot(true)))}
-  catch(e){try{store.setItem(KEY,JSON.stringify(snapshot(false)))}catch(e2){}}}
+  catch(e){try{store.setItem(KEY,JSON.stringify(snapshot(false)))}catch(e2){}}
+  syncDraftSrc()}
 function queueSave(){if(!store||restoring)return;clearTimeout(saveT);saveT=setTimeout(saveDraft,400)}
 document.addEventListener("input",queueSave);document.addEventListener("change",queueSave);
 function restoreDraft(o0){
@@ -2053,16 +2071,19 @@ function restoreDraft(o0){
   put();
   Array.prototype.forEach.call(document.querySelectorAll("#form select,#form input[type=checkbox]"),function(e){e.dispatchEvent(new Event("change",{bubbles:true}))});
   put();
-  Object.keys(o.k||{}).forEach(function(p){var box=$(p+"_ktp_msg");if(!box||!o.k[p])return;KTPIMG[p]=o.k[p];
+  if(o.k&&o.k._src)Object.keys(o.k._src).forEach(function(q){SRCURL[q]=o.k._src[q]});
+  Object.keys(o.k||{}).forEach(function(p){var box=$(p+"_ktp_msg");if(!box||!o.k[p]||p==="_src")return;KTPIMG[p]=o.k[p];delete KTPSRC[p];
     var pv=$(p+"_ktp_pv");if(!pv){pv=document.createElement("img");pv.id=p+"_ktp_pv";pv.className="ktpv";pv.alt="Hasil potongan KTP";box.parentNode.appendChild(pv)}
-    pv.src=o.k[p].url});
+    pv.src=o.k[p].url;ensureWarpBtn(p)});
+  if(!o0)fGet("draft_src").then(function(m){if(m)Object.keys(m).forEach(function(q){if(!SRCURL[q])SRCURL[q]=m[q]})}).catch(function(){});
   ayahPrev();updN5();applyNeed();
   restoring=false;return true}
 $("resetDraft").addEventListener("click",function(){
   if(!window.confirm("Kosongkan semua isian formulir? Data di Riwayat tidak ikut terhapus."))return;
   clearTimeout(saveT);restoring=true;
   try{if(store)store.removeItem(KEY)}catch(e){}
-  location.reload()});
+  var go=function(){location.reload()};
+  try{fDel("draft_src").then(go,go)}catch(e){go()}});
 /* ---------- riwayat pendaftar (di perangkat ini saja; hanya teks isian, tanpa foto KTP) ---------- */
 var HKEY="formNikahRiwayat_v1",HMAX=30;
 function hLoad(){try{var a=JSON.parse(store.getItem(HKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -2093,7 +2114,8 @@ function addRiwayat(quiet){if(!store)return;var sn=V("s_nama"),sI=V("i_nama");if
   a=a.filter(function(x){if(x.k===r.k){old=x;return false}return true});
   var foto=null,z=0;
   {foto={};for(var p in KTPIMG)if(KTPIMG[p]&&KTPIMG[p].url){foto[p]=KTPIMG[p];z+=KTPIMG[p].url.length}
-    if(!z)foto=null}
+    if(!z)foto=null;
+    else{var sr={};Object.keys(foto).forEach(function(q){if(SRCURL[q]){sr[q]=SRCURL[q];z+=SRCURL[q].length}});foto._src=sr}}
   if(foto){var rest=hStat(a).used+JSON.stringify(r).length+z;
     if(rest>HBUD){foto=null;z=0;toast("Penyimpanan riwayat penuh, foto KTP tidak ikut disimpan. Hapus data lama atau simpan cadangan dulu.")}}
   if(foto){r.z=z}else if(old&&old.z){r.z=old.z}
