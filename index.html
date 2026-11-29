@@ -406,6 +406,11 @@ function ortu(b){
     F(m+"_tmp","Tempat lahir",{ph:"mis. Jember"})+F(m+"_tgl","Tanggal lahir",{type:"date"})+KJ(m)+
     SAMA(m)+F(m+"_alm","Alamat",{t:"ta",w:1,ph:ALM});
 }
+/* teks di bawah foto KTP "ayah / wali" pada lampiran: ayah kandung -> "AYAH CATIN PEREMPUAN / WALI"; wali nasab lain -> "KAKEK / WALI", dst. */
+function waliKtpLabel(WL,HB,HUB,ws){
+  if(WL&&HB==="AYAH")return "AYAH CATIN PEREMPUAN / WALI";
+  if(ws==="w"){var t=String(HUB||"").toUpperCase().replace(/\s*\([^)]*\)\s*$/,"").replace(/\s+/g," ").trim();return (t||"WALI")+" / WALI"}
+  return "AYAH CATIN PEREMPUAN"}
 var WALI=[["AYAH","AYAH KANDUNG"],["KAKEK","KAKEK (AYAH DARI AYAH KANDUNG)"],["BUYUT","AYAH DARI KAKEK (BUYUT)"],["SDR_KANDUNG","SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["SDR_SEBAPAK","SAUDARA LAKI-LAKI SEBAPAK"],["ANAK_SDR_KANDUNG","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["ANAK_SDR_SEBAPAK","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK"],["PAMAN_KANDUNG","PAMAN (SAUDARA LAKI-LAKI BAPAK SEBAPAK SEIBU)"],["PAMAN_SEBAPAK","PAMAN SEBAPAK (SAUDARA LAKI-LAKI BAPAK SEBAPAK)"],["ANAK_PAMAN_KANDUNG","ANAK PAMAN SEBAPAK SEIBU"],["ANAK_PAMAN_SEBAPAK","ANAK PAMAN SEBAPAK"],["CUCU_PAMAN_KANDUNG","CUCU PAMAN SEBAPAK SEIBU"],["CUCU_PAMAN_SEBAPAK","CUCU PAMAN SEBAPAK"],["PAMAN_BAPAK_KANDUNG","PAMAN BAPAK SEBAPAK SEIBU"],["PAMAN_BAPAK_SEBAPAK","PAMAN BAPAK SEBAPAK"],["ANAK_PAMAN_BAPAK_KANDUNG","ANAK PAMAN BAPAK SEBAPAK SEIBU"],["ANAK_PAMAN_BAPAK_SEBAPAK","ANAK PAMAN BAPAK SEBAPAK"],["LAIN","Lainnya (ketik sendiri)"]];
 function saksiBlk(k,t){return H(t)+KTP(k)+
   F(k+"_nama","Nama lengkap &amp; alias",{w:1})+F(k+"_nik","NIK (16 digit)",{inm:"numeric",max:16})+
@@ -1075,7 +1080,7 @@ function parseKTP(text){
   var t=pick(/tempat.{0,8}lahir\s*[:;.\-]*\s*(.+)/i)||fz("tempattgllahir")||pickDate();
   var dm=t.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/);
   if(dm){var da=+dm[1],mo=+dm[2],ye=+dm[3];if(da>=1&&da<=31&&mo>=1&&mo<=12&&ye>=1900&&ye<=2100)out.tgl=ye+"-"+pad(mo)+"-"+pad(da)}
-  out.tmp=ktpClean(t.replace(/[\d].*$/,"").replace(/[,;]+\s*$/,"")).replace(/[^A-Za-z .'\-]/g,"").trim().toUpperCase();
+  out.tmp=ktpClean(t.replace(/[\d].*$/,"").replace(/[,;]+\s*$/,"")).replace(/[^A-Za-z .'\-]/g,"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();   /* tempat lahir: tanpa titik/koma/tanda lain di awal atau akhir */
   var g=pick(/jenis\s*kelamin\s*[:;.\-]*\s*(\S+)/i)||fz("jeniskelamin").split(/\s/)[0];
   if(/perem/i.test(g))out.jk="P";else if(/laki/i.test(g))out.jk="L";
   else if(/PEREMPUAN/i.test(all))out.jk="P";else if(/LAKI[\s-]*LAKI/i.test(all))out.jk="L";
@@ -1131,19 +1136,38 @@ function parseKTP(text){
       kec=pick(/^\s*kecamatan\s*[:;.\-]*\s*(.+)/i)||fz("kecamatan"),
       kb=pick(/^\s*(?:KABUPATEN|KOTA)\s+(.+)/i);
   if(!rt){for(var q=0;q<L.length;q++){if(/lahir|berlaku|nik/i.test(L[q]))continue;var rm=L[q].match(/(?:^|\D)(\d{3})\s*\/\s*(\d{3})(?:\D|$)/);if(rm){rt=[0,rm[1],rm[2]];break}}}
+  if(!rt){for(var q3=0;q3<L.length;q3++){if(/lahir|berlaku|nik|provinsi|kabupaten/i.test(L[q3])||/\d{8}/.test(L[q3]))continue;
+      var rm3=(/r\s*[tw]/i.test(L[q3])&&L[q3].match(/([0-9OoIl]{3})\s*[\/\\|!1Il]?\s*([0-9OoIl]{3})\s*$/))||L[q3].match(/(?:^|[^0-9OoIl])([0-9OoIl]{3})\s*[\/\\|!1Il]\s*([0-9OoIl]{3})(?:[^0-9]|$)/);if(rm3){rt=[0,rm3[1],rm3[2]];break}}}
   /* label "Kecamatan" sering rusak ("Ke:amatan", "Ke amatan"): cari baris berlabel mirip, lalu kata mirip WULUHAN di mana pun, lalu simpulkan dari desa */
   if(!kec){for(var ke=0;ke<L.length;ke++){if(/amatan|^\s*k[eo3]\W{0,3}[a-z]?\W{0,2}[a-z]{0,2}atan/i.test(L[ke])){var km=L[ke].match(/[:;]\s*([^:;]+)$/);if(km&&/[A-Za-z]{4,}/.test(km[1])){kec=ktpClean(km[1]);break}}}}
   if(!kec){for(var kl=0;kl<L.length&&!kec;kl++){if(/\bKUA\b|KANTOR|KABUPATEN|PROVINSI/i.test(L[kl]))continue;
       L[kl].split(/[\s:;]+/).forEach(function(tk){var u=tk.toUpperCase().replace(/[^A-Z]/g,"");if(!kec&&u.length>=6&&lev(u,"WULUHAN")<=2)kec="WULUHAN"})}}
   if(!kec&&DESA.indexOf(String(canon(desa,DESA)||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0)kec="WULUHAN";
   desa=canon(desa,DESA);kec=canon(kec,["WULUHAN"]);kb=canon(kb,["JEMBER"]);
+  /* desa kosong/keliru (mis. terbaca "WULUHAN" dari baris kecamatan): cari nama desa yang dikenal di seluruh teks, juga yang terpisah spasi ("TANJUNG REJO") */
+  function sq(x){return String(x||"").toUpperCase().replace(/[^A-Z]/g,"")}
+  function inDesa(d){return DESA.indexOf(String(d||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0}
+  if(!inDesa(desa)){var fd="",fi,ql;
+    for(fi=0;fi<L.length&&!fd;fi++){ql=sq(L[fi]);if(!ql)continue;DESA.forEach(function(D){if(!fd&&ql.indexOf(D)>=0)fd=D})}
+    if(!fd){for(fi=0;fi<L.length&&!fd;fi++){ql=sq(L[fi]);if(ql.length<7)continue;
+      DESA.forEach(function(D){if(fd||D.length<7)return;for(var w0=-1;w0<=1;w0++){var wl=D.length+w0;for(var s0=0;s0+wl<=ql.length;s0++){if(lev(ql.slice(s0,s0+wl),D)<=1){fd=D;return}}}})}}
+    if(fd)desa=fd}
   /* baris "KABUPATEN ..." di kepala KTP sering terpotong/tidak terbaca: cari kata JEMBER di baris atas, atau isi JEMBER bila kecamatan/desanya wilayah Wuluhan */
   if(!kb){for(var h=0;h<Math.min(L.length,4);h++){if(/J[EF]M?B[EF]R/i.test(L[h].replace(/\s/g,""))){kb="JEMBER";break}}}
   if(!kb&&/WULUHAN/i.test(kec||"")||!kb&&DESA.indexOf(String(desa||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0)kb="JEMBER";
   a=fixGlued(a,desa.replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim());
   a=fixDusun(a,desa.replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim());
+  /* buang sisa baris lain yang ikut tersambung setelah nama dusun yang dikenal ("... KRAJAN KULON K TANJUNG REJO NATAN .") */
+  (function(){var up=String(a||"").toUpperCase().replace(/\s+/g," ").trim(),m=up.match(/^(DUSUN|DSN\.?)\s+(.+)$/),all=[],dk;
+    for(dk in DUSUN)DUSUN[dk].forEach(function(x){if(all.indexOf(x)<0)all.push(x)});
+    if(m){var rest=m[2],best=null;all.forEach(function(nm){if((rest===nm||rest.indexOf(nm+" ")===0)&&(!best||nm.length>best.length))best=nm});
+      if(best){var tail=rest.slice(best.length).trim().split(/\s+/).filter(Boolean),keep=[],ok=/^(RT|RW|NO|GG|JL|JLN|BLOK|PERUM|KAV|LINGK|LINGKUNGAN|DSN|DUSUN)\.?$/,i;
+        for(i=0;i<tail.length;i++){if(ok.test(tail[i])||/\d/.test(tail[i]))keep.push(tail[i]);else break}
+        a=(m[1]+" "+best+(keep.length?" "+keep.join(" "):"")).trim();up=a}}
+    if(desa){for(var kk=3;kk>=1;kk--){var tt=up.split(/\s+/);if(tt.length>kk&&sq(tt.slice(-kk).join(""))===sq(desa)){a=tt.slice(0,-kk).join(" ");break}}}})();
   out.desaKtp=desa.toUpperCase();
   function p3(x){x=String(x);while(x.length<3)x="0"+x;return x}
+  a=String(a||"").replace(/^\s*(DUSUN|DUSUM|DUSUM|DSN)\.?\s*(?=[A-Za-z]{3})/i,function(m,w){return(/^DSN$/i.test(w)?"DUSUN":w.toUpperCase())+" "});
   out.alm=[a,rt?"RT "+p3(ktpDigits(rt[1]))+"/RW "+p3(ktpDigits(rt[2])):"",desa,kec,kb].filter(Boolean).join(", ").toUpperCase();
   out.agm=(pick(/agama\s*[:;.\-]*\s*(.+)/i)||fz("agama")).toUpperCase();
   out.stat=(pick(/status\s*perk\w*\s*[:;.\-]*\s*(.+)/i)||fz("statusperkawinan")).toUpperCase();
@@ -1696,8 +1720,8 @@ function build(){
   function LampKTP(){
     np();y=14;
     ctr("LAMPIRAN FOTOCOPY KTP",true,12);ctr("CATIN, ORANGTUA / WALI DAN SAKSI",true,12);y+=3;
-    var ws=(WL&&HB!=="AYAH"&&KTPIMG.w)?"w":"iA";
-    var sl=[["s","CATIN LAKI-LAKI"],["i","CATIN PEREMPUAN"],["sA","AYAH CATIN LAKI-LAKI"],[ws,"AYAH CATIN PEREMPUAN / WALI"],["sI","IBU CATIN LAKI-LAKI"],["iI","IBU CATIN PEREMPUAN"],["sk1","SAKSI I"],["sk2","SAKSI II"]];
+    var ws=(WL&&HB!=="AYAH"&&KTPIMG.w)?"w":"iA",wlab=waliKtpLabel(WL,HB,HUB,ws);
+    var sl=[["s","CATIN LAKI-LAKI"],["i","CATIN PEREMPUAN"],["sA","AYAH CATIN LAKI-LAKI"],[ws,wlab],["sI","IBU CATIN LAKI-LAKI"],["iI","IBU CATIN PEREMPUAN"],["sk1","SAKSI I"],["sk2","SAKSI II"]];
     var cw=90,x0=(PW-2*cw)/2,rh=Math.min(F4?74:64,(PH-10-y)/4),KW=85.6,KH=54,tr=KW/KH;   /* KTP dicetak ukuran asli: 85,6 x 54 mm */
     d.setLineWidth(.3);
     sl.forEach(function(q,k){
@@ -1709,7 +1733,8 @@ function build(){
         var ix=cx0+(cw-iw)/2,iy=cy0+Math.max(.8,(zone-ih)/2);
         d.addImage(im.url,"JPEG",ix,iy,iw,ih,undefined,"FAST");
         d.setDrawColor(170);d.setLineWidth(.15);d.rect(ix,iy,iw,ih);d.setDrawColor(0);d.setLineWidth(.3)}
-      d.setFont("times","bold");d.setFontSize(FS-2);d.text(q[1],cx0+cw/2,cy0+rh-2.8,{align:"center"});d.setFontSize(FS);d.setFont("times","normal")});
+      d.setFont("times","bold");d.setFontSize(FS-2);var ll=d.splitTextToSize(q[1],cw-6);if(ll.length>1){d.setFontSize(FS-3);ll=d.splitTextToSize(q[1],cw-6)}
+      ll.forEach(function(t1,li){d.text(t1,cx0+cw/2,cy0+rh-2.8-(ll.length-1-li)*3.3,{align:"center"})});d.setFontSize(FS);d.setFont("times","normal")});
     y+=rh*4+2}
 
   /* SURAT WALI NIKAH */
@@ -1999,7 +2024,7 @@ function buildDocx(){
 
   function LampKTP(){   /* bagian sendiri dengan margin 10 mm agar KTP bisa tampil ukuran asli 85,6 x 54 mm */
     ktpKids.push(P("LAMPIRAN FOTOCOPY KTP",{al:AL.CENTER,b:1,sz:24,af:0}),P("CATIN, ORANGTUA / WALI DAN SAKSI",{al:AL.CENTER,b:1,sz:24,af:120}));
-    var ws=(WL&&HB!=="AYAH"&&KTPIMG.w)?"w":"iA",sl=[["s","CATIN LAKI-LAKI"],["i","CATIN PEREMPUAN"],["sA","AYAH CATIN LAKI-LAKI"],[ws,"AYAH CATIN PEREMPUAN / WALI"],["sI","IBU CATIN LAKI-LAKI"],["iI","IBU CATIN PEREMPUAN"],["sk1","SAKSI I"],["sk2","SAKSI II"]],
+    var ws=(WL&&HB!=="AYAH"&&KTPIMG.w)?"w":"iA",wlab=waliKtpLabel(WL,HB,HUB,ws),sl=[["s","CATIN LAKI-LAKI"],["i","CATIN PEREMPUAN"],["sA","AYAH CATIN LAKI-LAKI"],[ws,wlab],["sI","IBU CATIN LAKI-LAKI"],["iI","IBU CATIN PEREMPUAN"],["sk1","SAKSI I"],["sk2","SAKSI II"]],
         cw=Math.floor(((F4?12189:11906)-1134)/2),rows=[],r,KWp=324,KHp=204,tr=85.6/54;   /* 85,6 x 54 mm = 324 x 204 px */
     for(r=0;r<4;r++)(function(r){rows.push(new D.TableRow({cantSplit:true,children:[0,1].map(function(c){
       var q=sl[r*2+c],im=KTPIMG[q[0]],ch=[],iw,ih,sc;
