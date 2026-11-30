@@ -273,6 +273,27 @@ button:disabled{opacity:.6;cursor:wait}
   fieldset{padding:0 16px 8px}.intro{padding:18px}
   .kop{padding-bottom:78px}
 }
+/* tampilan komputer / layar lebar: dua kolom penuh selebar layar */
+@media (min-width:1000px){
+  main{max-width:min(1280px,calc(100vw - 48px));padding-left:0;padding-right:0}
+  .kop-in{max-width:min(1280px,calc(100vw - 48px))}
+  .bar-in{max-width:min(1280px,calc(100vw - 48px))}
+  #form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:stretch}
+  #form>fieldset{margin:0 0 20px}
+  #form>fieldset:nth-child(1){grid-column:1/-1;order:0}
+  #form>fieldset:nth-child(2){order:1}
+  #form>fieldset:nth-child(4){order:2}
+  #form>fieldset:nth-child(3){order:3}
+  #form>fieldset:nth-child(5){order:4}
+  #form>fieldset:nth-child(6){order:5}
+  #form>fieldset:nth-child(7){order:6}
+  .chips{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px}
+  .chips .chip{align-items:flex-start}
+  .chips .chipact,.chips .ktpm,.chips .prev,.chips .f{grid-column:1/-1}
+  .intro .sub{padding-right:140px;max-width:none}
+  .intro .urutbtn{width:auto;display:inline-flex;margin:14px 0 0;padding:12px 24px}
+  .note{max-width:none}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
