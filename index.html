@@ -1988,7 +1988,7 @@ function runPreview(){
     .then(done,function(er){fallback(er);done()})
   },30)}
 $("go").addEventListener("click",runPreview);
-function lanjutCetak(){if($("fmt").value==="docx")runDocx();else runPdf("print")}
+function lanjutCetak(){if($("fmt").value==="docx")runDocx();else runPdf("unduh")}
 try{var fv=localStorage.getItem("fmtFile");if(fv==="pdf"||fv==="docx")$("fmt").value=fv}catch(e){}
 function fmtIc(){var w=$("fmt").value==="docx";$("icPdf").style.display=w?"none":"";$("icDoc").style.display=w?"":"none"}
 fmtIc();
