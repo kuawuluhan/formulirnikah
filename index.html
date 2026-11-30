@@ -196,6 +196,10 @@ select.auto+.sel-btn{border-color:var(--gold);background:var(--warn)}
 .riwbtn{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:8px;width:auto;margin:0;padding:7px 12px;border:1.5px solid var(--ac);border-radius:99px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:none}
 .riwbtn b{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--ac);color:var(--acx);font-size:.78rem;display:inline-flex;align-items:center;justify-content:center}
 .riwbtn b:empty{display:none}
+.urutbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 0;padding:12px 14px;border:1.5px solid var(--ac);border-radius:14px;background:var(--card);color:var(--ac);font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:none}
+.urutbtn:active{background:var(--soft)}
+.urut-i{padding:4px 18px 8px;color:var(--mut);font-size:.9rem;line-height:1.45}
+.urut-l{margin:0;padding:6px 18px 20px 42px;line-height:1.45;overflow:auto}.urut-l li{margin:7px 0;padding-left:4px}.urut-l li::marker{font-weight:800;color:var(--ac)}.urut-l i{color:var(--mut);font-style:normal;font-size:.88em}
 .rw-row{display:flex;align-items:center;gap:6px;border-radius:14px}
 .rw-row+.rw-row{border-top:1px solid var(--line)}
 .rw-main{display:block!important;width:auto;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--tx);font:inherit;padding:13px 12px;cursor:pointer;box-shadow:none;margin:0;border-radius:14px}
@@ -255,7 +259,12 @@ button:disabled{opacity:.6;cursor:wait}
 .err{color:var(--err);font-weight:600}
 .ok{color:var(--ac);font-weight:600}
 @media (max-width:560px){
-  .g,.chips{grid-template-columns:1fr}
+  .g{grid-template-columns:1fr}
+  .chips{grid-template-columns:1fr 1fr;gap:8px}
+  .chip{align-items:flex-start;gap:8px;padding:10px 9px;font-size:.82rem;line-height:1.3}
+  .chip input{width:18px;height:18px;margin-top:1px}
+  .chip small{font-size:.7rem;line-height:1.3;margin-top:3px}
+  .chipact,.chips .ktpm,.chips .prev,.chips .f{grid-column:1/-1}
   .logo{width:62px;height:62px}.logo img{width:44px}
   .kop-2{font-size:1.08rem}
   fieldset{padding:0 16px 8px}.intro{padding:18px}
@@ -282,6 +291,7 @@ button:disabled{opacity:.6;cursor:wait}
   <span class="badge">Pendaftaran Nikah</span>
   <h1>Formulir Pendaftaran Nikah</h1>
   <p class="sub">Silakan pilih atau centang model surat yang dibutuhkan, isi data yang diminta, lalu pilih simpan dalam bentuk PDF atau Word document.</p>
+  <button type="button" id="btnUrut" class="urutbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Urutan penataan berkas nikah</span></button>
 </section>
 
 <div class="note">
@@ -290,6 +300,7 @@ button:disabled{opacity:.6;cursor:wait}
 </div>
 
 <div id="form"></div>
+
 
 <div class="note">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -450,7 +461,7 @@ var pelaksanaan=
   H("Surat")+
   F("kota","Kota/kabupaten (untuk surat)",{val:"Jember"})+F("tsurat","Tanggal surat",{type:"date"});
 var berkas='<div class="chips">'+
-  [["n1s","N1 &ndash; Pengantar Nikah Calon Suami","1 lembar"],["n1i","N1 &ndash; Pengantar Nikah Calon Istri","1 lembar"],["n2","N2 &ndash; Permohonan Kehendak Nikah","1 lembar"],["n4","N4 &ndash; Persetujuan Calon Pengantin","1 lembar"],["n5","N5 &ndash; Surat Izin Orang Tua","Otomatis, hanya untuk calon pengantin &lt; 21 tahun"],["status","Surat Pernyataan Status","2 lembar: suami &amp; istri, ditempel materai"],["data","Surat Pernyataan Data Calon Suami, Istri, Wali &amp; Saksi","1 lembar, perlu data saksi lengkap"],["wali","Surat Pernyataan Wali Nikah","1 lembar, hanya untuk wali nasab"],["sptjm","SPTJM Catin (Kurang 10 Hari Kerja)","1 lembar, untuk akad kurang dari 10 hari kerja, ditempel materai"],["ktp","Lampiran Fotocopy KTP","1 lembar: KTP yang diunggah otomatis dipotong rapi"]].map(function(x){
+  [["n1s","N1 &ndash; Pengantar Nikah Calon Suami","1 lembar"],["n1i","N1 &ndash; Pengantar Nikah Calon Istri","1 lembar"],["n2","N2 &ndash; Permohonan Kehendak Nikah","1 lembar"],["n4","N4 &ndash; Persetujuan Calon Pengantin","1 lembar"],["n5","N5 &ndash; Surat Izin Orang Tua","Otomatis, hanya untuk calon pengantin &lt; 21 tahun"],["status","Surat Pernyataan Status","2 lembar: suami &amp; istri, ditempel materai"],["data","Surat Pernyataan Data Calon Suami, Istri, Wali &amp; Saksi","1 lembar, perlu data saksi lengkap"],["wali","Surat Pernyataan Wali Nikah","1 lembar. Wali nasab: surat wali nikah; wali hakim: ikrar permohonan wali hakim"],["sptjm","SPTJM Catin (Kurang 10 Hari Kerja)","1 lembar, untuk akad kurang dari 10 hari kerja, ditempel materai"],["ktp","Lampiran Fotocopy KTP","1 lembar: KTP yang diunggah otomatis dipotong rapi"]].map(function(x){
     return '<label class="chip"><input type="checkbox" id="c_'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></label>'}).join("")+'<div class="chipact"><button type="button" id="selAll">Pilih semua berkas</button><button type="button" id="selNone">Kosongkan</button></div><div class="ktpm" id="pilihHint"></div><div class="prev nd" id="n5info"><b class="pgt">Peringatan!</b><div id="cekList"></div></div><div class="f w" id="kertas_f"><label for="kertas">Ukuran kertas</label><select id="kertas"><option value="A4">A4 (210 × 297 mm)</option><option value="F4">F4 / Folio (215 × 330 mm)</option></select></div></div>';
 
 $("form").innerHTML=
@@ -1326,6 +1337,9 @@ function ayahPrev(){
   $("w_ayah_list").innerHTML=rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+esc(r[1]||"(belum diisi di data orang tua calon istri)")+'</dd></div>'}).join("")}
 /* alasan wali bukan ayah: otomatis dari status keberadaan ayah calon istri */
 function ayahManual(){var st=V("iA_st");return st!=="MENINGGAL"&&st!=="TIDAK DIKETAHUI"}
+function hakimOn(){var c=function(k){var e=$("c_"+k);return !!(e&&e.checked)};return V("w_jenis")==="HAKIM"&&c("wali")}
+function alasanHakim(){var v=V("w_hakim").trim().toUpperCase(),M={"WALI NASAB TIDAK ADA":"TIDAK ADA","WALI ADHAL (ENGGAN)":"ADHAL (ENGGAN)","WALI TIDAK DIKETAHUI KEBERADAANNYA (MAFQUD)":"TIDAK DIKETAHUI KEBERADAANNYA (MAFQUD)","WALI DIPENJARA ATAU TIDAK BISA DITEMUI":"DIPENJARA ATAU TIDAK BISA DITEMUI","WALI NASAB TIDAK ADA YANG BERAGAMA ISLAM":"TIDAK ADA YANG BERAGAMA ISLAM","WALI SAKIT PITAM/AYAN/EPILEPSI":"SAKIT PITAM/AYAN/EPILEPSI","WALI UDZUR":"UDZUR","WALI SEMBUNYI/TAWARRO":"SEMBUNYI/TAWARRO","HAK WALI DICABUT NEGARA":"DICABUT HAK PERWALIANNYA OLEH NEGARA","WALI SEDANG BERIHRAM":"SEDANG BERIHRAM","WALI HILANG INGATAN/GILA":"HILANG INGATAN/GILA","WALI NASAB MENJADI PENGANTIN":"MENJADI PENGANTIN"};
+  return M[v]||v}
 function alasanWali(){var st=V("iA_st");return st==="MENINGGAL"?"Ayah telah meninggal dunia":st==="TIDAK DIKETAHUI"?"Ayah tidak diketahui keberadaannya":V("w_alasan")}
 function wali(){
   var j=V("w_jenis"),h=V("w_hub"),nasab=j==="NASAB";
@@ -1368,6 +1382,7 @@ function reqIds(){
     if(V("w_hub")==="LAIN")ids.push("w_hub_lain");
     if(V("w_hub")&&V("w_hub")!=="AYAH")ids.push("w_nama","w_nik","w_tmp","w_tgl","w_alm");
   }
+  if(hakimOn())ids.push("kepKua","nipKua","sk1_nama","sk2_nama","mahar");
   if($("c_wali").checked&&V("w_jenis")==="NASAB"){ids.push("sk1_nama","sk2_nama");if(V("w_hub")!=="AYAH"&&ayahManual())ids.push("w_alasan")}
   if($("c_data").checked)["sk1","sk2"].forEach(function(k){["nama","nik","tmp","tgl","kerja","alm"].forEach(function(f){ids.push(k+"_"+f)})});
   return ids}
@@ -1377,7 +1392,9 @@ function renderMiss(){var m=$("msg"),n=missIds.length;
   var items=missIds.slice(0,14).map(function(id){return '<a href="#" class="miss" data-id="'+id+'">'+esc(missLabel(id))+'</a>'}).join("");
   m.innerHTML='<button type="button" class="missx" aria-label="Tutup pemberitahuan">&times;</button><b>Belum lengkap: '+n+' kolom wajib.</b> Ketuk untuk menuju kolomnya:<div class="missl">'+items+(n>14?'<span class="missm">dan '+(n-14)+' kolom lain</span>':'')+'</div>';
   m.className="err has-x"}
-function validate(){
+function cleanTmp(){Array.prototype.forEach.call(document.querySelectorAll('#form input[id$="_tmp"]'),function(e){var v=e.value,n=v.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");if(n!==v&&(n||!v.trim()))e.value=n})}
+document.addEventListener("focusout",function(e){if(e.target&&/_tmp$/.test(e.target.id||""))cleanTmp()});
+function validate(){cleanTmp();
   missIds=[];
   visibleReq().forEach(function(id){if(!V(id))missIds.push(id)});
   if(missIds.length){
@@ -1418,24 +1435,24 @@ $("msg").addEventListener("click",function(e){
 /* ---------- isian menyesuaikan surat yang dicentang ---------- */
 function needState(){var c=function(k){return $("c_"+k).checked};
   return {n1:c("n1s")||c("n1i"),n1s:c("n1s"),n1i:c("n1i"),n2:c("n2"),n4:c("n4"),n5:c("n5"),status:c("status"),data:c("data"),wali:c("wali"),sptjm:c("sptjm"),ktp:c("ktp"),
-    wAyah:V("w_jenis")==="NASAB"&&V("w_hub")==="AYAH",tempat:V("tempat")}}
+    wAyah:V("w_jenis")==="NASAB"&&V("w_hub")==="AYAH",tempat:V("tempat"),hk:hakimOn()}}
 function needId(b,S,any){
   if(!any)return false;
   var m=b.match(/^([A-Za-z0-9]+)_(.+)$/),o=m?m[1]:"",k=m?m[2]:b,id=S.n1||S.n4||S.n5||S.status||S.data||S.sptjm,wl=S.n2||S.data||S.wali||S.sptjm,oth=S.n1||S.n2||S.n4||S.n5||S.status||S.data||S.wali||S.sptjm,full=S.n1||S.n5;
   if(k==="ktp"&&S.ktp)return true;
   if(b==="kota"||b==="tsurat")return oth;
   if(b==="kuaKec"||b==="kuaKab")return wl;
-  if(b==="kepKua"||b==="nipKua")return S.n2;
+  if(b==="kepKua"||b==="nipKua")return S.n2||S.hk;
   if(b==="akad")return S.n2||S.n5||S.sptjm;
   if(b==="jam")return S.n2;
   if(b==="tempat"||b==="tempat_lain")return S.n2||S.sptjm;
   if(b==="alasan")return S.sptjm;
-  if(b==="mahar")return S.n2||S.data;
+  if(b==="mahar")return S.n2||S.data||S.hk;
   if(b==="modin")return S.data;
   if(o==="s"||o==="i"){
     var n1=o==="s"?S.n1s:S.n1i,idl=n1||S.n4||S.n5||S.status||S.data||S.sptjm;
     if(k==="ktp")return o==="i"?(idl||S.wali):idl;   /* upload KTP hanya bila ada data lain yang bisa diisi otomatis (bukan N2 saja) */
-    if(k==="nama")return o==="i"?oth:(idl||S.n2);
+    if(k==="nama")return o==="i"?oth:(idl||S.n2||S.hk);
     if(k==="stat"||k==="lama"||k==="sebab")return n1||S.status;
     if(k==="desa"||k==="desa_lain")return n1;
     if(k==="kec"||k==="kab")return n1;
@@ -1445,7 +1462,7 @@ function needId(b,S,any){
     return o==="i"?(idl||S.wali):idl}
   if(/^[si][AI]$/.test(o)){
     var ay=o.charAt(1)==="A",wa=o==="iA"&&S.wAyah,fl=(o.charAt(0)==="s"?S.n1s:S.n1i)||S.n5;
-    if(k==="nama")return fl||(ay&&(S.n4||S.status||S.data||S.sptjm||(S.wali&&o==="iA")))||(wa&&S.n2);
+    if(k==="nama")return fl||(ay&&(S.n4||S.status||S.data||S.sptjm||S.hk||(S.wali&&o==="iA")))||(wa&&S.n2);
     if(k==="st")return fl||(wa&&wl);
     return fl||(wa&&(S.data||S.wali))}
   if(o==="w"){
@@ -1453,9 +1470,9 @@ function needId(b,S,any){
     if(k==="nama"||k==="hakim"||k==="hakim_lain")return S.n2||S.data||S.wali;
     if(k==="alasan")return S.wali;
     return S.data||S.wali}
-  if(o==="sk1"||o==="sk2")return k==="nama"?(S.data||S.wali):S.data;
+  if(o==="sk1"||o==="sk2")return k==="nama"?(S.data||S.wali||S.hk):S.data;
   return true}
-function applyNeed(){
+function applyNeed(){cleanTmp();
   var S=needState(),any=S.n1||S.n2||S.n4||S.n5||S.status||S.data||S.wali||S.sptjm||S.ktp,i=0;
   Array.prototype.forEach.call(document.querySelectorAll("#form .f[id$='_f']"),function(e){e.classList.toggle("nd",!needId(e.id.slice(0,-2),S,any))});
   [["w_ayah_box",S.data||S.wali],["w_data",S.n2||S.data||S.wali||S.ktp],["w_extra",S.wali]].forEach(function(x){var e=$(x[0]);if(e)e.classList.toggle("nd",!x[1])});
@@ -1770,6 +1787,57 @@ function build(){
     else d.text("................................",cx,y,{align:"center"});
     y+=LH}
 
+
+  /* IKRAR PERMOHONAN WALI HAKIM (otomatis bila Jenis wali = Wali Hakim) */
+  function HakimSurat(){
+    np();
+    var HL=25,HR=PW-23,HW=HR-HL,HLH=6.2,X2=MID+25,F="helvetica",cx=MID+13;
+    var kepala=KEPALA,nip=String(NIPK||"").trim().replace(/\s+/g," ");
+    var img=document.querySelector(".logo img");y=0;
+    try{d.addImage(img.src,"PNG",HL,14,24,22.7)}catch(e){}
+    d.setFont(F,"bold");d.setFontSize(14);d.text("KEMENTERIAN AGAMA REPUBLIK INDONESIA",cx,19,{align:"center"});
+    d.setFontSize(10.5);d.text("KANTOR KEMENTERIAN AGAMA KABUPATEN JEMBER",cx,24.2,{align:"center"});
+    d.setFontSize(12.5);d.text("KANTOR URUSAN AGAMA KECAMATAN WULUHAN",cx,29.2,{align:"center"});
+    d.setFont(F,"normal");d.setFontSize(9);
+    d.text("Jl. Pahlawan No. 85 Dukuhdempok, Wuluhan, Jember",cx,33.8,{align:"center"});
+    d.text("Telepon 0895326456607 | Email: kua.wuluhan@gmail.com",cx,37.6,{align:"center"});
+    d.setLineWidth(.9);d.setDrawColor(0);d.line(HL,41,HR,41);
+    function toks(segs){var o=[];segs.forEach(function(g){g[0].split(/\s+/).forEach(function(w){if(w)o.push({t:w,b:g[1]})})});return o}
+    function hp(segs,ind){
+      d.setFontSize(11.5);d.setFont(F,"normal");
+      var sp=d.getTextWidth(" "),tk=toks(segs);
+      tk.forEach(function(k){d.setFont(F,k.b?"bold":"normal");k.w=d.getTextWidth(k.t)});
+      var lines=[],cur=[],cw=0,lim=HW-ind;
+      tk.forEach(function(k){if(cur.length&&cw+sp+k.w>lim){lines.push(cur);cur=[];cw=0;lim=HW}cw+=(cur.length?sp:0)+k.w;cur.push(k)});
+      if(cur.length)lines.push(cur);
+      lines.forEach(function(ln,i){
+        var x=HL+(i===0?ind:0),avail=i===0?HW-ind:HW,last=i===lines.length-1;
+        var sum=ln.reduce(function(a,k){return a+k.w},0);
+        var gap=(!last&&ln.length>1)?(avail-sum)/(ln.length-1):sp;
+        ln.forEach(function(k){d.setFont(F,k.b?"bold":"normal");d.text(k.t,x,y);x+=k.w+gap});
+        y+=HLH});
+      y+=2}
+    function hrow(lb,v){d.setFont(F,"normal");d.setFontSize(11.5);
+      var ls=d.splitTextToSize(v,HR-(HL+25));d.text(lb,HL,y);d.text(":",HL+22,y);d.text(ls,HL+25,y);y+=ls.length*HLH+.8}
+    y=52;d.setFont(F,"bold");d.setFontSize(11);d.text("IKRAR PERMOHONAN WALI HAKIM",MID,y,{align:"center"});
+    y=62;
+    hp([["Yang terhormat Bapak "+kepala+" Selaku Kepala Kantor Urusan Agama (KUA) Kecamatan Wuluhan. Saya seorang perempuan:",false]],10);
+    hrow("Nama",U(I.nama));hrow("Binti",U(I.bin));
+    hp([["Mohon Kepada Bapak sudilah kiranya bertindak sebagai Wali Hakim dalam pernikahan saya, karena wali nasab saya ",false],[alasanHakim(),true],[" dan kepada Bapak, saya ijinkan untuk menikahkan saya dengan seorang laki-laki:",false]],10);
+    hrow("Nama",U(S.nama));hrow("Bin",U(S.bin));
+    d.setFont(F,"normal");d.setFontSize(11.5);
+    var mk=d.splitTextToSize("dengan membayar maskawin berupa : "+V("mahar"),HW);d.text(mk,HL,y);y+=mk.length*HLH+4;
+    hp([["Selanjutnya bahwa permintaan wali hakim ini atas kehendak saya sendiri, tanpa adanya tekanan dari dan oleh siapapun, dan apabila ternyata timbul akibat hukum dari wali hakim ini saya bersedia diambil tindakan sesuai dengan peraturan perundang-undangan yang berlaku.",false]],10);
+    y+=8;d.setFont(F,"normal");d.setFontSize(11.5);
+    d.text(titleCase(V("kuaKec"))+", "+tglS,HR,y,{align:"right"});
+    y+=12;d.text("Yang Menerima,",HL,y);d.text("Kepala KUA",HL,y+HLH-.6);d.text("Pemohon,",X2,y);
+    d.setFontSize(7);d.text("Materai 10.000",X2,y+17);d.setFontSize(11.5);
+    y+=38;d.setFont(F,"bold");d.text(kepala.replace(/S\.\s?H\.?/i,"SH"),HL,y+1);d.text(U(I.nama),X2,y);
+    d.setFont(F,"normal");d.text("NIP. "+nip,HL,y+HLH-.6);
+    y+=22;d.setFont(F,"bold");d.text("SAKSI SAKSI",MID,y,{align:"center"});
+    y+=10;d.setFont(F,"normal");d.text("Saksi I",HL,y);d.text("Saksi II",X2,y);
+    y+=22;d.setFont(F,"bold");d.text(U(V("sk1_nama")),HL,y);d.text(U(V("sk2_nama")),X2,y);
+    d.setFont("times","normal");d.setFontSize(FS);d.setLineWidth(.3)}
   if($("c_n1s").checked)N1(S,SA,SI,true);
   if($("c_n1i").checked)N1(I,IA,II,false);
   if($("c_n2").checked)N2();
@@ -1778,9 +1846,10 @@ function build(){
   if($("c_status").checked){Status(S,true);Status(I,false)}
   if($("c_data").checked)DataSurat();
   if($("c_wali").checked&&WL)WaliSurat();
+  if(hakimOn())HakimSurat();
   if($("c_sptjm").checked)SPTJM();
   if($("c_ktp").checked)LampKTP();
-  if(!pg)throw new Error("Tidak ada berkas yang dicetak. N5 hanya dicetak bila calon pengantin berusia kurang dari 21 tahun saat akad, dan surat wali nikah hanya untuk wali nasab.");
+  if(!pg)throw new Error("Tidak ada berkas yang dicetak. N5 hanya dicetak bila calon pengantin berusia kurang dari 21 tahun saat akad, dan surat wali nikah hanya untuk wali nasab (untuk wali hakim yang dibuat ikrar permohonan wali hakim).");
   return d.output("blob");
 }
 
@@ -2036,6 +2105,28 @@ function buildDocx(){
       return new D.TableCell({children:ch,width:{size:cw,type:D.WidthType.DXA}})})}))})(r);
     ktpKids.push(new D.Table({rows:rows,width:{size:cw*2,type:D.WidthType.DXA},columnWidths:[cw,cw]}))}
 
+
+  function HakimSurat(){
+    var kepala=KEPALA,nip=String(NIPK||"").trim().replace(/\s+/g," "),img=document.querySelector(".logo img"),logo=null;
+    try{if(/^data:image\/png/.test(img.src))logo=new D.ImageRun({data:b64(img.src),type:"png",transformation:{width:84,height:80}})}catch(e){}
+    var H=function(t,sz,b,af){return P(t,{al:AL.CENTER,b:b,sz:sz,af:af==null?0:af})};
+    var tx=[H("KEMENTERIAN AGAMA REPUBLIK INDONESIA",28,1),H("KANTOR KEMENTERIAN AGAMA KABUPATEN JEMBER",21,1),H("KANTOR URUSAN AGAMA KECAMATAN WULUHAN",25,1),H("Jl. Pahlawan No. 85 Dukuhdempok, Wuluhan, Jember",18),H("Telepon 0895326456607 | Email: kua.wuluhan@gmail.com",18)];
+    kids.push(new D.Paragraph({children:[],pageBreakBefore:kids.length>0,spacing:{after:0}}));
+    kids.push(Tbl([new D.TableRow({children:[Cell([new D.Paragraph({children:logo?[logo]:[],spacing:{after:0}})],1500),Cell(tx,TW-1500)]})],[1500,TW-1500]));
+    kids.push(new D.Paragraph({children:[],spacing:{after:200},border:{bottom:{style:D.BorderStyle.SINGLE,size:12,color:"000000",space:1}}}));
+    kids.push(P("IKRAR PERMOHONAN WALI HAKIM",{al:AL.CENTER,b:1,sz:22,bf:120,af:200}));
+    function JJ(segs){kids.push(P(segs,{al:AL.JUSTIFIED,fl:567,af:100,sz:23}))}
+    JJ([R("Yang terhormat Bapak "+kepala+" Selaku Kepala Kantor Urusan Agama (KUA) Kecamatan Wuluhan. Saya seorang perempuan:",{sz:23})]);
+    kids.push(KV([["Nama",U(I.nama)],["Binti",U(I.bin)]],{lw:1200,sz:23}));
+    kids.push(P("",{af:60}));
+    JJ([R("Mohon Kepada Bapak sudilah kiranya bertindak sebagai Wali Hakim dalam pernikahan saya, karena wali nasab saya ",{sz:23}),R(alasanHakim(),{sz:23,b:1}),R(" dan kepada Bapak, saya ijinkan untuk menikahkan saya dengan seorang laki-laki:",{sz:23})]);
+    kids.push(KV([["Nama",U(S.nama)],["Bin",U(S.bin)]],{lw:1200,sz:23}));
+    kids.push(P("dengan membayar maskawin berupa : "+V("mahar"),{sz:23,bf:100,af:120}));
+    JJ([R("Selanjutnya bahwa permintaan wali hakim ini atas kehendak saya sendiri, tanpa adanya tekanan dari dan oleh siapapun, dan apabila ternyata timbul akibat hukum dari wali hakim ini saya bersedia diambil tindakan sesuai dengan peraturan perundang-undangan yang berlaku.",{sz:23})]);
+    kids.push(P(tc2(V("kuaKec"))+", "+tglS,{al:AL.RIGHT,bf:160,af:120,sz:23}),
+      Sign([{top:["Yang Menerima,","Kepala KUA"],name:kepala.replace(/S\.\s?H\.?/i,"SH"),after:["NIP. "+nip]},{top:["Pemohon,"],box:1,name:U(I.nama)}]),
+      P("SAKSI SAKSI",{al:AL.CENTER,b:1,bf:240,af:60,sz:23}),
+      Sign([{top:["Saksi I"],name:U(V("sk1_nama"))},{top:["Saksi II"],name:U(V("sk2_nama"))}]))}
   if($("c_n1s").checked)N1(S,SA,SI,true);
   if($("c_n1i").checked)N1(I,IA,II,false);
   if($("c_n2").checked)N2();
@@ -2044,9 +2135,10 @@ function buildDocx(){
   if($("c_status").checked){Status(S,true);Status(I,false)}
   if($("c_data").checked)DataSurat();
   if($("c_wali").checked&&WL)WaliSurat();
+  if(hakimOn())HakimSurat();
   if($("c_sptjm").checked)SPTJM();
   if($("c_ktp").checked)LampKTP();
-  if(!kids.length&&!ktpKids.length)throw new Error("Tidak ada berkas yang dibuat. N5 hanya untuk calon pengantin berusia kurang dari 21 tahun saat akad, dan surat wali nikah hanya untuk wali nasab.");
+  if(!kids.length&&!ktpKids.length)throw new Error("Tidak ada berkas yang dibuat. N5 hanya untuk calon pengantin berusia kurang dari 21 tahun saat akad, dan surat wali nikah hanya untuk wali nasab (untuk wali hakim yang dibuat ikrar permohonan wali hakim).");
   var PG={width:F4?12189:11906,height:F4?18709:16838},secs=[];
   if(kids.length)secs.push({properties:{page:{size:PG,margin:{top:794,bottom:794,left:1247,right:1247}}},children:kids});
   if(ktpKids.length)secs.push({properties:{page:{size:PG,margin:{top:567,bottom:567,left:567,right:567}}},children:ktpKids});
@@ -2208,6 +2300,14 @@ function openRiwayat(){
           openRiwayat();toast("Cadangan dipulihkan: "+d.length+" catatan dibaca."+(skip?" Foto "+skip+" catatan dilewati karena penyimpanan penuh.":""));hPeringatan()})}
       catch(er){toast("Berkas cadangan tidak dapat dibaca.")}};fr.readAsText(f)});
   requestAnimationFrame(function(){o.classList.add("on")})}
+function openUrutan(){
+  var old=document.getElementById("shov");if(old)old.remove();
+  var o=document.createElement("div");o.id="shov";o.className="shov";o._btn={classList:{remove:function(){}}};
+  o.innerHTML='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>Urutan penataan berkas nikah</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div><div class="urut-i">Sebelum dibawa ke KUA, tata berkas dengan urutan berikut:</div><ol class="urut-l"><li><b>N2</b> / Permohonan Kehendak</li><li><b>N1</b> / Pengantar Nikah</li><li><b>N4</b> / Persetujuan Kedua Mempelai</li><li><b>N5</b> / Izin Orangtua <i>(bagi catin usia di bawah 21 tahun)</i></li><li>Surat Keterangan Wali Nikah</li><li>Surat Pernyataan Status</li><li>Akta Cerai / Mati <i>(bagi catin berstatus duda/janda)</i></li><li>Rekomendasi Nikah <i>(bagi catin luar Wuluhan)</i></li><li>Fc Akta Lahir</li><li>Fc Kartu Keluarga</li><li>Surat Keterangan Sehat</li><li>Fc KTP <i>(catin, ayah/wali, ibu, saksi)</i></li><li>SPTJM <i>(pendaftaran kurang dari 10 hari kerja)</i></li></ol></div>';
+  document.body.appendChild(o);
+  o.addEventListener("click",function(e){if(e.target===o||e.target.closest(".sh-x"))closeSheet()});
+  requestAnimationFrame(function(){o.classList.add("on")})}
+$("btnUrut").addEventListener("click",openUrutan);
 $("btnRiw").addEventListener("click",openRiwayat);hRender();
 /* ---------- pilihan modern (lembar dari bawah) menggantikan daftar bawaan HP; <select> asli tetap menyimpan nilainya ---------- */
 var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
