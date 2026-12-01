@@ -330,7 +330,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 <div class="note">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>
-  <div><b class="t">PERHATIAN</b>Tulis nama <b>sesuai akta kelahiran</b>. Contoh: jika di KTP/KK tertulis &ldquo;Muhammad&rdquo; tetapi di akta kelahiran tertulis &ldquo;Muchamad&rdquo;, maka yang dipakai adalah &ldquo;Muchamad&rdquo;.<br>Jika status catin <b>Cerai Hidup</b>, pastikan nama yang tertulis sesuai dengan <b>akta cerai</b>.</div>
+  <div><b class="t">PERHATIAN</b>Tulis nama <b>sesuai akta kelahiran</b> (contoh: di KTP &ldquo;Muhammad&rdquo;, di akta &ldquo;Muchamad&rdquo; &rarr; tulis &ldquo;Muchamad&rdquo;).<br>Catin <b>Cerai Hidup</b>: sesuaikan dengan <b>akta cerai</b>.</div>
 </div>
 
 <div id="form"></div>
@@ -380,15 +380,23 @@ function parse(v){var a=v.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function tgl(v){var d=parse(v);return d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear()}
 function hariTgl(v){var d=parse(v);return HARI[d.getDay()]+", "+tgl(v)}
 function pad(n){return n<10?"0"+n:""+n}
-function sttOf(p){return U(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+U(p.lama)+")":"")}
+function sttOf(p){return T(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+T(p.lama)+")":"")}
 function nb(x){return !(/^Bin(ti)?$/.test(x[0])&&!x[1])}
 function U(s){return (s||"").trim().toUpperCase()}
+/* T: huruf kapital di awal kata (untuk data selain nama orang); singkatan tetap kapital, kata sambung tetap kecil */
+var T_KEEP={RT:1,RW:1,NIK:1,NIP:1,KTP:1,KK:1,KUA:1,SD:1,SMP:1,SMA:1,SLTP:1,SLTA:1,SMK:1,MI:1,MTS:1,MA:1,PNS:1,TNI:1,POLRI:1,BUMN:1,BUMD:1,TK:1,PT:1,CV:1,UD:1,RSUD:1,RS:1,DPRD:1,II:1,III:1,IV:1,D1:1,D2:1,D3:1,S1:1,S2:1,S3:1,WIB:1,PMI:1,TKI:1,TKW:1,ASN:1,PPPK:1};
+var T_SMALL={bin:1,binti:1,dan:1,di:1,ke:1,dari:1,atau:1,yang:1,untuk:1,dengan:1};
+function T(s){s=(s||"").trim().toLowerCase();if(!s)return "";
+  return s.replace(/[a-z0-9]+/g,function(w,off,all){var u=w.toUpperCase();if(T_KEEP[u])return u;var pv=all.charAt(off-1);
+    if(pv==="'"||pv==="\u2019")return w;if(off>0&&T_SMALL[w])return w;return w.charAt(0).toUpperCase()+w.slice(1)})}
+function BD(x){return String(x).split(" ").map(function(w){return "\u0001"+w+"\u0002"}).join(" ")}
+function LCs(s){return (s||"").trim().toLowerCase()}
 function V(id){var e=$(id);if(!e)return "";var v=e.value.trim();
   if(v==="LAINNYA"&&/_(kerja|desa|hakim)$/.test(id)){var l=$(id+"_lain");return l?l.value.trim():""}
   return v}
 
 /* ---------- daftar pekerjaan ---------- */
-var KERJA=["PELAJAR/MAHASISWA","WIRASWASTA","KARYAWAN SWASTA","PEGAWAI NEGERI SIPIL","TNI","POLRI","PETANI/PEKEBUN","NELAYAN/PERIKANAN","BURUH HARIAN LEPAS","PEDAGANG","GURU","MENGURUS RUMAH TANGGA","BELUM/TIDAK BEKERJA"];
+var KERJA=["BELUM/TIDAK BEKERJA","WIRASWASTA","KARYAWAN SWASTA","PETANI/PEKEBUN","BURUH TANI/PERKEBUNAN","BURUH HARIAN LEPAS","PELAJAR/MAHASISWA","MENGURUS RUMAH TANGGA","PEDAGANG","PEGAWAI NEGERI SIPIL","PENSIUNAN","GURU","NELAYAN/PERIKANAN","TNI","POLRI"];
 $("kerja").innerHTML=KERJA.map(function(k){return '<option value="'+k+'">'}).join("");
 
 /* ---------- pembuat form ---------- */
@@ -399,7 +407,7 @@ function F(id,label,o){o=o||{};LAB[id]=label;var h;
   else if(o.t==="sel")h='<select id="'+id+'"><option value="">Pilih…</option>'+o.opts.map(function(x){return Array.isArray(x)?'<option value="'+x[0]+'">'+x[1]+'</option>':'<option>'+x+'</option>'}).join("")+'</select>';
   else h='<input id="'+id+'"'+(o.type?' type="'+o.type+'"':'')+(o.list?' list="'+o.list+'"':'')+(o.val?' value="'+o.val+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+(o.inm?' inputmode="'+o.inm+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+' autocomplete="off">';
   return '<div class="f'+(o.w?' w':'')+'" id="'+id+'_f"'+(o.hide?' style="display:none"':'')+'><label for="'+id+'">'+label+'</label>'+h+'</div>';}
-function KTP(p){return '<div class="f w" id="'+p+'_ktp_f"><input type="file" id="'+p+'_ktp" accept="image/*" hidden><input type="file" id="'+p+'_ktpc" accept="image/*" capture="environment" hidden><button type="button" class="ktpb" data-ktp="'+p+'">\ud83d\udcf7 Upload KTP untuk isi otomatis</button><small class="ktpm" id="'+p+'_ktp_msg"></small></div>'}
+function KTP(p){return '<div class="f w" id="'+p+'_ktp_f"><input type="file" id="'+p+'_ktp" accept="image/*" hidden><input type="file" id="'+p+'_ktpc" accept="image/*" capture="environment" hidden><button type="button" class="ktpb" data-ktp="'+p+'">\ud83d\udcf7 Upload KTP disini untuk isi otomatis</button><small class="ktpm" id="'+p+'_ktp_msg"></small></div>'}
 function H(t,s){return '<div class="h">'+t+(s?'<small>'+s+'</small>':'')+'</div>'}
 function sec(n,t,s,body){return '<fieldset><legend><div class="lg"><span class="num">'+n+'</span><span>'+t+'<small>'+s+'</small></span></div></legend><div class="g">'+body+'</div></fieldset>'}
 
@@ -430,7 +438,7 @@ function couple(p,male){
     F(p+"_wn","Kewarganegaraan",{val:"Indonesia"})+
     F(p+"_agm","Agama",{val:"Islam"})+
     KJ(p)+
-    F(p+"_pend","Pendidikan terakhir",{t:"sel",opts:["Tidak Tamat SD","SD Sederajat","SMP Sederajat","SMA Sederajat","S1","S2","S3"]})+
+    F(p+"_pend","Pendidikan terakhir",{t:"sel",opts:["Tidak/Belum Sekolah","Tamat SD/Sederajat","SLTP/Sederajat","SLTA/Sederajat","Diploma (D1/D2/D3)","Strata I (S1)","Strata II (S2)","Strata III (S3)"]})+
     F(p+"_stat","Status perkawinan",{t:"sel",opts:male?["Belum Kawin","Kawin","Cerai Hidup","Cerai Mati"]:["Belum Kawin","Cerai Hidup","Cerai Mati"]})+
     F(p+"_sebab","Penyebab status",{t:"sel",w:1,hide:1,opts:[["CERAI HIDUP","Cerai hidup"],["CERAI MATI","Cerai mati"]]})+
     F(p+"_lama",male?"Nama istri terdahulu / saat ini":"Nama suami terdahulu",{w:1,hide:1})+
@@ -1390,7 +1398,7 @@ function ayahPrev(){
 function ayahManual(){var st=V("iA_st");return st!=="MENINGGAL"&&st!=="TIDAK DIKETAHUI"}
 function hakimOn(){var c=function(k){var e=$("c_"+k);return !!(e&&e.checked)};return V("w_jenis")==="HAKIM"&&c("wali")}
 function alasanHakim(){var v=V("w_hakim").trim().toUpperCase(),M={"WALI NASAB TIDAK ADA":"TIDAK ADA","WALI ADHAL (ENGGAN)":"ADHAL (ENGGAN)","WALI TIDAK DIKETAHUI KEBERADAANNYA (MAFQUD)":"TIDAK DIKETAHUI KEBERADAANNYA (MAFQUD)","WALI DIPENJARA ATAU TIDAK BISA DITEMUI":"DIPENJARA ATAU TIDAK BISA DITEMUI","WALI NASAB TIDAK ADA YANG BERAGAMA ISLAM":"TIDAK ADA YANG BERAGAMA ISLAM","WALI SAKIT PITAM/AYAN/EPILEPSI":"SAKIT PITAM/AYAN/EPILEPSI","WALI UDZUR":"UDZUR","WALI SEMBUNYI/TAWARRO":"SEMBUNYI/TAWARRO","HAK WALI DICABUT NEGARA":"DICABUT HAK PERWALIANNYA OLEH NEGARA","WALI SEDANG BERIHRAM":"SEDANG BERIHRAM","WALI HILANG INGATAN/GILA":"HILANG INGATAN/GILA","WALI NASAB MENJADI PENGANTIN":"MENJADI PENGANTIN"};
-  return M[v]||v}
+  return LCs(M[v]||v)}
 function alasanWali(){var st=V("iA_st");return st==="MENINGGAL"?"Ayah telah meninggal dunia":st==="TIDAK DIKETAHUI"?"Ayah tidak diketahui keberadaannya":V("w_alasan")}
 function wali(){
   var j=V("w_jenis"),h=V("w_hub"),nasab=j==="NASAB";
@@ -1546,8 +1554,8 @@ $("selNone").addEventListener("click",function(){["n1s","n1i","n2","n4","n5","st
 applyNeed();
 
 /* ---------- data ---------- */
-function ttlOf(p){var t=V(p+"_tmp").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),g=V(p+"_tgl");return (t&&g)?U(t)+", "+tgl(g):(t||"")}
-function C(p){var o={};["desa","kec","kab","nama","bin","nik","tmp","tgl","wn","agm","kerja","pend","stat","sebab","lama","hp","email","alm","kades_nama","kades_jab","nourut"].forEach(function(k){o[k]=V(p+"_"+k)});o.tmp=(o.tmp||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");o.ttl=(o.tmp&&o.tgl)?U(o.tmp)+", "+tgl(o.tgl):"";return o}
+function ttlOf(p){var t=V(p+"_tmp").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),g=V(p+"_tgl");return (t&&g)?T(t)+", "+tgl(g):(t||"")}
+function C(p){var o={};["desa","kec","kab","nama","bin","nik","tmp","tgl","wn","agm","kerja","pend","stat","sebab","lama","hp","email","alm","kades_nama","kades_jab","nourut"].forEach(function(k){o[k]=V(p+"_"+k)});o.tmp=(o.tmp||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");o.ttl=(o.tmp&&o.tgl)?T(o.tmp)+", "+tgl(o.tgl):"";return o}
 /* Nomor surat pengantar N1: 400.12.3.2 / no.urut / 35.09.11.<kode desa> / tahun. No. urut dikosongkan (ditulis tangan) bila tidak diisi */
 var KODE_DESA={LOJEJER:"2001",AMPEL:"2002",TAMANSARI:"2003",DUKUHDEMPOK:"2004",GLUNDENGAN:"2005",TANJUNGREJO:"2006",KESILIR:"2007"};
 function nomorN1(p){
@@ -1561,12 +1569,12 @@ function O(p){var st=V(p+"_st")||"ADA",on=st==="ADA";var o={st:st,wn:on?"Indones
   if(st==="MENINGGAL")o.nama=tagNama(o.nama,p.charAt(1)==="A"?"ALM":"ALMH");   /* ayah (ALM), ibu (ALMH) */
   if(st==="TIDAK DIKETAHUI")o.nama=tagNama(o.nama,"MAFQUD");
   return o}
-function preKab(s){s=U(s);return /^(KAB|KOTA)/.test(s)?s:"KABUPATEN "+s}
-function preKec(s){s=U(s);return /^KEC/.test(s)?s:"KECAMATAN "+s}
+function preKab(s){s=T(s);return /^(Kab|Kota)/.test(s)?s:"Kabupaten "+s}
+function preKec(s){s=T(s);return /^Kec/.test(s)?s:"Kecamatan "+s}
 function preDesa(s){s=U(s);return /^(DESA|KEL)/.test(s)?s:"DESA/KELURAHAN "+s}
 function tempatAkad(){var t=V("tempat");
-  if(t==="KUA")return "BALAI NIKAH KUA "+preKec(V("kuaKec"));
-  return U(V("tempat_lain"))||(t==="ISTRI"?U(V("i_alm")):t==="SUAMI"?U(V("s_alm")):"")}
+  if(t==="KUA")return "Balai Nikah KUA "+preKec(V("kuaKec"));
+  return T(V("tempat_lain"))||(t==="ISTRI"?T(V("i_alm")):t==="SUAMI"?T(V("s_alm")):"")}
 
 /* ---------- PDF ---------- */
 function build(){
@@ -1576,7 +1584,7 @@ function build(){
   var S=C("s"),I=C("i"),SA=O("sA"),SI=O("sI"),IA=O("iA"),II=O("iI");
   S.bin=V("sA_nama");I.bin=V("iA_nama");
   var HB=V("w_hub");
-  var WL=V("w_jenis")==="HAKIM"?null:Object.assign({},HB==="AYAH"?IA:O("w"),{bin:V("w_bin")}),HAKT=V("w_jenis")==="HAKIM"?U(V("w_hakim")):"";
+  var WL=V("w_jenis")==="HAKIM"?null:Object.assign({},HB==="AYAH"?IA:O("w"),{bin:V("w_bin")}),HAKT=V("w_jenis")==="HAKIM"?T(V("w_hakim")):"";
   var HUB=HB==="LAIN"?V("w_hub_lain"):(WALI.filter(function(x){return x[0]===HB})[0]||["",""])[1];
   var tglS=$("tsurat").value?tgl($("tsurat").value):"",kota=V("kota");
   var dateLine=titleCase(kota)+", "+tglS;
@@ -1589,7 +1597,7 @@ function build(){
     d.text(s,MID,y,{align:"center"});
     if(ul){var w=d.getTextWidth(s);d.setLineWidth(.3);d.line(MID-w/2,y+1,MID+w/2,y+1)}
     d.setFont("times","normal");d.setFontSize(FS);y+=LH+((size||FS)>12?2:.6)}
-  function para(s,ind,gap){var x=L+(ind||0);var ls=d.splitTextToSize(s,R-x);chk(ls.length*LH);d.text(ls,x,y);y+=ls.length*LH+(gap==null?1.5:gap)}
+  function para(s,ind,gap){paraJ(s,ind||0,gap)}
   function bold(s,ind){chk(LH+1);d.setFont("times","bold");d.text(s,L+(ind||0),y);d.setFont("times","normal");y+=LH}
   function kv(label,val,o){o=o||{};var x0=L+(o.ind||0),xl=x0+(o.num!=null?7:0),xc=x0+(o.lw||54),xv=xc+4;
     var ls=d.splitTextToSize((val==null||val==="")?"-":String(val),R-xv);chk(ls.length*LH);
@@ -1605,11 +1613,11 @@ function build(){
     d.text(title,MID,y,{align:"center"});y+=LH+1;
     d.text("Model "+model,R,y,{align:"right"});y+=LH+2}
   function full(p,male,ind,st){
-    [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",U(p.alm)]]).filter(nb).forEach(function(x,i){K(x[0],x[1],ind,i+1)})}
+    [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",T(p.alm)]]).filter(nb).forEach(function(x,i){K(x[0],x[1],ind,i+1)})}
   function blk(letter,fn){chk(LH*3);d.text(letter+".",L,y);fn()}
   function sign2(lt,ln,rt,rn,dl){chk(42);
     if(dl){d.text(dl,R,y,{align:"right"});y+=LH+1.5}
-    var cl=L+30,cr=R-30;d.text(lt,cl,y,{align:"center"});d.text(rt,cr,y,{align:"center"});y+=24;
+    var cl=L+30,cr=R-30;d.text(lt,cl,y,{align:"center"});d.text(rt,cr,y,{align:"center"});y+=30;
     d.setFont("times","bold");d.text(d.splitTextToSize(U(ln),66),cl,y,{align:"center"});d.text(d.splitTextToSize(U(rn),66),cr,y,{align:"center"});
     d.setFont("times","normal");y+=LH*2}
 
@@ -1617,11 +1625,11 @@ function build(){
   function N1(p,ay,ib,male){
     var oLHn=LH;LH=LH-.15;
     np();hdr("V","FORMULIR PENGANTAR NIKAH","N1");y+=1;
-    kv("KANTOR DESA/KELURAHAN",U(p.desa),{lw:CR});kv("KECAMATAN",U(p.kec),{lw:CR});kv("KABUPATEN/KOTA",U(p.kab),{lw:CR});y+=3;
+    kv("KANTOR DESA/KELURAHAN",T(p.desa),{lw:CR});kv("KECAMATAN",T(p.kec),{lw:CR});kv("KABUPATEN/KOTA",T(p.kab),{lw:CR});y+=3;
     ctr("PENGANTAR NIKAH",false,FS+.5,true);d.setFont("times","normal");d.setFontSize(FS);var nt="Nomor : "+nomorN1(p);d.text(nt,(d.internal.pageSize.getWidth()-d.getTextWidth(nt))/2,y);y+=LH+.6;y+=2;
     para("Yang bertanda tangan di bawah ini menjelaskan dengan sesungguhnya bahwa:",0,.5);
-    [["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"LAKI-LAKI":"PEREMPUAN"],["Tempat dan tanggal lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)],["Pendidikan terakhir",U(p.pend)],["Alamat",U(p.alm)]].forEach(function(x,i){K(x[0],x[1],0,i+1)});
-    var stt=U(p.stat)+""+((p.lama&&p.stat!=="Belum Kawin"&&p.stat!=="Jejaka"&&p.stat!=="Perawan")?" ("+U(p.lama)+")":"");
+    [["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)]].forEach(function(x,i){K(x[0],x[1],0,i+1)});
+    var stt=T(p.stat)+""+((p.lama&&p.stat!=="Belum Kawin"&&p.stat!=="Jejaka"&&p.stat!=="Perawan")?" ("+T(p.lama)+")":"");
     chk(LH*5);d.text("10.",L,y);d.text("Status pernikahan",L+7,y);d.text(":",L+CR,y);y+=LH;
     d.text("a.  Laki-laki : Jejaka, Duda,",L+7,y);y+=LH;
     d.text("atau beristri ke .....",L+12,y);d.text(":",L+CR,y);d.text(male?stt:"-",L+CR+4,y);y+=LH;
@@ -1630,7 +1638,7 @@ function build(){
     if(p.hp){chk(LH);d.text(nx+".",L,y);d.text("Nomor HP / WhatsApp",L+7,y);d.text(":",L+CR,y);d.text(p.hp,L+CR+4,y);y+=LH;nx++}
     if(p.email){chk(LH);d.text(nx+".",L,y);d.text("Email",L+7,y);d.text(":",L+CR,y);d.text(p.email,L+CR+4,y);y+=LH}
     if(p.hp||p.email)y+=1.5;
-    function rowsA(q){[["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",U(q.ttl)],["Kewarganegaraan",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].forEach(function(x){K(x[0],x[1],0)})}
+    function rowsA(q){[["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].forEach(function(x){K(x[0],x[1],0)})}
     para("Adalah benar anak dari pernikahan seorang pria:",0,.5);rowsA(ay);y+=1;
     para("dengan seorang wanita:",0,.5);rowsA(ib);y+=1;
     para("Demikian, surat pengantar ini dibuat dengan mengingat sumpah jabatan dan untuk dipergunakan sebagaimana mestinya.",0,1);
@@ -1638,38 +1646,41 @@ function build(){
     var kd=p.kades_nama?[U(p.kades_nama),p.kades_jab||"Kepala Desa"]:null;
     var dn1=titleCase(U(p.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
     d.text((dn1&&tglS)?dn1+", "+tglS:"........................, ....................... 20....",cx,y,{align:"center"});y+=LH;
-    d.text((kd?kd[1]:"Kepala Desa/Lurah")+(dn1?" "+dn1:""),cx,y,{align:"center"});y+=32;
+    d.text((kd?kd[1]:"Kepala Desa/Lurah")+(dn1?" "+dn1:""),cx,y,{align:"center"});y+=30;
     if(kd){d.setFont("times","bold");d.text(kd[0],cx,y,{align:"center"});
       var wn=d.getTextWidth(kd[0]);d.setLineWidth(.3);d.line(cx-wn/2,y+1,cx+wn/2,y+1);d.setFont("times","normal")}
     else d.text("................................*",cx,y,{align:"center"});
     d.text("*) nama lengkap",L,y);y+=LH;BOT=oBOT;LH=oLHn}
 
   /* N2 */
-  function paraI(s,ind,gap){var w=R-L,f=d.splitTextToSize(s,w-ind)[0],rest=s.slice(f.length).trim(),ls=rest?d.splitTextToSize(rest,w):[];
-    chk((ls.length+1)*LH);d.text(f,L+ind,y);y+=LH;if(ls.length){d.text(ls,L,y);y+=ls.length*LH}y+=(gap==null?1.5:gap)}
+  function paraI(s,ind,gap){paraJ(s,ind,gap)}
   function paraJ(s,ind,gap){
-    var w=R-L,words=String(s).split(/\s+/),lines=[],cur=[],avail=w-ind;
-    words.forEach(function(wd){var t=cur.concat(wd).join(" ");
-      if(cur.length&&d.getTextWidth(t)>avail){lines.push(cur);cur=[wd];avail=w}else cur.push(wd)});
+    var w=R-L,lines=[],cur=[],cw=0,avail=w-ind,spw;
+    d.setFont("times","normal");spw=d.getTextWidth(" ");
+    var words=String(s).split(/\s+/).map(function(x){var k={b:x.indexOf("\u0001")>=0,t:x.replace(/[\u0001\u0002]/g,"")};d.setFont("times",k.b?"bold":"normal");k.w=d.getTextWidth(k.t);return k});
+    d.setFont("times","normal");
+    words.forEach(function(k){var nw=cw+(cur.length?spw:0)+k.w;
+      if(cur.length&&nw>avail){lines.push(cur);cur=[k];cw=k.w;avail=w}else{cur.push(k);cw=nw}});
     if(cur.length)lines.push(cur);
     chk(lines.length*LH);
-    lines.forEach(function(ws,i){var x=L+(i===0?ind:0),av=w-(i===0?ind:0);
-      if(i<lines.length-1&&ws.length>1){var tw=0;ws.forEach(function(q){tw+=d.getTextWidth(q)});var sp=(av-tw)/(ws.length-1);
-        ws.forEach(function(q){d.text(q,x,y);x+=d.getTextWidth(q)+sp})}
-      else d.text(ws.join(" "),x,y);
+    lines.forEach(function(ws,i){var x=L+(i===0?ind:0),av=w-(i===0?ind:0),tw=0;
+      ws.forEach(function(q){tw+=q.w});
+      var gp=(i<lines.length-1&&ws.length>1)?(av-tw)/(ws.length-1):spw;
+      ws.forEach(function(q){d.setFont("times",q.b?"bold":"normal");d.text(q.t,x,y);x+=q.w+gp});
+      d.setFont("times","normal");
       y+=LH});
     y+=(gap==null?1.5:gap)}
   function N2(){
     np();hdr("VI","FORMULIR PERMOHONAN KEHENDAK NIKAH","N2");y+=1;
     d.text("Perihal",L,y);d.text(": Permohonan kehendak nikah",L+22,y);d.text(dateLine,R,y,{align:"right"});y+=LH*2;
     d.text("Kepada yth,",L,y);y+=LH;d.text("Kepala KUA "+preKec(V("kuaKec")),L,y);y+=LH;
-    d.text("di "+U(V("kuaKab")),L,y);y+=LH*1.8;
+    d.text("di "+T(V("kuaKab")),L,y);y+=LH*1.8;
     paraI("Dengan hormat, kami mengajukan permohonan kehendak nikah untuk atas nama :",8,1.5);
     kv("Calon suami",U(S.nama),{lw:34});kv("Calon istri",U(I.nama),{lw:34});
-    kv("Wali nikah",WL?U(WL.nama):"WALI HAKIM"+(HAKT?" ("+HAKT+")":""),{lw:34});
-    kv("Hari dan tanggal",hariTgl($("akad").value).toUpperCase(),{lw:34});
+    kv("Wali nikah",WL?U(WL.nama):"Wali Hakim"+(HAKT?" ("+HAKT+")":""),{lw:34});
+    kv("Hari dan tanggal",hariTgl($("akad").value),{lw:34});
     kv("Jam akad",V("jam").replace(":",".")+" WIB",{lw:34});
-    kv("Mas kawin",U(V("mahar")),{lw:34});
+    kv("Mas kawin",T(V("mahar")),{lw:34});
     kv("Tempat akad nikah",tempatAkad(),{lw:34});y+=2;
     paraI("Bersama ini kami sampaikan surat-surat yang diperlukan untuk diperiksa sebagai berikut:",8,1);
     ["Surat pengantar nikah dari Desa/Kelurahan","Persetujuan calon mempelai","Fotokopi KTP","Fotokopi akte kelahiran","Fotokopi kartu keluarga","Paspoto 2x3 = 3 lembar berlatar belakang biru",(sU||iU)?"Surat izin orang tua (N5)":"...........................","..........................."].forEach(function(t,i){li(i+1,t)});
@@ -1678,7 +1689,7 @@ function build(){
     d.text("Diterima tanggal "+(tglS||"......................"),L,yy);d.text("Wassalam,",130,yy);
     d.text("Yang menerima,",L,yy+LH);d.text("Pemohon",130,yy+LH);
     d.text("Kepala KUA "+preKec(V("kuaKec")),L,yy+LH*2);
-    var yn=yy+LH*2+22;
+    var yn=yy+LH*2+30;
     if(KEPALA){d.setFont("times","bold");d.text(KEPALA,L,yn);var wk=d.getTextWidth(KEPALA);d.setLineWidth(.3);d.line(L,yn+1,L+wk,yn+1)}
     else d.text("..............................",L,yn);
     d.setFont("times","bold");d.text(U(S.nama),130,yn);d.setFont("times","normal");
@@ -1703,7 +1714,7 @@ function build(){
     para("Yang bertanda tangan di bawah ini:",0,.5);
     chk(LH*10);d.text("A.",L,y);full(A,true,6);y+=2;
     chk(LH*9);d.text("B.",L,y);
-    [["Nama lengkap dan alias",U(B.nama)],["Binti",U(B.bin)],["Tempat dan tanggal lahir",U(B.ttl)],["Kewarganegaraan",U(B.wn)],["Agama",U(B.agm)],["Pekerjaan",U(B.kerja)],["Alamat",U(B.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)});y+=2;
+    [["Nama lengkap dan alias",U(B.nama)],["Binti",U(B.bin)],["Tempat dan tanggal lahir",T(B.ttl)],["Kewarganegaraan",T(B.wn)],["Agama",T(B.agm)],["Pekerjaan",T(B.kerja)],["Alamat",T(B.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)});y+=2;
     para("adalah ayah dan ibu kandung/wali/pengampu dari:",0,.5);full(anak,anakMale,4);y+=2;
     para("memberikan izin kepada anak kami untuk melakukan pernikahan dengan:",0,.5);full(pas,!anakMale,4);y+=2;
     para("Demikian surat izin ini di buat dengan kesadaran tanpa ada paksaan dari siapapun dan untuk digunakan seperlunya.",0,3);
@@ -1714,15 +1725,15 @@ function build(){
     np();var oLH=LH;LH=5.6;y=22;d.setLineHeightFactor(5.6/(11*0.3528));
     ctr("SURAT PERNYATAAN STATUS",true,13,true);d.setFontSize(11);y+=4;
     para("Yang bertanda tangan di bawah ini :",0,3);
-    [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan (NIK)",p.nik],["Tempat dan Tanggal Lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)],["Tempat Tinggal",U(p.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],0,i+1)});
+    [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan (NIK)",p.nik],["Tempat dan Tanggal Lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Tempat Tinggal",T(p.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],0,i+1)});
     y+=6;
     var st=U(p.stat),lm=p.lama?U(p.lama):"",belum=(p.stat==="Belum Kawin"||p.stat==="Jejaka"||p.stat==="Perawan"),cer=/^Cerai/i.test(p.stat||""),sb=cer?st:U(p.sebab||""),pas=male?"istri":"suami",t,
         akhir=" dan saya tidak sedang terkait dalam pernikahan dengan siapapun baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.",
         awal="Menyatakan dengan sesungguhnya bahwa sampai saat Surat Pernyataan ini dibuat saya ";
-    if(belum)t=awal+"belum pernah menikah / kawin dan berstatus "+st+akhir;
-    else if(p.stat==="Kawin"||p.stat==="Beristri")t=awal+"berstatus "+st+(lm?" ("+pas+": "+lm+")":"")+" dan saya tidak sedang terkait dalam pernikahan dengan siapapun selain yang tersebut di atas, baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.";
-    else if(sb==="CERAI MATI")t=awal+"pernah menikah / kawin dan berstatus "+(cer?sb:st+" "+sb)+" karena "+pas+" saya"+(lm?", "+lm+",":"")+" telah meninggal dunia,"+akhir;
-    else t=awal+"pernah menikah / kawin dan berstatus "+(cer?sb:st+(sb?" "+sb:""))+(lm?" dengan "+pas+" terdahulu saya, "+lm+",":"")+akhir;
+    if(belum)t=awal+"belum pernah menikah / kawin dan berstatus "+BD(st)+akhir;
+    else if(p.stat==="Kawin"||p.stat==="Beristri")t=awal+"berstatus "+BD(st)+(lm?" ("+pas+": "+lm+")":"")+" dan saya tidak sedang terkait dalam pernikahan dengan siapapun selain yang tersebut di atas, baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.";
+    else if(sb==="CERAI MATI")t=awal+"pernah menikah / kawin dan berstatus "+BD(cer?sb:st+" "+sb)+" karena "+pas+" saya"+(lm?", "+lm+",":"")+" telah meninggal dunia,"+akhir;
+    else t=awal+"pernah menikah / kawin dan berstatus "+BD(cer?sb:st+(sb?" "+sb:""))+(lm?" dengan "+pas+" terdahulu saya, "+lm+",":"")+akhir;
     paraJ(t,10,5);
     paraJ("Apabila dikemudian hari pernyataan saya tidak benar / palsu, maka saya bersedia dituntut sesuai dengan hukum yang berlaku (Pasal 392 Ayat 2 UU No. 1 Tahun 2023 tentang KUHP. Jo 15 UU No. 1 /1974).",10,5);
     paraJ("Demikian surat pernyataan ini saya buat, dan saya tanda tangani dengan sebenar-benarnya tanpa ada unsur paksaan dari pihak manapun juga, dan apabila ternyata dikemudian hari surat pernyataan ini tidak benar, maka saya bersedia dituntut di muka Pengadilan sesuai dengan hukum yang berlaku.",10,8);
@@ -1743,17 +1754,17 @@ function build(){
     para("Yang bertanda tangan di bawah ini, bahwa nama di bawah ini SUDAH SESUAI DENGAN DATA YANG ADA di Kartu Keluarga / Data DUKCAPIL",0,2);
     function KK(label,val,ind,num){kv(label,val,{ind:ind,num:num,lw:72-ind})}
     function head(r,t){chk(LH*3);d.setFont("times","bold");d.text(r,L,y);d.text(t,L+9,y);d.setFont("times","normal");y+=LH}
-    function rows8(q,male){[["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan / NIK",q.nik],["Tempat dan tanggal lahir",U(q.ttl)],["Warga negara",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].filter(nb).forEach(function(x,i){KK(x[0],x[1],6,i+1)})}
+    function rows8(q,male){[["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan / NIK",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Warga negara",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].filter(nb).forEach(function(x,i){KK(x[0],x[1],6,i+1)})}
     function rows5(k,rom){chk(LH*6);d.text(rom,L+4,y);
-      [["Nama lengkap dan alias",U(V(k+"_nama"))],["Nomor Induk Kependudukan / NIK",V(k+"_nik")],["Tempat dan tanggal lahir",U(ttlOf(k))],["Pekerjaan",U(V(k+"_kerja"))],["Alamat",U(V(k+"_alm"))]].forEach(function(x,i){KK(x[0],x[1],10,i+1)})}
+      [["Nama lengkap dan alias",U(V(k+"_nama"))],["Nomor Induk Kependudukan / NIK",V(k+"_nik")],["Tempat dan tanggal lahir",T(ttlOf(k))],["Pekerjaan",T(V(k+"_kerja"))],["Alamat",T(V(k+"_alm"))]].forEach(function(x,i){KK(x[0],x[1],10,i+1)})}
     head("I.","CALON SUAMI");rows8(S,true);y+=1.5;
     head("II.","CALON ISTRI");rows8(I,false);y+=1.5;
     head("III.","CALON WALI");
-    d.text("HUBUNGAN WALI",L+6,y);d.text(":",L+72,y);var hv=d.splitTextToSize(WL?(HB==="AYAH"?"AYAH KANDUNG":U(HUB)):"WALI HAKIM",R-(L+76));d.text(hv,L+76,y);y+=hv.length*LH;
+    d.text("HUBUNGAN WALI",L+6,y);d.text(":",L+72,y);var hv=d.splitTextToSize(WL?(HB==="AYAH"?"Ayah Kandung":T(HUB)):"Wali Hakim",R-(L+76));d.text(hv,L+76,y);y+=hv.length*LH;
     if(!WL&&HAKT){d.text("ALASAN WALI HAKIM",L+6,y);d.text(":",L+72,y);var hl=d.splitTextToSize(HAKT,R-(L+76));d.text(hl,L+76,y);y+=hl.length*LH}
     if(WL)rows8(WL,true);y+=1.5;
     chk(LH*3);d.setFont("times","bold");d.text("IV.",L,y);d.text("MAS KAWIN",L+9,y);d.setFont("times","normal");d.text(":",L+72,y);
-    var ml=d.splitTextToSize(U(V("mahar")),R-(L+76));d.text(ml,L+76,y);y+=ml.length*LH+1.5;
+    var ml=d.splitTextToSize(T(V("mahar")),R-(L+76));d.text(ml,L+76,y);y+=ml.length*LH+1.5;
     head("V.","CALON SAKSI");rows5("sk1","I.");y+=1;rows5("sk2","II.");y+=3;
     chk(46);
     d.text(titleCase(V("kuaKec"))+", "+tglS,R,y,{align:"right"});y+=LH+2;
@@ -1773,11 +1784,11 @@ function build(){
     ctr("SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK",true,12,true);y+=4;
     para("Yang bertanda tangan di bawah ini :",0,3);
     function blkS(letter,t,q,male){chk(LH*10);d.setFont("times","bold");d.text(letter+".",L,y);d.text(t,L+7,y);d.setFont("times","normal");y+=LH+.5;
-      [["Nama Lengkap",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["NIK",q.nik],["Tempat dan Tanggal lahir",U(q.ttl)],["Kewarganegaraan",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].filter(nb).forEach(function(x,i){kv(x[0],x[1],{ind:7,num:i+1,lw:52})})}
+      [["Nama Lengkap",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["NIK",q.nik],["Tempat dan Tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].filter(nb).forEach(function(x,i){kv(x[0],x[1],{ind:7,num:i+1,lw:52})})}
     blkS("A","Calon Suami",S,true);y+=3;
     blkS("B","Calon Istri",I,false);y+=5;
     para("Menyatakan dengan sesungguhnya bahwa kami bertanggung jawab penuh atas akad nikah kami pada hari, tanggal : "+hariTgl($("akad").value)+" bertempat di : "+tempatAkad(),0,3);
-    para("Akad nikah tersebut mendesak untuk dilaksanakan kurang dari 10 (sepuluh) hari kerja dari pendaftaran kehendak nikah karena "+U(V("alasan")),0,3);
+    para("Akad nikah tersebut mendesak untuk dilaksanakan kurang dari 10 (sepuluh) hari kerja dari pendaftaran kehendak nikah karena "+LCs(V("alasan")),0,3);
     para("Demikian surat pernyataan ini dibuat untuk digunakan sebagaimana mestinya.",0,4);
     chk(66);
     d.text(titleCase(kota)+", "+tglS,R,y,{align:"right"});y+=LH+2;
@@ -1816,33 +1827,33 @@ function build(){
     ctr("SURAT KETERANGAN & PERNYATAAN WALI NIKAH",true,12,true);y+=3;
     para("Yang bertanda tangan di bawah ini menerangkan dan menyatakan dengan sesungguhnya bahwa:",0,1.5);
     function fw(q,male){
-      [["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan",q.nik],["Tempat dan tanggal lahir",U(q.ttl)],["Warga negara",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)})}
+      [["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Warga negara",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)})}
     chk(LH*9);d.text("A.",L,y);
     if(WL)fw(WL,true);
-    else [["Nama lengkap dan alias",U((KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))],["Jabatan","KEPALA KUA KECAMATAN "+U(V("kuaKec"))],["NIP",NIPK]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)});
+    else [["Nama lengkap dan alias",U((KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))],["Jabatan","Kepala KUA Kecamatan "+T(V("kuaKec"))],["NIP",NIPK]].filter(nb).forEach(function(x,i){K(x[0],x[1],6,i+1)});
     y+=3;
     bold("Sesuai dengan hukum Islam/Fiqh berhak menjadi WALI NIKAH dari :");y+=1.5;
     chk(LH*9);d.text("B.",L,y);fw(I,false);y+=3;
     if(WL){
-    d.text("HUBUNGAN WALI NIKAH",L+6,y);d.text(":",L+CR,y);var hv=d.splitTextToSize(HB==="AYAH"?"AYAH KANDUNG":U(HUB),R-(L+CR+4));d.text(hv,L+CR+4,y);y+=hv.length*LH;
+    d.text("HUBUNGAN WALI NIKAH",L+6,y);d.text(":",L+CR,y);var hv=d.splitTextToSize(HB==="AYAH"?"Ayah Kandung":T(HUB),R-(L+CR+4));d.text(hv,L+CR+4,y);y+=hv.length*LH;
     d.text("ALASAN BILA BUKAN WALI AYAH",L+6,y);d.text(":",L+CR,y);
-    var al=HB==="AYAH"?[]:d.splitTextToSize(U(alasanWali()),R-(L+CR+4));
+    var al=HB==="AYAH"?[]:d.splitTextToSize(T(alasanWali()),R-(L+CR+4));
     if(al.length){d.text(al,L+CR+4,y)}y+=Math.max(1,al.length)*LH+3;
     }else{
-    d.text("WALI NIKAH",L+6,y);d.text(":",L+CR,y);d.text("WALI HAKIM",L+CR+4,y);y+=LH;
+    d.text("WALI NIKAH",L+6,y);d.text(":",L+CR,y);d.text("Wali Hakim",L+CR+4,y);y+=LH;
     d.text("ALASAN WALI HAKIM",L+6,y);d.text(":",L+CR,y);var ah=d.splitTextToSize(HAKT,R-(L+CR+4));d.text(ah,L+CR+4,y);y+=Math.max(1,ah.length)*LH+3}
     paraI("Demikianlah surat keterangan ini dibuat dengan mengingat sumpah jabatan dan untuk digunakan seperlunya.",8,4);
     chk(95);
     var cs=[L+22,MID,R-22],lb=[WL?"WALI NIKAH":"WALI HAKIM","SAKSI I","SAKSI II"],nm=[WL?WL.nama:(KEPALA||"").replace(/S\.\s?H\.?/i,"SH"),V("sk1_nama"),V("sk2_nama")];
     lb.forEach(function(t,i){d.text(t,cs[i],y,{align:"center"})});
-    var yn=y+22;
+    var yn=y+30;
     nm.forEach(function(t,i){d.text(d.splitTextToSize(U(t),64),cs[i],yn,{align:"center"})});
     y=yn+LH+8;
     var cx=R-30,kd=I.kades_nama?[U(I.kades_nama),I.kades_jab||"Kepala Desa"]:null;
     var dn=titleCase(U(I.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
     d.text(titleCase(V("kuaKec"))+", "+tglS,cx,y,{align:"center"});y+=LH;
     d.text("Mengetahui :",cx,y,{align:"center"});y+=LH;
-    d.text((kd?kd[1]:"Kepala Desa/Lurah")+" "+dn,cx,y,{align:"center"});y+=22;
+    d.text((kd?kd[1]:"Kepala Desa/Lurah")+" "+dn,cx,y,{align:"center"});y+=30;
     if(kd){d.setFont("times","bold");d.text(kd[0],cx,y,{align:"center"});
       var wn2=d.getTextWidth(kd[0]);d.setLineWidth(.3);d.line(cx-wn2/2,y+1,cx+wn2/2,y+1);d.setFont("times","normal")}
     else d.text("................................",cx,y,{align:"center"});
@@ -1852,7 +1863,7 @@ function build(){
   /* IKRAR PERMOHONAN WALI HAKIM (otomatis bila Jenis wali = Wali Hakim) */
   function HakimSurat(){
     np();
-    var HL=25,HR=PW-23,HW=HR-HL,HLH=6.2,X2=MID+25,F="helvetica",cx=MID+13;
+    var HL=25,HR=PW-23,HW=HR-HL,HLH=6.2,X2=MID+25,F="times",cx=MID+13;
     var kepala=KEPALA,nip=String(NIPK||"").trim().replace(/\s+/g," ");
     var img=document.querySelector(".logo img");y=0;
     try{d.addImage(img.src,"PNG",HL,14,24,22.7)}catch(e){}
@@ -1887,7 +1898,7 @@ function build(){
     hp([["Mohon Kepada Bapak sudilah kiranya bertindak sebagai Wali Hakim dalam pernikahan saya, karena wali nasab saya ",false],[alasanHakim(),true],[" dan kepada Bapak, saya ijinkan untuk menikahkan saya dengan seorang laki-laki:",false]],10);
     hrow("Nama",U(S.nama));hrow("Bin",U(S.bin));
     d.setFont(F,"normal");d.setFontSize(11.5);
-    var mk=d.splitTextToSize("dengan membayar maskawin berupa : "+V("mahar"),HW);d.text(mk,HL,y);y+=mk.length*HLH+4;
+    hp([["dengan membayar maskawin berupa : "+V("mahar"),false]],0);y+=4;
     hp([["Selanjutnya bahwa permintaan wali hakim ini atas kehendak saya sendiri, tanpa adanya tekanan dari dan oleh siapapun, dan apabila ternyata timbul akibat hukum dari wali hakim ini saya bersedia diambil tindakan sesuai dengan peraturan perundang-undangan yang berlaku.",false]],10);
     y+=8;d.setFont(F,"normal");d.setFontSize(11.5);
     d.text(titleCase(V("kuaKec"))+", "+tglS,HR,y,{align:"right"});
@@ -1897,7 +1908,7 @@ function build(){
     d.setFont(F,"normal");d.text("NIP. "+nip,HL,y+HLH-.6);
     y+=22;d.setFont(F,"bold");d.text("SAKSI SAKSI",MID,y,{align:"center"});
     y+=10;d.setFont(F,"normal");d.text("Saksi I",HL,y);d.text("Saksi II",X2,y);
-    y+=22;d.setFont(F,"bold");d.text(U(V("sk1_nama")),HL,y);d.text(U(V("sk2_nama")),X2,y);
+    y+=30;d.setFont(F,"bold");d.text(U(V("sk1_nama")),HL,y);d.text(U(V("sk2_nama")),X2,y);
     d.setFont("times","normal");d.setFontSize(FS);d.setLineWidth(.3)}
   if($("c_n1s").checked)N1(S,SA,SI,true);
   if($("c_n1i").checked)N1(I,IA,II,false);
@@ -2032,7 +2043,7 @@ $("fmt").addEventListener("change",function(){fmtIc();try{localStorage.setItem("
 function buildDocx(){
   var D=window.docx,AL=D.AlignmentType,F4=V("kertas")==="F4",FONT="Times New Roman",kids=[],ktpKids=[];
   var S=C("s"),I=C("i"),SA=O("sA"),SI=O("sI"),IA=O("iA"),II=O("iI");S.bin=V("sA_nama");I.bin=V("iA_nama");
-  var HB=V("w_hub"),WL=V("w_jenis")==="HAKIM"?null:Object.assign({},HB==="AYAH"?IA:O("w"),{bin:V("w_bin")}),HAKT=V("w_jenis")==="HAKIM"?U(V("w_hakim")):"";
+  var HB=V("w_hub"),WL=V("w_jenis")==="HAKIM"?null:Object.assign({},HB==="AYAH"?IA:O("w"),{bin:V("w_bin")}),HAKT=V("w_jenis")==="HAKIM"?T(V("w_hakim")):"";
   var HUB=HB==="LAIN"?V("w_hub_lain"):(WALI.filter(function(x){return x[0]===HB})[0]||["",""])[1];
   var tglS=$("tsurat").value?tgl($("tsurat").value):"",kota=V("kota"),dateLine=tc2(kota)+", "+tglS,KEPALA=U(V("kepKua")),NIPK=V("nipKua");
   var us=umur(S.tgl,acuanUsia()),ui=umur(I.tgl,acuanUsia()),sU=us!==null&&us<21,iU=ui!==null&&ui<21;
@@ -2040,7 +2051,7 @@ function buildDocx(){
   function tc2(x){return x.toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
   function b64(u){var s=atob(u.split(",")[1]),a=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
   function R(s,o){o=o||{};return new D.TextRun({text:String(s==null?"":s),bold:!!o.b,size:o.sz||20,font:FONT,underline:o.u?{}:undefined})}
-  function P(s,o){o=o||{};return new D.Paragraph({children:[].concat(typeof s==="string"?R(s,o):s),alignment:o.al,
+  function P(s,o){o=o||{};return new D.Paragraph({children:[].concat(typeof s==="string"?R(s,o):s),alignment:o.al||((typeof s==="string"&&s.length>60)?AL.JUSTIFIED:undefined),
     spacing:{before:o.bf||0,after:o.af==null?60:o.af},indent:(o.ind||o.fl)?{left:o.ind||0,firstLine:o.fl||0}:undefined,pageBreakBefore:!!o.pb})}
   function T0(s,o){o=o||{};o.pb=kids.length>0;return P(s,o)}   /* paragraf pertama tiap surat: mulai halaman baru */
   function Cell(ch,w){return new D.TableCell({children:ch,width:{size:w,type:D.WidthType.DXA},borders:NBS})}
@@ -2055,7 +2066,7 @@ function buildDocx(){
   function Sign(cols){var w=Math.floor(TW/cols.length);
     return Tbl([new D.TableRow({cantSplit:true,children:cols.map(function(c){
       var ch=(c.top||[]).map(function(t){return P(t,{al:AL.CENTER,af:0})});
-      ch.push(c.box?P("(Materai Rp10.000)",{al:AL.CENTER,sz:16,bf:360,af:360}):P("",{bf:c.name!=null?(c.sp||840):0,af:0}));
+      ch.push(c.box?P("(Materai Rp10.000)",{al:AL.CENTER,sz:16,bf:360,af:360}):P("",{bf:c.name!=null?(c.sp||1275):0,af:0}));
       if(c.name!=null)ch.push(P(c.name||"........................",{al:AL.CENTER,b:1,u:c.u,af:0}));
       (c.after||[]).filter(Boolean).forEach(function(t){ch.push(P(t,{al:AL.CENTER,af:0}))});
       return Cell(ch,w)})})],cols.map(function(){return w}))}
@@ -2063,34 +2074,34 @@ function buildDocx(){
     ["LAMPIRAN "+lamp,"KEPUTUSAN DIREKTUR JENDERAL BIMBINGAN MASYARAKAT ISLAM","NOMOR 473 TAHUN 2020","TENTANG","PETUNJUK TEKNIS PELAKSANAAN PENCATATAN PERNIKAHAN"]
       .forEach(function(t,i){kids.push(i?P(t,{sz:15,af:0}):T0(t,{sz:15,af:0}))});
     kids.push(P(title,{al:AL.CENTER,bf:160,af:40}),P("Model "+model,{al:AL.RIGHT,af:120}))}
-  function FULL(p,male,st){return [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",U(p.alm)]]).filter(nb)}
-  function ORTU(q){return [["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",U(q.ttl)],["Kewarganegaraan",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]]}
+  function FULL(p,male,st){return [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",T(p.alm)]]).filter(nb)}
+  function ORTU(q){return [["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]]}
   function JUD(t,sz){kids.push(T0(t,{al:AL.CENTER,b:1,u:1,sz:sz||22,af:160}))}
-  function J(t,sz){kids.push(P(t,{al:AL.JUSTIFIED,fl:567,af:100,sz:sz}))}
+  function J(t,sz){var q=String(t);if(q.indexOf("\u0001")>=0)q=q.split(/(\u0001[^\u0002]*\u0002)/).filter(Boolean).map(function(x){return x.charAt(0)==="\u0001"?R(x.slice(1,-1),{b:1,sz:sz}):R(x,{sz:sz})});kids.push(P(q,{al:AL.JUSTIFIED,fl:567,af:100,sz:sz}))}
 
   function N1(p,ay,ib,male){
     hdr("V","FORMULIR PENGANTAR NIKAH","N1");
-    kids.push(KV([["KANTOR DESA/KELURAHAN",U(p.desa)],["KECAMATAN",U(p.kec)],["KABUPATEN/KOTA",U(p.kab)]]));
+    kids.push(KV([["KANTOR DESA/KELURAHAN",T(p.desa)],["KECAMATAN",T(p.kec)],["KABUPATEN/KOTA",T(p.kab)]]));
     kids.push(P("PENGANTAR NIKAH",{al:AL.CENTER,u:1,sz:21,bf:200,af:0}),P("Nomor : "+nomorN1(p),{al:AL.CENTER,af:120}),
       P("Yang bertanda tangan di bawah ini menjelaskan dengan sesungguhnya bahwa:",{af:40}));
-    var stt=U(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+U(p.lama)+")":"");
-    var rows=[["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"LAKI-LAKI":"PEREMPUAN"],["Tempat dan tanggal lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)],["Pendidikan terakhir",U(p.pend)],["Alamat",U(p.alm)],
+    var stt=T(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+T(p.lama)+")":"");
+    var rows=[["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)],
       ["Status pernikahan",(male?"Laki-laki (Jejaka, Duda, atau beristri ke ...) : ":"Perempuan (Perawan, Janda) : ")+stt]];
     if(p.hp)rows.push(["Nomor HP / WhatsApp",p.hp]);if(p.email)rows.push(["Email",p.email]);
     kids.push(KV(rows,{num:1}),P("Adalah benar anak dari pernikahan seorang pria:",{bf:100,af:40}),KV(ORTU(ay)),
       P("dengan seorang wanita:",{bf:100,af:40}),KV(ORTU(ib)),
       P("Demikian, surat pengantar ini dibuat dengan mengingat sumpah jabatan dan untuk dipergunakan sebagaimana mestinya.",{al:AL.JUSTIFIED,fl:567,bf:100,af:100}));
     var kd=p.kades_nama?[U(p.kades_nama),p.kades_jab||"Kepala Desa"]:null,dn=tc2(U(p.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
-    kids.push(Sign([{},{top:[(dn&&tglS)?dn+", "+tglS:"........................, ....................... 20....",(kd?kd[1]:"Kepala Desa/Lurah")+(dn?" "+dn:"")],name:kd?kd[0]:"................................*",u:!!kd,sp:1380}]),
+    kids.push(Sign([{},{top:[(dn&&tglS)?dn+", "+tglS:"........................, ....................... 20....",(kd?kd[1]:"Kepala Desa/Lurah")+(dn?" "+dn:"")],name:kd?kd[0]:"................................*",u:!!kd,sp:1275}]),
       P("*) nama lengkap",{sz:18}))}
 
   function N2(){
     hdr("VI","FORMULIR PERMOHONAN KEHENDAK NIKAH","N2");
     kids.push(Tbl([new D.TableRow({children:[Cell([P("Perihal : Permohonan kehendak nikah",{af:0})],TW-3300),Cell([P(dateLine,{al:AL.RIGHT,af:0})],3300)]})],[TW-3300,3300]),
-      P("Kepada yth,",{bf:160,af:0}),P("Kepala KUA "+preKec(V("kuaKec")),{af:0}),P("di "+U(V("kuaKab")),{af:120}),
+      P("Kepada yth,",{bf:160,af:0}),P("Kepala KUA "+preKec(V("kuaKec")),{af:0}),P("di "+T(V("kuaKab")),{af:120}),
       P("Dengan hormat, kami mengajukan permohonan kehendak nikah untuk atas nama :",{al:AL.JUSTIFIED,fl:567,af:60}),
-      KV([["Calon suami",U(S.nama)],["Calon istri",U(I.nama)],["Wali nikah",WL?U(WL.nama):"WALI HAKIM"+(HAKT?" ("+HAKT+")":"")],["Hari dan tanggal",hariTgl($("akad").value).toUpperCase()],
-        ["Jam akad",V("jam").replace(":",".")+" WIB"],["Mas kawin",U(V("mahar"))],["Tempat akad nikah",tempatAkad()]],{lw:2400}),
+      KV([["Calon suami",U(S.nama)],["Calon istri",U(I.nama)],["Wali nikah",WL?U(WL.nama):"Wali Hakim"+(HAKT?" ("+HAKT+")":"")],["Hari dan tanggal",hariTgl($("akad").value)],
+        ["Jam akad",V("jam").replace(":",".")+" WIB"],["Mas kawin",T(V("mahar"))],["Tempat akad nikah",tempatAkad()]],{lw:2400}),
       P("Bersama ini kami sampaikan surat-surat yang diperlukan untuk diperiksa sebagai berikut:",{al:AL.JUSTIFIED,fl:567,bf:100,af:40}));
     ["Surat pengantar nikah dari Desa/Kelurahan","Persetujuan calon mempelai","Fotokopi KTP","Fotokopi akte kelahiran","Fotokopi kartu keluarga","Paspoto 2x3 = 3 lembar berlatar belakang biru",(sU||iU)?"Surat izin orang tua (N5)":"...........................","..........................."]
       .forEach(function(t,i){kids.push(P((i+1)+".  "+t,{ind:567,af:20}))});
@@ -2110,7 +2121,7 @@ function buildDocx(){
     hdr("IX","FORMULIR SURAT IZIN ORANG TUA","N5");
     kids.push(P("SURAT IZIN ORANG TUA",{al:AL.CENTER,u:1,sz:21,bf:100,af:120}),P("Yang bertanda tangan di bawah ini:"),
       P("A."),KV(FULL(A,true),{num:1,ind:360}),P("B.",{bf:100}),
-      KV([["Nama lengkap dan alias",U(B.nama)],["Binti",U(B.bin)],["Tempat dan tanggal lahir",U(B.ttl)],["Kewarganegaraan",U(B.wn)],["Agama",U(B.agm)],["Pekerjaan",U(B.kerja)],["Alamat",U(B.alm)]].filter(nb),{num:1,ind:360}),
+      KV([["Nama lengkap dan alias",U(B.nama)],["Binti",U(B.bin)],["Tempat dan tanggal lahir",T(B.ttl)],["Kewarganegaraan",T(B.wn)],["Agama",T(B.agm)],["Pekerjaan",T(B.kerja)],["Alamat",T(B.alm)]].filter(nb),{num:1,ind:360}),
       P("adalah ayah dan ibu kandung/wali/pengampu dari:",{bf:100,af:40}),KV(FULL(anak,anakMale),{ind:360}),
       P("memberikan izin kepada anak kami untuk melakukan pernikahan dengan:",{bf:100,af:40}),KV(FULL(pas,!anakMale),{ind:360}),
       P("Demikian surat izin ini di buat dengan kesadaran tanpa ada paksaan dari siapapun dan untuk digunakan seperlunya.",{al:AL.JUSTIFIED,fl:567,bf:100,af:160}),
@@ -2119,14 +2130,14 @@ function buildDocx(){
   function Status(p,male){
     JUD("SURAT PERNYATAAN STATUS",26);
     kids.push(P("Yang bertanda tangan di bawah ini :",{sz:22,af:100}),
-      KV([["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan (NIK)",p.nik],["Tempat dan Tanggal Lahir",U(p.ttl)],["Kewarganegaraan",U(p.wn)],["Agama",U(p.agm)],["Pekerjaan",U(p.kerja)],["Tempat Tinggal",U(p.alm)]].filter(nb),{num:1,lw:3500,sz:22}),P("",{af:100}));
+      KV([["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan (NIK)",p.nik],["Tempat dan Tanggal Lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Tempat Tinggal",T(p.alm)]].filter(nb),{num:1,lw:3500,sz:22}),P("",{af:100}));
     var st=U(p.stat),lm=p.lama?U(p.lama):"",belum=p.stat==="Belum Kawin",cer=/^Cerai/i.test(p.stat||""),sb=cer?st:U(p.sebab||""),pas=male?"istri":"suami",t,
         akhir=" dan saya tidak sedang terkait dalam pernikahan dengan siapapun baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.",
         awal="Menyatakan dengan sesungguhnya bahwa sampai saat Surat Pernyataan ini dibuat saya ";
-    if(belum)t=awal+"belum pernah menikah / kawin dan berstatus "+st+akhir;
-    else if(p.stat==="Kawin")t=awal+"berstatus "+st+(lm?" ("+pas+": "+lm+")":"")+" dan saya tidak sedang terkait dalam pernikahan dengan siapapun selain yang tersebut di atas, baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.";
-    else if(sb==="CERAI MATI")t=awal+"pernah menikah / kawin dan berstatus "+(cer?sb:st+" "+sb)+" karena "+pas+" saya"+(lm?", "+lm+",":"")+" telah meninggal dunia,"+akhir;
-    else t=awal+"pernah menikah / kawin dan berstatus "+(cer?sb:st+(sb?" "+sb:""))+(lm?" dengan "+pas+" terdahulu saya, "+lm+",":"")+akhir;
+    if(belum)t=awal+"belum pernah menikah / kawin dan berstatus "+BD(st)+akhir;
+    else if(p.stat==="Kawin")t=awal+"berstatus "+BD(st)+(lm?" ("+pas+": "+lm+")":"")+" dan saya tidak sedang terkait dalam pernikahan dengan siapapun selain yang tersebut di atas, baik secara adat maupun secara tercatat pada Kantor Urusan Agama / Kantor Catatan Sipil.";
+    else if(sb==="CERAI MATI")t=awal+"pernah menikah / kawin dan berstatus "+BD(cer?sb:st+" "+sb)+" karena "+pas+" saya"+(lm?", "+lm+",":"")+" telah meninggal dunia,"+akhir;
+    else t=awal+"pernah menikah / kawin dan berstatus "+BD(cer?sb:st+(sb?" "+sb:""))+(lm?" dengan "+pas+" terdahulu saya, "+lm+",":"")+akhir;
     J(t,22);
     J("Apabila dikemudian hari pernyataan saya tidak benar / palsu, maka saya bersedia dituntut sesuai dengan hukum yang berlaku (Pasal 392 Ayat 2 UU No. 1 Tahun 2023 tentang KUHP. Jo 15 UU No. 1 /1974).",22);
     J("Demikian surat pernyataan ini saya buat, dan saya tanda tangani dengan sebenar-benarnya tanpa ada unsur paksaan dari pihak manapun juga, dan apabila ternyata dikemudian hari surat pernyataan ini tidak benar, maka saya bersedia dituntut di muka Pengadilan sesuai dengan hukum yang berlaku.",22);
@@ -2135,35 +2146,35 @@ function buildDocx(){
   function DataSurat(){
     JUD("SURAT PERNYATAAN DATA CALON SUAMI, ISTRI, WALI & SAKSI",24);
     kids.push(P("Yang bertanda tangan di bawah ini, bahwa nama di bawah ini SUDAH SESUAI DENGAN DATA YANG ADA di Kartu Keluarga / Data DUKCAPIL",{al:AL.JUSTIFIED,af:100}));
-    function rows8(q,male){return [["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan / NIK",q.nik],["Tempat dan tanggal lahir",U(q.ttl)],["Warga negara",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].filter(nb)}
-    function rows5(k){return [["Nama lengkap dan alias",U(V(k+"_nama"))],["Nomor Induk Kependudukan / NIK",V(k+"_nik")],["Tempat dan tanggal lahir",U(ttlOf(k))],["Pekerjaan",U(V(k+"_kerja"))],["Alamat",U(V(k+"_alm"))]]}
+    function rows8(q,male){return [["Nama lengkap dan alias",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["Nomor Induk Kependudukan / NIK",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Warga negara",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].filter(nb)}
+    function rows5(k){return [["Nama lengkap dan alias",U(V(k+"_nama"))],["Nomor Induk Kependudukan / NIK",V(k+"_nik")],["Tempat dan tanggal lahir",T(ttlOf(k))],["Pekerjaan",T(V(k+"_kerja"))],["Alamat",T(V(k+"_alm"))]]}
     var o8={num:1,ind:360,lw:3600};
     kids.push(P("I.  CALON SUAMI",{b:1}),KV(rows8(S,true),o8),P("II.  CALON ISTRI",{b:1,bf:80}),KV(rows8(I,false),o8),P("III.  CALON WALI",{b:1,bf:80}),
-      KV([["HUBUNGAN WALI",WL?(HB==="AYAH"?"AYAH KANDUNG":U(HUB)):"WALI HAKIM"]].concat(!WL&&HAKT?[["ALASAN WALI HAKIM",HAKT]]:[]),{ind:360,lw:3600}));
+      KV([["HUBUNGAN WALI",WL?(HB==="AYAH"?"Ayah Kandung":T(HUB)):"Wali Hakim"]].concat(!WL&&HAKT?[["ALASAN WALI HAKIM",HAKT]]:[]),{ind:360,lw:3600}));
     if(WL)kids.push(KV(rows8(WL,true),o8));
-    kids.push(P([R("IV.  MAS KAWIN",{b:1}),R("   :  "+U(V("mahar")))],{bf:80}),P("V.  CALON SAKSI",{b:1,bf:80}),
+    kids.push(P([R("IV.  MAS KAWIN",{b:1}),R("   :  "+T(V("mahar")))],{bf:80}),P("V.  CALON SAKSI",{b:1,bf:80}),
       P("I.",{ind:360,af:20}),KV(rows5("sk1"),{num:1,ind:720,lw:3300}),P("II.",{ind:360,af:20,bf:40}),KV(rows5("sk2"),{num:1,ind:720,lw:3300}),
       P(tc2(V("kuaKec"))+", "+tglS,{al:AL.RIGHT,bf:120,af:60}),
       Sign([{top:["Calon Suami"],name:S.nama},{top:["Calon Istri"],name:I.nama},{top:[WL?"Wali Nikah":"Wali Hakim"],name:WL?WL.nama:(KEPALA||"").replace(/S\.\s?H\.?/i,"SH"),after:(!WL&&KEPALA)?["(Wali Hakim)"]:undefined},{top:["Modin/Perangkat Desa","Ikut memeriksa"],name:V("modin")}].map(function(c){c.name=c.name?U(c.name):"";return c})))}
 
   function WaliSurat(){
     JUD("SURAT KETERANGAN & PERNYATAAN WALI NIKAH",24);
-    kids.push(P("Yang bertanda tangan di bawah ini menerangkan dan menyatakan dengan sesungguhnya bahwa:",{af:80}),P("A."),KV(WL?FULL(WL,true):[["Nama lengkap dan alias",U((KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))],["Jabatan","KEPALA KUA KECAMATAN "+U(V("kuaKec"))],["NIP",NIPK]].filter(nb),{num:1,ind:360}),
+    kids.push(P("Yang bertanda tangan di bawah ini menerangkan dan menyatakan dengan sesungguhnya bahwa:",{af:80}),P("A."),KV(WL?FULL(WL,true):[["Nama lengkap dan alias",U((KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))],["Jabatan","Kepala KUA Kecamatan "+T(V("kuaKec"))],["NIP",NIPK]].filter(nb),{num:1,ind:360}),
       P("Sesuai dengan hukum Islam/Fiqh berhak menjadi WALI NIKAH dari :",{b:1,bf:100}),P("B."),KV(FULL(I,false),{num:1,ind:360}));
     kids.push(
-      P("",{af:60}),KV(WL?[["HUBUNGAN WALI NIKAH",HB==="AYAH"?"AYAH KANDUNG":U(HUB)],["ALASAN BILA BUKAN WALI AYAH",HB==="AYAH"?"":U(alasanWali())]]:[["WALI NIKAH","WALI HAKIM"],["ALASAN WALI HAKIM",HAKT]],{ind:360,lw:3800}),
+      P("",{af:60}),KV(WL?[["HUBUNGAN WALI NIKAH",HB==="AYAH"?"Ayah Kandung":T(HUB)],["ALASAN BILA BUKAN WALI AYAH",HB==="AYAH"?"":T(alasanWali())]]:[["WALI NIKAH","Wali Hakim"],["ALASAN WALI HAKIM",HAKT]],{ind:360,lw:3800}),
       P("Demikianlah surat keterangan ini dibuat dengan mengingat sumpah jabatan dan untuk digunakan seperlunya.",{fl:567,bf:120,af:160}),
-      Sign([{top:[WL?"WALI NIKAH":"WALI HAKIM"],name:U(WL?WL.nama:(KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))},{top:["SAKSI I"],name:U(V("sk1_nama"))},{top:["SAKSI II"],name:U(V("sk2_nama"))}]));
+      Sign([{top:[WL?"WALI NIKAH":"Wali Hakim"],name:U(WL?WL.nama:(KEPALA||"").replace(/S\.\s?H\.?/i,"SH"))},{top:["SAKSI I"],name:U(V("sk1_nama"))},{top:["SAKSI II"],name:U(V("sk2_nama"))}]));
     var kd=I.kades_nama?[U(I.kades_nama),I.kades_jab||"Kepala Desa"]:null,dn=tc2(U(I.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
     kids.push(P("",{af:100}),Sign([{},{},{top:[tc2(V("kuaKec"))+", "+tglS,"Mengetahui :",(kd?kd[1]:"Kepala Desa/Lurah")+" "+dn],name:kd?kd[0]:"................................",u:!!kd}]))}
 
   function SPTJM(){
     JUD("SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK",24);
-    function blk(l,t,q,male){return [P(l+".  "+t,{b:1,bf:80}),KV([["Nama Lengkap",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["NIK",q.nik],["Tempat dan Tanggal lahir",U(q.ttl)],["Kewarganegaraan",U(q.wn)],["Agama",U(q.agm)],["Pekerjaan",U(q.kerja)],["Alamat",U(q.alm)]].filter(nb),{num:1,ind:360,lw:3300})]}
+    function blk(l,t,q,male){return [P(l+".  "+t,{b:1,bf:80}),KV([["Nama Lengkap",U(q.nama)],[male?"Bin":"Binti",U(q.bin)],["NIK",q.nik],["Tempat dan Tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].filter(nb),{num:1,ind:360,lw:3300})]}
     kids.push(P("Yang bertanda tangan di bawah ini :",{af:80}));
     blk("A","Calon Suami",S,true).concat(blk("B","Calon Istri",I,false)).forEach(function(x){kids.push(x)});
     J("Menyatakan dengan sesungguhnya bahwa kami bertanggung jawab penuh atas akad nikah kami pada hari, tanggal : "+hariTgl($("akad").value)+" bertempat di : "+tempatAkad());
-    J("Akad nikah tersebut mendesak untuk dilaksanakan kurang dari 10 (sepuluh) hari kerja dari pendaftaran kehendak nikah karena "+U(V("alasan")));
+    J("Akad nikah tersebut mendesak untuk dilaksanakan kurang dari 10 (sepuluh) hari kerja dari pendaftaran kehendak nikah karena "+LCs(V("alasan")));
     J("Demikian surat pernyataan ini dibuat untuk digunakan sebagaimana mestinya.");
     kids.push(P(tc2(kota)+", "+tglS,{al:AL.RIGHT,bf:120,af:60}),Sign([{top:["Calon Suami,"],name:U(S.nama)},{box:1},{top:["Calon Istri,"],name:U(I.nama)}]))}
 
