@@ -1386,7 +1386,7 @@ function cekItems(){
   if(ts&&ak){
     if(parse(ak)<=parse(ts))it.push({t:"warn",h:"Tanggal akad harus setelah tanggal surat. Periksa kembali kedua tanggal itu."});
     else{var wd=workdays(ts,ak);
-      if(wd<10)it.push({t:"warn",h:"Dari tanggal surat sampai akad hanya <b>"+wd+" hari kerja</b> (kurang dari 10 hari kerja; libur nasional belum dihitung). Umumnya perlu <b>dispensasi dari Camat</b> dan <b>SPTJM</b>, jadi tanyakan ke KUA."+(c("sptjm")?" SPTJM sudah dicentang.":""),btn:!c("sptjm")});
+      if(wd<10)it.push({t:"warn",h:"Dari tanggal surat sampai akad hanya <b>"+wd+" hari kerja</b> (kurang dari 10 hari kerja; libur nasional belum dihitung)."+(c("sptjm")?"<br>SPTJM sudah dicentang.":""),btn:!c("sptjm")});
       else if(c("sptjm"))it.push({t:"info",h:"Jarak ke akad "+wd+" hari kerja (sudah 10 hari kerja atau lebih); SPTJM biasanya tidak diperlukan."})}}
   return it}
 function updN5(){var items=cekItems(),box=$("n5info");
