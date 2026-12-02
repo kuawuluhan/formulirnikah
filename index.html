@@ -165,6 +165,9 @@ input.auto,select.auto,textarea.auto{border-color:var(--gold);background:var(--w
 .fmt span{font-size:.7rem;font-weight:700;line-height:1.1;opacity:.85}
 .fmt select{width:auto;min-width:0;border:0;background:transparent;color:var(--ac);font:inherit;font-weight:800;font-size:.95rem;padding:2px 0;margin:0;cursor:pointer;outline:none}
 .fmt select option{color:#111827;background:#fff}
+.usia{margin-left:6px;font-size:.74rem;font-weight:700;letter-spacing:0;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);padding:1px 8px;border-radius:99px;white-space:nowrap;vertical-align:1px}.usia[hidden],.ket[hidden]{display:none}.ket{margin-left:6px;font-size:.74rem;font-weight:800;letter-spacing:0;color:var(--err)}.usia.u21{color:#92400e;background:color-mix(in srgb,#f59e0b 22%,transparent)}
+:root[data-theme="dark"] .usia.u21{color:#fcd34d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .usia.u21{color:#fcd34d}}
 .jamrow{display:flex;align-items:center;gap:10px}.jamrow select{flex:1;min-width:0;font-size:1.15rem;font-weight:700}.jamrow span{font-weight:700;color:var(--mut)}
 
 /* pilihan modern: tombol + lembar pilihan dari bawah (pengganti daftar bawaan HP) */
@@ -402,7 +405,7 @@ $("kerja").innerHTML=KERJA.map(function(k){return '<option value="'+k+'">'}).joi
 /* ---------- pembuat form ---------- */
 var LAB={},KTPIMG={};
 var OWN={s:"calon suami",i:"calon istri",sA:"ayah calon suami",sI:"ibu calon suami",iA:"ayah calon istri",iI:"ibu calon istri",w:"wali nikah",sk1:"saksi 1",sk2:"saksi 2"};
-function F(id,label,o){o=o||{};LAB[id]=label;var h;
+function F(id,label,o){o=o||{};LAB[id]=label;var h;if(o.type==="date"&&/_tgl$/.test(id))label+=' <span class="usia" id="'+id+'_usia" hidden></span><span class="ket" id="'+id+'_ket" hidden></span>';
   if(o.t==="ta")h='<textarea id="'+id+'"'+(o.ph?' placeholder="'+o.ph+'"':'')+'></textarea>';
   else if(o.t==="sel")h='<select id="'+id+'"><option value="">Pilih…</option>'+o.opts.map(function(x){return Array.isArray(x)?'<option value="'+x[0]+'">'+x[1]+'</option>':'<option>'+x+'</option>'}).join("")+'</select>';
   else h='<input id="'+id+'"'+(o.type?' type="'+o.type+'"':'')+(o.list?' list="'+o.list+'"':'')+(o.val?' value="'+o.val+'"':'')+(o.ph?' placeholder="'+o.ph+'"':'')+(o.inm?' inputmode="'+o.inm+'"':'')+(o.max?' maxlength="'+o.max+'"':'')+' autocomplete="off">';
@@ -441,7 +444,7 @@ function couple(p,male){
     F(p+"_pend","Pendidikan terakhir",{t:"sel",opts:["Tidak/Belum Sekolah","Tamat SD/Sederajat","SLTP/Sederajat","SLTA/Sederajat","Diploma (D1/D2/D3)","Strata I (S1)","Strata II (S2)","Strata III (S3)"]})+
     F(p+"_stat","Status perkawinan",{t:"sel",opts:male?["Belum Kawin","Kawin","Cerai Hidup","Cerai Mati"]:["Belum Kawin","Cerai Hidup","Cerai Mati"]})+
     F(p+"_sebab","Penyebab status",{t:"sel",w:1,hide:1,opts:[["CERAI HIDUP","Cerai hidup"],["CERAI MATI","Cerai mati"]]})+
-    F(p+"_lama",male?"Nama istri terdahulu / saat ini":"Nama suami terdahulu",{w:1,hide:1})+
+    F(p+"_lama",male?"Nama istri terdahulu":"Nama suami terdahulu",{w:1,hide:1})+
     F(p+"_hp","No. HP / WhatsApp (opsional, tercetak di N1)",{type:"tel",inm:"tel"})+
     F(p+"_email","Email (opsional, tercetak di N1)",{type:"email"})+
     F(p+"_alm","Alamat tempat tinggal",{t:"ta",w:1,ph:ALM});
@@ -464,7 +467,7 @@ function waliKtpLabel(WL,HB,HUB,ws){
   if(WL&&HB==="AYAH")return "AYAH CATIN PEREMPUAN / WALI";
   if(ws==="w"){var t=String(HUB||"").toUpperCase().replace(/\s*\([^)]*\)\s*$/,"").replace(/\s+/g," ").trim();return (t||"WALI")+" / WALI"}
   return "AYAH CATIN PEREMPUAN"}
-var WALI=[["AYAH","AYAH KANDUNG"],["KAKEK","KAKEK (AYAH DARI AYAH KANDUNG)"],["BUYUT","AYAH DARI KAKEK (BUYUT)"],["SDR_KANDUNG","SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["SDR_SEBAPAK","SAUDARA LAKI-LAKI SEBAPAK"],["ANAK_SDR_KANDUNG","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["ANAK_SDR_SEBAPAK","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK"],["PAMAN_KANDUNG","PAMAN (SAUDARA LAKI-LAKI BAPAK SEBAPAK SEIBU)"],["PAMAN_SEBAPAK","PAMAN SEBAPAK (SAUDARA LAKI-LAKI BAPAK SEBAPAK)"],["ANAK_PAMAN_KANDUNG","ANAK PAMAN SEBAPAK SEIBU"],["ANAK_PAMAN_SEBAPAK","ANAK PAMAN SEBAPAK"],["CUCU_PAMAN_KANDUNG","CUCU PAMAN SEBAPAK SEIBU"],["CUCU_PAMAN_SEBAPAK","CUCU PAMAN SEBAPAK"],["PAMAN_BAPAK_KANDUNG","PAMAN BAPAK SEBAPAK SEIBU"],["PAMAN_BAPAK_SEBAPAK","PAMAN BAPAK SEBAPAK"],["ANAK_PAMAN_BAPAK_KANDUNG","ANAK PAMAN BAPAK SEBAPAK SEIBU"],["ANAK_PAMAN_BAPAK_SEBAPAK","ANAK PAMAN BAPAK SEBAPAK"],["LAIN","Lainnya (ketik sendiri)"]];
+var WALI=[["AYAH","AYAH KANDUNG"],["KAKEK","KAKEK (AYAH DARI AYAH KANDUNG)"],["BUYUT","AYAH DARI KAKEK (BUYUT)"],["SDR_KANDUNG","SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["SDR_SEBAPAK","SAUDARA LAKI-LAKI SEBAPAK"],["ANAK_SDR_KANDUNG","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK SEIBU"],["ANAK_SDR_SEBAPAK","ANAK LAKI-LAKI DARI SAUDARA LAKI-LAKI SEBAPAK"],["PAMAN_KANDUNG","PAMAN (SAUDARA LAKI-LAKI BAPAK SEBAPAK SEIBU)"],["PAMAN_SEBAPAK","PAMAN SEBAPAK (SAUDARA LAKI-LAKI BAPAK SEBAPAK)"],["ANAK_PAMAN_KANDUNG","ANAK PAMAN SEBAPAK SEIBU"],["ANAK_PAMAN_SEBAPAK","ANAK PAMAN SEBAPAK"],["CUCU_PAMAN_KANDUNG","CUCU PAMAN SEBAPAK SEIBU"],["CUCU_PAMAN_SEBAPAK","CUCU PAMAN SEBAPAK"],["PAMAN_BAPAK_KANDUNG","PAMAN BAPAK SEBAPAK SEIBU"],["PAMAN_BAPAK_SEBAPAK","PAMAN BAPAK SEBAPAK"],["ANAK_PAMAN_BAPAK_KANDUNG","ANAK PAMAN BAPAK SEBAPAK SEIBU"],["ANAK_PAMAN_BAPAK_SEBAPAK","ANAK PAMAN BAPAK SEBAPAK"],["LAIN","Lainnya (tulis sendiri)"]];
 function saksiBlk(k,t){return H(t)+KTP(k)+
   F(k+"_nama","Nama lengkap &amp; alias",{w:1})+F(k+"_nik","NIK (16 digit)",{inm:"numeric",max:16})+
   F(k+"_tmp","Tempat lahir",{ph:"mis. Jember"})+F(k+"_tgl","Tanggal lahir",{type:"date"})+KJ(k)+
@@ -525,7 +528,7 @@ Array.prototype.forEach.call(document.querySelectorAll('input[id$="_nik"]'),func
 document.addEventListener("input",function(e){if(e.target.classList)e.target.classList.remove("bad","auto")});
 document.addEventListener("change",function(e){if(e.target.classList)e.target.classList.remove("bad","auto")});
 ["s","i"].forEach(function(p){$(p+"_stat").addEventListener("change",function(){
-  var v=this.value,on=v&&v!=="Belum Kawin";$(p+"_lama_f").style.display=on?"block":"none";$(p+"_sebab").value=v==="Cerai Hidup"?"CERAI HIDUP":v==="Cerai Mati"?"CERAI MATI":""})});
+  var v=this.value,on=v&&v!=="Belum Kawin";$(p+"_lama_f").style.display=on?"block":"none";var lb=$(p+"_lama_f").querySelector("label");if(lb&&p==="s"){lb.textContent=v==="Kawin"?"Nama istri saat ini":"Nama istri terdahulu";LAB.s_lama=lb.textContent}$(p+"_sebab").value=v==="Cerai Hidup"?"CERAI HIDUP":v==="Cerai Mati"?"CERAI MATI":""})});
 ["s","i"].forEach(function(p){var e=$(p+"_tgl");if(!e)return;var sp=document.createElement("span");sp.className="ktpm";e.parentNode.appendChild(sp);
   function u(){sp.textContent=e.value?tgl(e.value):""}e.addEventListener("input",u);e.addEventListener("change",u)});
 function syncTempat(){var v=V("tempat"),f=$("tempat_lain_f"),t=$("tempat_lain");
@@ -1361,6 +1364,13 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 function umur(lahir,acuan){if(!lahir||!acuan)return null;var a=parse(lahir),b=parse(acuan),u=b.getFullYear()-a.getFullYear();
   if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))u--;return u}
 function acuanUsia(){return V("akad")||V("tsurat")}
+function hariIni(){var n=new Date(),z=function(x){return (x<10?"0":"")+x};return n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate())}
+function usiaOf(tgl){var u=umur(tgl,acuanUsia()||hariIni());return (u!==null&&!isNaN(u)&&u>=0&&u<150)?u:null}
+function usiaSfx(tgl){var u=usiaOf(tgl);return u===null?"":"\u0003(Usia : "+u+" Tahun)"}
+function refreshUsia(){var i,els=document.querySelectorAll(".usia");for(i=0;i<els.length;i++){var e=els[i],f=document.getElementById(e.id.replace(/_usia$/,"")),u=f?usiaOf(f.value):null,t=u===null?"":"(Usia : "+u+" Tahun)";
+  if(e.textContent!==t)e.textContent=t;e.hidden=u===null;var cat=f&&/^[si]_tgl$/.test(f.id);e.classList.toggle("u21",u!==null&&u<21&&cat);
+  var k=document.getElementById(e.id.replace(/_usia$/,"_ket"));if(k){var kt=(cat&&u!==null&&u<21)?(u<19?"Wajib lampirkan Dispen dari Pengadilan Agama!":"Wajib lampirkan N5!"):"";if(k.textContent!==kt)k.textContent=kt;k.hidden=!kt}}}
+document.addEventListener("input",refreshUsia);document.addEventListener("change",refreshUsia);setInterval(refreshUsia,700);
 function workdays(a,b){var d=parse(a),e=parse(b),n=0;if(e<=d)return 0;
   d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
   while(d<=e){var w=d.getDay();if(w!==0&&w!==6)n++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}return n}
@@ -1600,9 +1610,10 @@ function build(){
   function para(s,ind,gap){paraJ(s,ind||0,gap)}
   function bold(s,ind){chk(LH+1);d.setFont("times","bold");d.text(s,L+(ind||0),y);d.setFont("times","normal");y+=LH}
   function kv(label,val,o){o=o||{};var x0=L+(o.ind||0),xl=x0+(o.num!=null?7:0),xc=x0+(o.lw||54),xv=xc+4;
-    var ls=d.splitTextToSize((val==null||val==="")?"-":String(val),R-xv);chk(ls.length*LH);
+    var rt="";if(typeof val==="string"&&val.indexOf("\u0003")>=0){var pr=val.split("\u0003");val=pr[0];rt=pr[1]}
+    var ls=d.splitTextToSize((val==null||val==="")?"-":String(val),R-xv-(rt?d.getTextWidth(rt)+3:0));chk(ls.length*LH);
     if(o.num!=null)d.text(o.num+".",x0,y);
-    d.text(label,xl,y);d.text(":",xc,y);d.text(ls,xv,y);y+=ls.length*LH}
+    d.text(label,xl,y);d.text(":",xc,y);d.text(ls,xv,y);if(rt)d.text(rt,R,y,{align:"right"});y+=ls.length*LH}
   function li(n,s){var ls=d.splitTextToSize(s,R-(L+10));chk(ls.length*LH);d.text(n+".",L+4,y);d.text(ls,L+10,y);y+=ls.length*LH}
   var CR=68;
   function K(label,val,ind,num){kv(label,val,{ind:ind||0,num:num,lw:CR-(ind||0)})}
@@ -1611,7 +1622,7 @@ function build(){
     ["LAMPIRAN "+lamp,"KEPUTUSAN DIREKTUR JENDERAL BIMBINGAN MASYARAKAT ISLAM","NOMOR 473 TAHUN 2020","TENTANG","PETUNJUK TEKNIS PELAKSANAAN PENCATATAN PERNIKAHAN"].forEach(function(t){d.text(t,L,y);y+=3.4});
     d.setFontSize(FS);y+=3;
     d.text(title,MID,y,{align:"center"});y+=LH+1;
-    d.text("Model "+model,R,y,{align:"right"});y+=LH+2}
+    var mt="Model "+model,mw=d.getTextWidth(mt);d.setDrawColor(0);d.setLineWidth(.3);d.rect(R-mw-4,y-4.4,mw+4,6.2);d.text(mt,R-2,y,{align:"right"});y+=LH+2}
   function full(p,male,ind,st){
     [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",T(p.alm)]]).filter(nb).forEach(function(x,i){K(x[0],x[1],ind,i+1)})}
   function blk(letter,fn){chk(LH*3);d.text(letter+".",L,y);fn()}
@@ -1628,16 +1639,14 @@ function build(){
     kv("KANTOR DESA/KELURAHAN",T(p.desa),{lw:CR});kv("KECAMATAN",T(p.kec),{lw:CR});kv("KABUPATEN/KOTA",T(p.kab),{lw:CR});y+=3;
     ctr("PENGANTAR NIKAH",false,FS+.5,true);d.setFont("times","normal");d.setFontSize(FS);var nt="Nomor : "+nomorN1(p);d.text(nt,(d.internal.pageSize.getWidth()-d.getTextWidth(nt))/2,y);y+=LH+.6;y+=2;
     para("Yang bertanda tangan di bawah ini menjelaskan dengan sesungguhnya bahwa:",0,.5);
-    [["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)]].forEach(function(x,i){K(x[0],x[1],0,i+1)});
+    [["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)+(p.ttl?usiaSfx(p.tgl):"")],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)]].forEach(function(x,i){K(x[0],x[1],0,i+1)});
     var stt=T(p.stat)+""+((p.lama&&p.stat!=="Belum Kawin"&&p.stat!=="Jejaka"&&p.stat!=="Perawan")?" ("+T(p.lama)+")":"");
-    chk(LH*5);d.text("10.",L,y);d.text("Status pernikahan",L+7,y);d.text(":",L+CR,y);y+=LH;
-    d.text("a.  Laki-laki : Jejaka, Duda,",L+7,y);y+=LH;
-    d.text("atau beristri ke .....",L+12,y);d.text(":",L+CR,y);d.text(male?stt:"-",L+CR+4,y);y+=LH;
-    d.text("b.  Perempuan : Perawan, Janda",L+7,y);d.text(":",L+CR,y);d.text(male?"-":stt,L+CR+4,y);y+=LH+(p.hp||p.email?.5:2);
-    var nx=11;
-    if(p.hp){chk(LH);d.text(nx+".",L,y);d.text("Nomor HP / WhatsApp",L+7,y);d.text(":",L+CR,y);d.text(p.hp,L+CR+4,y);y+=LH;nx++}
-    if(p.email){chk(LH);d.text(nx+".",L,y);d.text("Email",L+7,y);d.text(":",L+CR,y);d.text(p.email,L+CR+4,y);y+=LH}
-    if(p.hp||p.email)y+=1.5;
+    chk(LH*2);d.text("10.",L,y);d.text("Status pernikahan",L+7,y);d.text(":",L+CR,y);d.text(T(p.stat),L+CR+4,y);y+=LH;
+    d.text("11.",L,y);d.text((male?"Nama Istri ":"Nama Suami ")+(p.stat==="Kawin"?"Saat Ini":"Terdahulu"),L+7,y);d.text(":",L+CR,y);d.text((p.lama&&p.stat!=="Belum Kawin")?U(p.lama):"-",L+CR+4,y);y+=LH+.5;
+    var nx=12;
+    {chk(LH);d.text(nx+".",L,y);d.text("Nomor HP / WhatsApp",L+7,y);d.text(":",L+CR,y);if(p.hp)d.text(p.hp,L+CR+4,y);y+=LH;nx++}
+    {chk(LH);d.text(nx+".",L,y);d.text("Email",L+7,y);d.text(":",L+CR,y);if(p.email)d.text(p.email,L+CR+4,y);y+=LH}
+    y+=1.5;
     function rowsA(q){[["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].forEach(function(x){K(x[0],x[1],0)})}
     para("Adalah benar anak dari pernikahan seorang pria:",0,.5);rowsA(ay);y+=1;
     para("dengan seorang wanita:",0,.5);rowsA(ib);y+=1;
@@ -2051,9 +2060,10 @@ function buildDocx(){
   function tc2(x){return x.toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
   function b64(u){var s=atob(u.split(",")[1]),a=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
   function R(s,o){o=o||{};return new D.TextRun({text:String(s==null?"":s),bold:!!o.b,size:o.sz||20,font:FONT,underline:o.u?{}:undefined})}
-  function P(s,o){o=o||{};return new D.Paragraph({children:[].concat(typeof s==="string"?R(s,o):s),alignment:o.al||((typeof s==="string"&&s.length>60)?AL.JUSTIFIED:undefined),
+  function P(s,o){o=o||{};return new D.Paragraph({tabStops:o.tabs,children:[].concat(typeof s==="string"?R(s,o):s),alignment:o.al||((typeof s==="string"&&s.length>60)?AL.JUSTIFIED:undefined),
     spacing:{before:o.bf||0,after:o.af==null?60:o.af},indent:(o.ind||o.fl)?{left:o.ind||0,firstLine:o.fl||0}:undefined,pageBreakBefore:!!o.pb})}
   function T0(s,o){o=o||{};o.pb=kids.length>0;return P(s,o)}   /* paragraf pertama tiap surat: mulai halaman baru */
+  var BX={style:D.BorderStyle.SINGLE,size:6,color:"000000"};
   function Cell(ch,w){return new D.TableCell({children:ch,width:{size:w,type:D.WidthType.DXA},borders:NBS})}
   function Tbl(rows,ws){return new D.Table({rows:rows,width:{size:ws.reduce(function(a,b){return a+b},0),type:D.WidthType.DXA},columnWidths:ws,
     borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB}})}
@@ -2061,7 +2071,7 @@ function buildDocx(){
     if(i0)ws.push(i0);if(nm)ws.push(420);ws.push(lw,260);var vw=TW-ws.reduce(function(a,b){return a+b},0);ws.push(vw);
     return Tbl(rows.map(function(r,i){var c=[];
       if(i0)c.push(Cell([P("",{af:0})],i0));if(nm)c.push(Cell([P((i+1)+".",{af:20,sz:sz})],420));
-      c.push(Cell([P(r[0],{af:20,sz:sz})],lw),Cell([P(":",{af:20,sz:sz})],260),Cell([P((r[1]==null||r[1]==="")?"-":r[1],{af:20,sz:sz})],vw));
+      c.push(Cell([P(r[0],{af:20,sz:sz})],lw),Cell([P(":",{af:20,sz:sz})],260),Cell([(typeof r[1]==="string"&&r[1].indexOf("\u0003")>=0)?P([R(r[1].split("\u0003")[0],{sz:sz}),R("\t"+r[1].split("\u0003")[1],{sz:sz})],{af:20,tabs:[{type:D.TabStopType.RIGHT,position:vw-80}]}):P((r[1]==null||r[1]==="")?"-":r[1],{af:20,sz:sz})],vw));
       return new D.TableRow({children:c,cantSplit:true})}),ws)}
   function Sign(cols){var w=Math.floor(TW/cols.length);
     return Tbl([new D.TableRow({cantSplit:true,children:cols.map(function(c){
@@ -2073,7 +2083,7 @@ function buildDocx(){
   function hdr(lamp,title,model){
     ["LAMPIRAN "+lamp,"KEPUTUSAN DIREKTUR JENDERAL BIMBINGAN MASYARAKAT ISLAM","NOMOR 473 TAHUN 2020","TENTANG","PETUNJUK TEKNIS PELAKSANAAN PENCATATAN PERNIKAHAN"]
       .forEach(function(t,i){kids.push(i?P(t,{sz:15,af:0}):T0(t,{sz:15,af:0}))});
-    kids.push(P(title,{al:AL.CENTER,bf:160,af:40}),P("Model "+model,{al:AL.RIGHT,af:120}))}
+    kids.push(P(title,{al:AL.CENTER,bf:160,af:40}),Tbl([new D.TableRow({cantSplit:true,children:[Cell([P("",{af:0})],TW-1500),new D.TableCell({children:[P("Model "+model,{al:AL.CENTER,af:0})],width:{size:1500,type:D.WidthType.DXA},borders:{top:BX,bottom:BX,left:BX,right:BX},margins:{top:30,bottom:30,left:60,right:60}})]})],[TW-1500,1500]),P("",{af:100,sz:8}))}
   function FULL(p,male,st){return [["Nama lengkap dan alias",U(p.nama)],[male?"Bin":"Binti",U(p.bin)],["Nomor Induk Kependudukan",p.nik],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)]].concat(st?[["Status perkawinan",sttOf(p)]]:[],[["Alamat",T(p.alm)]]).filter(nb)}
   function ORTU(q){return [["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]]}
   function JUD(t,sz){kids.push(T0(t,{al:AL.CENTER,b:1,u:1,sz:sz||22,af:160}))}
@@ -2085,9 +2095,9 @@ function buildDocx(){
     kids.push(P("PENGANTAR NIKAH",{al:AL.CENTER,u:1,sz:21,bf:200,af:0}),P("Nomor : "+nomorN1(p),{al:AL.CENTER,af:120}),
       P("Yang bertanda tangan di bawah ini menjelaskan dengan sesungguhnya bahwa:",{af:40}));
     var stt=T(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+T(p.lama)+")":"");
-    var rows=[["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)],
-      ["Status pernikahan",(male?"Laki-laki (Jejaka, Duda, atau beristri ke ...) : ":"Perempuan (Perawan, Janda) : ")+stt]];
-    if(p.hp)rows.push(["Nomor HP / WhatsApp",p.hp]);if(p.email)rows.push(["Email",p.email]);
+    var rows=[["Nama",U(p.nama)],["Nomor Induk Kependudukan (NIK)",p.nik],["Jenis Kelamin",male?"Laki-laki":"Perempuan"],["Tempat dan tanggal lahir",T(p.ttl)+(p.ttl?usiaSfx(p.tgl):"")],["Kewarganegaraan",T(p.wn)],["Agama",T(p.agm)],["Pekerjaan",T(p.kerja)],["Pendidikan terakhir",T(p.pend)],["Alamat",T(p.alm)],
+      ["Status pernikahan",T(p.stat)],[(male?"Nama Istri ":"Nama Suami ")+(p.stat==="Kawin"?"Saat Ini":"Terdahulu"),(p.lama&&p.stat!=="Belum Kawin")?U(p.lama):"-"]];
+    rows.push(["Nomor HP / WhatsApp",p.hp||" "]);rows.push(["Email",p.email||" "]);
     kids.push(KV(rows,{num:1}),P("Adalah benar anak dari pernikahan seorang pria:",{bf:100,af:40}),KV(ORTU(ay)),
       P("dengan seorang wanita:",{bf:100,af:40}),KV(ORTU(ib)),
       P("Demikian, surat pengantar ini dibuat dengan mengingat sumpah jabatan dan untuk dipergunakan sebagaimana mestinya.",{al:AL.JUSTIFIED,fl:567,bf:100,af:100}));
@@ -2405,7 +2415,7 @@ function openSheet(sel,btn){
   var ttl=(l?l.textContent:lab)||"Pilih";ttl=ttl.replace(/\s*\*\s*$/,"").replace(/\(opsional[^)]*\)/i,"").trim();
   var o=document.createElement("div");o.id="shov";o.className="shov";o._btn=btn;
   var h='<div class="sheet" role="dialog" aria-modal="true"><div class="sh-top"><div class="sh-grab"></div><div class="sh-ttl"><span>'+esc(ttl)+'</span><button type="button" class="sh-x" aria-label="Tutup">&#10005;</button></div></div><div class="sh-list">';
-  function row(op,i){var cls="sh-opt"+(op.value===sel.value?" sel":"")+(op.value===""?" kos":"")+(/^Lainnya \(tulis sendiri\)/i.test(op.text)?" lain":"");return '<button type="button" class="'+cls+'" data-i="'+i+'"><span>'+esc(op.text)+'</span>'+CHK+'</button>'}
+  function row(op,i){var cls="sh-opt"+(op.value===sel.value?" sel":"")+(op.value===""?" kos":"")+(/^Lainnya\b/i.test(op.text)?" lain":"");return '<button type="button" class="'+cls+'" data-i="'+i+'"><span>'+esc(op.text)+'</span>'+CHK+'</button>'}
   Array.prototype.forEach.call(sel.children,function(c){
     if(c.tagName==="OPTGROUP"){h+='<div class="sh-grp">'+esc(c.label)+'</div>';Array.prototype.forEach.call(c.children,function(op){h+=row(op,op.index)})}
     else h+=row(c,c.index)});
