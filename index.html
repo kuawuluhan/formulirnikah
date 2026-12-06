@@ -395,6 +395,8 @@ function pad(n){return n<10?"0"+n:""+n}
 function sttOf(p){return T(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+T(p.lama)+")":"")}
 function nb(x){return !(/^Bin(ti)?$/.test(x[0])&&!x[1])}
 function U(s){return (s||"").trim().toUpperCase()}
+/* label baris yang isinya nama orang: dicetak tebal pada surat hasil */
+function isNm(l){return /^(Nama( lengkap)?( dan alias)?|Bin|Binti|Calon suami|Calon istri|Wali nikah)$/i.test(String(l||"").trim())}
 /* T: huruf kapital di awal kata (untuk data selain nama orang); singkatan tetap kapital, kata sambung tetap kecil */
 var T_KEEP={RT:1,RW:1,NIK:1,NIP:1,KTP:1,KK:1,KUA:1,SD:1,SMP:1,SMA:1,SLTP:1,SLTA:1,SMK:1,MI:1,MTS:1,MA:1,PNS:1,TNI:1,POLRI:1,BUMN:1,BUMD:1,TK:1,PT:1,CV:1,UD:1,RSUD:1,RS:1,DPRD:1,II:1,III:1,IV:1,D1:1,D2:1,D3:1,S1:1,S2:1,S3:1,WIB:1,PMI:1,TKI:1,TKW:1,ASN:1,PPPK:1};
 var T_SMALL={bin:1,binti:1,dan:1,di:1,ke:1,dari:1,atau:1,yang:1,untuk:1,dengan:1};
@@ -1622,7 +1624,7 @@ function build(){
     var rt="";if(typeof val==="string"&&val.indexOf("\u0003")>=0){var pr=val.split("\u0003");val=pr[0];rt=pr[1]}
     var ls=d.splitTextToSize((val==null||val==="")?"-":String(val),R-xv-(rt?d.getTextWidth(rt)+3:0));chk(ls.length*LH);
     if(o.num!=null)d.text(o.num+".",x0,y);
-    d.text(label,xl,y);d.text(":",xc,y);d.text(ls,xv,y);if(rt)d.text(rt,R,y,{align:"right"});y+=ls.length*LH}
+    d.text(label,xl,y);d.text(":",xc,y);var nb2=isNm(label);if(nb2)d.setFont("times","bold");d.text(ls,xv,y);if(rt)d.text(rt,R,y,{align:"right"});if(nb2)d.setFont("times","normal");y+=ls.length*LH}
   function li(n,s){var ls=d.splitTextToSize(s,R-(L+10));chk(ls.length*LH);d.text(n+".",L+4,y);d.text(ls,L+10,y);y+=ls.length*LH}
   var CR=68;
   function K(label,val,ind,num){kv(label,val,{ind:ind||0,num:num,lw:CR-(ind||0)})}
@@ -1865,7 +1867,7 @@ function build(){
     var cs=[L+22,MID,R-22],lb=[WL?"WALI NIKAH":"WALI HAKIM","SAKSI I","SAKSI II"],nm=[WL?WL.nama:(KEPALA||"").replace(/S\.\s?H\.?/i,"SH"),V("sk1_nama"),V("sk2_nama")];
     lb.forEach(function(t,i){d.text(t,cs[i],y,{align:"center"})});
     var yn=y+30;
-    nm.forEach(function(t,i){d.text(d.splitTextToSize(U(t),64),cs[i],yn,{align:"center"})});
+    d.setFont("times","bold");nm.forEach(function(t,i){d.text(d.splitTextToSize(U(t),64),cs[i],yn,{align:"center"})});d.setFont("times","normal");
     y=yn+LH+8;
     var cx=R-30,kd=I.kades_nama?[U(I.kades_nama),I.kades_jab||"Kepala Desa"]:null;
     var dn=titleCase(U(I.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
@@ -1908,7 +1910,7 @@ function build(){
         y+=HLH});
       y+=2}
     function hrow(lb,v){d.setFont(F,"normal");d.setFontSize(11.5);
-      var ls=d.splitTextToSize(v,HR-(HL+25));d.text(lb,HL,y);d.text(":",HL+22,y);d.text(ls,HL+25,y);y+=ls.length*HLH+.8}
+      var ls=d.splitTextToSize(v,HR-(HL+25));d.text(lb,HL,y);d.text(":",HL+22,y);d.setFont(F,"bold");d.text(ls,HL+25,y);d.setFont(F,"normal");y+=ls.length*HLH+.8}
     y=52;d.setFont(F,"bold");d.setFontSize(11);d.text("IKRAR PERMOHONAN WALI HAKIM",MID,y,{align:"center"});
     y=62;
     hp([["Yang terhormat Bapak "+kepala+" Selaku Kepala Kantor Urusan Agama (KUA) Kecamatan Wuluhan. Saya seorang perempuan:",false]],10);
@@ -2080,7 +2082,7 @@ function buildDocx(){
     if(i0)ws.push(i0);if(nm)ws.push(420);ws.push(lw,260);var vw=TW-ws.reduce(function(a,b){return a+b},0);ws.push(vw);
     return Tbl(rows.map(function(r,i){var c=[];
       if(i0)c.push(Cell([P("",{af:0})],i0));if(nm)c.push(Cell([P((i+1)+".",{af:20,sz:sz})],420));
-      c.push(Cell([P(r[0],{af:20,sz:sz})],lw),Cell([P(":",{af:20,sz:sz})],260),Cell([(typeof r[1]==="string"&&r[1].indexOf("\u0003")>=0)?P([R(r[1].split("\u0003")[0],{sz:sz}),R("\t"+r[1].split("\u0003")[1],{sz:sz})],{af:20,tabs:[{type:D.TabStopType.RIGHT,position:vw-80}]}):P((r[1]==null||r[1]==="")?"-":r[1],{af:20,sz:sz})],vw));
+      c.push(Cell([P(r[0],{af:20,sz:sz})],lw),Cell([P(":",{af:20,sz:sz})],260),Cell([(typeof r[1]==="string"&&r[1].indexOf("\u0003")>=0)?P([R(r[1].split("\u0003")[0],{sz:sz,b:isNm(r[0])}),R("\t"+r[1].split("\u0003")[1],{sz:sz})],{af:20,tabs:[{type:D.TabStopType.RIGHT,position:vw-80}]}):P((r[1]==null||r[1]==="")?"-":r[1],{af:20,sz:sz,b:isNm(r[0])})],vw));
       return new D.TableRow({children:c,cantSplit:true})}),ws)}
   function Sign(cols){var w=Math.floor(TW/cols.length);
     return Tbl([new D.TableRow({cantSplit:true,children:cols.map(function(c){
@@ -2469,9 +2471,9 @@ restoreDraft();
   if("serviceWorker" in navigator&&/^https:$/.test(location.protocol)){try{navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}}
   window.addEventListener("appinstalled",function(){box.style.display="none"});
   try{var im=document.querySelector(".logo img");function mk(){var c=document.createElement("canvas");c.width=c.height=512;var x=c.getContext("2d");x.fillStyle="#0b4d36";x.fillRect(0,0,512,512);
-      var w=300,h=w*(im.naturalHeight/im.naturalWidth);x.drawImage(im,(512-w)/2,(512-h)/2,w,h);var u=c.toDataURL("image/png");
+      var w=300,h=w*(im.naturalHeight/im.naturalWidth);x.drawImage(im,(512-w)/2,(512-h)/2,w,h);var u=c.toDataURL("image/png"),c2=document.createElement("canvas");c2.width=c2.height=192;c2.getContext("2d").drawImage(c,0,0,192,192);var u2=c2.toDataURL("image/png");
       var l=document.createElement("link");l.rel="apple-touch-icon";l.href=u;document.head.appendChild(l);
-      if(/^https?:$/.test(location.protocol)){var base=location.href.split("#")[0],m={name:"Form Pendaftaran Nikah KUA Wuluhan",short_name:"Form Nikah",start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",background_color:"#0b4d36",theme_color:"#0b4d36",lang:"id",icons:[{src:u,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+      if(/^https?:$/.test(location.protocol)){var base=location.href.split("#")[0],m={name:"Form Pendaftaran Nikah KUA Wuluhan",short_name:"Form Nikah",start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",background_color:"#0b4d36",theme_color:"#0b4d36",lang:"id",icons:[{src:u,sizes:"512x512",type:"image/png",purpose:"maskable"},{src:u,sizes:"512x512",type:"image/png",purpose:"any"},{src:u2,sizes:"192x192",type:"image/png",purpose:"maskable"}]};
         var a=document.createElement("link");a.rel="manifest";a.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(a)}}
     if(im.complete&&im.naturalWidth)mk();else im.addEventListener("load",mk)}catch(e){}
   btn.addEventListener("click",function(){
