@@ -438,7 +438,7 @@ var DUSUN={DUKUHDEMPOK:["WULUHAN","PURWOJATI","DUKUH","GAWOK"],KESILIR:["KRAJAN"
 var DESA_OPTS=DESA.concat([["LAINNYA","Lainnya (tulis sendiri)"]]);
 var ALM="mis. DUSUN KRAJAN KULON, RT 004/RW 001, TANJUNGREJO, WULUHAN, JEMBER";
 function couple(p,male){
-  return KTP(p)+H("Wilayah asal","Untuk kop Surat Pengantar Nikah (N1)")+
+  return KTP(p)+H("Wilayah asal","Untuk kop surat pengantar nikah (N1) dan pengesahan Kepala Desa/Lurah")+
     F(p+"_desa","Desa/Kelurahan",{t:"sel",opts:DESA_OPTS})+F(p+"_kec","Kecamatan",{val:"Wuluhan"})+
     F(p+"_kab","Kabupaten/Kota",{w:1,val:"Kabupaten Jember"})+
     F(p+"_desa_lain","Nama desa/kelurahan (tulis sendiri)",{w:1,hide:1,ph:"mis. nama desa baru"})+
@@ -1534,10 +1534,11 @@ function needId(b,S,any){
     if(k==="ktp")return o==="i"?(idl||S.wali):idl;   /* upload KTP hanya bila ada data lain yang bisa diisi otomatis (bukan N2 saja) */
     if(k==="nama")return o==="i"?oth:(idl||S.n2||S.hk);
     if(k==="stat"||k==="lama"||k==="sebab")return n1||S.status;
-    if(k==="desa"||k==="desa_lain")return n1;
+    var wk=(o==="i"&&S.wali);   /* surat keterangan wali nikah: desa & kepala desa calon istri dipakai pada kolom "Mengetahui" */
+    if(k==="desa"||k==="desa_lain")return n1||wk;
     if(k==="kec"||k==="kab")return n1;
     if(k==="nourut")return n1;
-    if(/^kades/.test(k))return n1;
+    if(/^kades/.test(k))return n1||wk;
     if(k==="hp"||k==="email"||k==="pend")return n1;
     return o==="i"?(idl||S.wali):idl}
   if(/^[si][AI]$/.test(o)){
