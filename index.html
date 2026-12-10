@@ -396,6 +396,12 @@ function sttOf(p){return T(p.stat)+((p.lama&&p.stat!=="Belum Kawin")?" ("+T(p.la
 function nb(x){return !(/^Bin(ti)?$/.test(x[0])&&!x[1])}
 function U(s){return (s||"").trim().toUpperCase()}
 /* label baris yang isinya nama orang: dicetak tebal pada surat hasil */
+/* pemohon di N2: wali nikah; bila wali hakim, calon pengantin yang berdomisili di Wuluhan (bila keduanya/ tidak ada, calon suami) */
+function domWuluhan(p){var e=$(p+"_desa"),v=e?e.value:"";if(v)return v!=="LAINNYA";return /WULUHAN/.test(U(V(p+"_alm")))}
+function pemohonN2(S,I,WL){
+  if(WL&&WL.nama)return WL.nama;
+  if(WL)return "";
+  return (!domWuluhan("s")&&domWuluhan("i"))?I.nama:S.nama}
 function isNm(l){return /^(Nama( lengkap)?( dan alias)?|Bin|Binti|Calon suami|Calon istri|Wali nikah)$/i.test(String(l||"").trim())}
 /* T: huruf kapital di awal kata (untuk data selain nama orang); singkatan tetap kapital, kata sambung tetap kecil */
 var T_KEEP={RT:1,RW:1,NIK:1,NIP:1,KTP:1,KK:1,KUA:1,SD:1,SMP:1,SMA:1,SLTP:1,SLTA:1,SMK:1,MI:1,MTS:1,MA:1,PNS:1,TNI:1,POLRI:1,BUMN:1,BUMD:1,TK:1,PT:1,CV:1,UD:1,RSUD:1,RS:1,DPRD:1,II:1,III:1,IV:1,D1:1,D2:1,D3:1,S1:1,S2:1,S3:1,WIB:1,PMI:1,TKI:1,TKW:1,ASN:1,PPPK:1};
@@ -1713,7 +1719,7 @@ function build(){
     var yn=yy+LH*2+30;
     if(KEPALA){d.setFont("times","bold");d.text(KEPALA,L,yn);var wk=d.getTextWidth(KEPALA);d.setLineWidth(.3);d.line(L,yn+1,L+wk,yn+1)}
     else d.text("..............................",L,yn);
-    d.setFont("times","bold");d.text(U(S.nama),130,yn);d.setFont("times","normal");
+    d.setFont("times","bold");d.text(U(pemohonN2(S,I,WL)),130,yn);d.setFont("times","normal");
     if(NIPK)d.text("NIP. "+NIPK,L,yn+LH);else if(!KEPALA)d.text("NIP. ..............................",L,yn+LH);
     y=yn+LH*2}
 
@@ -2129,7 +2135,7 @@ function buildDocx(){
       .forEach(function(t,i){kids.push(P((i+1)+".  "+t,{ind:567,af:20}))});
     kids.push(P("Demikian permohonan ini kami sampaikan, kiranya dapat diperiksa, dihadiri dan dicatat sesuai dengan ketentuan peraturan perundang-undangan.",{al:AL.JUSTIFIED,fl:567,bf:100,af:200}),
       Sign([{top:["Diterima tanggal "+(tglS||"......................"),"Yang menerima,","Kepala KUA "+preKec(V("kuaKec"))],name:KEPALA||"..............................",u:!!KEPALA,after:[NIPK?"NIP. "+NIPK:(KEPALA?"":"NIP. ..............................")]},
-        {top:["Wassalam,","Pemohon",""],name:U(S.nama)}]))}
+        {top:["Wassalam,","Pemohon",""],name:U(pemohonN2(S,I,WL))||".............................."}]))}
 
   function N4(){
     hdr("VIII","FORMULIR PERSETUJUAN CALON PENGANTIN","N4");
