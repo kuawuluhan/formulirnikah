@@ -2093,10 +2093,10 @@ function buildDocx(){
   function Cell(ch,w){return new D.TableCell({children:ch,width:{size:w,type:D.WidthType.DXA},borders:NBS})}
   function Tbl(rows,ws){return new D.Table({rows:rows,width:{size:ws.reduce(function(a,b){return a+b},0),type:D.WidthType.DXA},columnWidths:ws,
     borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB}})}
-  function KV(rows,o){o=o||{};var i0=o.ind||0,nm=!!o.num,lw=o.lw||3300,sz=o.sz,ws=[];
-    if(i0)ws.push(i0);if(nm)ws.push(420);ws.push(lw,260);var vw=TW-ws.reduce(function(a,b){return a+b},0);ws.push(vw);
+  function KV(rows,o){o=o||{};var i0=o.ind||0,nm=!!o.num,nw=rows.length>9?560:420,lw=o.lw||3300,sz=o.sz,ws=[];
+    if(i0)ws.push(i0);if(nm)ws.push(nw);ws.push(lw,260);var vw=TW-ws.reduce(function(a,b){return a+b},0);ws.push(vw);
     return Tbl(rows.map(function(r,i){var c=[];
-      if(i0)c.push(Cell([P("",{af:0})],i0));if(nm)c.push(Cell([P((i+1)+".",{af:20,sz:sz})],420));
+      if(i0)c.push(Cell([P("",{af:0})],i0));if(nm)c.push(Cell([P((i+1)+".",{af:20,sz:sz})],nw));
       c.push(Cell([P(r[0],{af:20,sz:sz})],lw),Cell([P(":",{af:20,sz:sz})],260),Cell([(typeof r[1]==="string"&&r[1].indexOf("\u0003")>=0)?P([R(r[1].split("\u0003")[0],{sz:sz,b:isNm(r[0])}),R("\t"+r[1].split("\u0003")[1],{sz:sz})],{af:20,tabs:[{type:D.TabStopType.RIGHT,position:vw-80}]}):P((r[1]==null||r[1]==="")?"-":r[1],{af:20,sz:sz,b:isNm(r[0])})],vw));
       return new D.TableRow({children:c,cantSplit:true})}),ws)}
   function Sign(cols){var w=Math.floor(TW/cols.length);
