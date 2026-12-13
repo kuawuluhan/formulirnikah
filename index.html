@@ -1772,12 +1772,12 @@ function build(){
     paraJ(t,10,5);
     paraJ("Apabila dikemudian hari pernyataan saya tidak benar / palsu, maka saya bersedia dituntut sesuai dengan hukum yang berlaku (Pasal 392 Ayat 2 UU No. 1 Tahun 2023 tentang KUHP. Jo 15 UU No. 1 /1974).",10,5);
     paraJ("Demikian surat pernyataan ini saya buat, dan saya tanda tangani dengan sebenar-benarnya tanpa ada unsur paksaan dari pihak manapun juga, dan apabila ternyata dikemudian hari surat pernyataan ini tidak benar, maka saya bersedia dituntut di muka Pengadilan sesuai dengan hukum yang berlaku.",10,8);
-    chk(60);var cx=R-35;
+    chk(72);var cx=R-35;
     d.text((p.desa?titleCase(U(p.desa)):"........................")+", "+tglS,cx,y,{align:"center"});y+=LH;
     d.text("Yang Menyatakan",cx,y,{align:"center"});
-    d.setLineWidth(.2);d.setLineDashPattern([1,1],0);d.rect(cx-9,y+9,18,11);d.setLineDashPattern([],0);
-    d.setFontSize(7);d.text("Materai",cx,y+13.5,{align:"center"});d.text("Rp.10.000",cx,y+17,{align:"center"});d.setFontSize(11);
-    y+=34;
+    d.setLineWidth(.2);d.setLineDashPattern([1,1],0);d.rect(cx-13,y+8,26,22);d.setLineDashPattern([],0);
+    d.setFontSize(7);d.text("Materai",cx,y+17,{align:"center"});d.text("Rp.10.000",cx,y+21,{align:"center"});d.setFontSize(11);
+    y+=48;
     d.setFont("times","bold");d.text(U(p.nama),cx,y,{align:"center"});
     var wn3=d.getTextWidth(U(p.nama));d.setLineWidth(.3);d.line(cx-wn3/2,y+1,cx+wn3/2,y+1);d.setFont("times","normal");
     y+=LH;LH=oLH;d.setLineHeightFactor(1.15)}
@@ -2102,7 +2102,7 @@ function buildDocx(){
   function Sign(cols){var w=Math.floor(TW/cols.length);
     return Tbl([new D.TableRow({cantSplit:true,children:cols.map(function(c){
       var ch=(c.top||[]).map(function(t){return P(t,{al:AL.CENTER,af:0})});
-      ch.push(c.box?P("(Materai Rp10.000)",{al:AL.CENTER,sz:16,bf:360,af:360}):P("",{bf:c.name!=null?(c.sp||1275):0,af:0}));
+      ch.push(c.box?P("(Materai Rp10.000)",{al:AL.CENTER,sz:16,bf:c.bf2||360,af:c.af2||360}):P("",{bf:c.name!=null?(c.sp||1275):0,af:0}));
       if(c.name!=null)ch.push(P(c.name||"........................",{al:AL.CENTER,b:1,u:c.u,af:0}));
       (c.after||[]).filter(Boolean).forEach(function(t){ch.push(P(t,{al:AL.CENTER,af:0}))});
       return Cell(ch,w)})})],cols.map(function(){return w}))}
@@ -2177,7 +2177,7 @@ function buildDocx(){
     J(t,22);
     J("Apabila dikemudian hari pernyataan saya tidak benar / palsu, maka saya bersedia dituntut sesuai dengan hukum yang berlaku (Pasal 392 Ayat 2 UU No. 1 Tahun 2023 tentang KUHP. Jo 15 UU No. 1 /1974).",22);
     J("Demikian surat pernyataan ini saya buat, dan saya tanda tangani dengan sebenar-benarnya tanpa ada unsur paksaan dari pihak manapun juga, dan apabila ternyata dikemudian hari surat pernyataan ini tidak benar, maka saya bersedia dituntut di muka Pengadilan sesuai dengan hukum yang berlaku.",22);
-    kids.push(Sign([{},{top:[(p.desa?tc2(U(p.desa)):"........................")+", "+tglS,"Yang Menyatakan"],box:1,name:U(p.nama),u:1}]))}
+    kids.push(Sign([{},{top:[(p.desa?tc2(U(p.desa)):"........................")+", "+tglS,"Yang Menyatakan"],box:1,bf2:600,af2:1000,name:U(p.nama),u:1}]))}
 
   function DataSurat(){
     JUD("SURAT PERNYATAAN DATA CALON SUAMI, ISTRI, WALI & SAKSI",24);
