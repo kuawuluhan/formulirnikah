@@ -1616,9 +1616,9 @@ function tempatAkad(){var t=V("tempat");
 function build1(FK0){
   var F4=V("kertas")==="F4",PW=F4?215:210,PH=F4?330:297;
   var J=window.jspdf.jsPDF,d=new J({unit:"mm",format:F4?[215,330]:"a4"});
-  var FK=F4?FK0:1,FG=(FK-1)/.2,L=22,R=PW-22,MID=PW/2,BOT=PH-(F4?8:12),y=14,LH=4.5*FK,FS=10,pg=0;
-  /* khusus F4: huruf >= 10 pt diperbesar sebesar FK (maks. 1,2 => 10 pt jadi 12 pt); A4 tidak berubah */
-  if(F4){var _sf=d.setFontSize.bind(d);d.setFontSize=function(n){return _sf(n>=10?n*FK:n)}}
+  var FK=FK0,FG=(FK-1)/.2,L=22,R=PW-22,MID=PW/2,BOT=PH-(F4?8:12),y=14,LH=4.5*FK,FS=10,pg=0;
+  /* huruf >= 10 pt diperbesar sebesar FK (maks. 1,2 => 10 pt jadi 12 pt) */
+  if(FK>1){var _sf=d.setFontSize.bind(d);d.setFontSize=function(n){return _sf(n>=10?n*FK:n)}}
   var S=C("s"),I=C("i"),SA=O("sA"),SI=O("sI"),IA=O("iA"),II=O("iI");
   S.bin=V("sA_nama");I.bin=V("iA_nama");
   var HB=V("w_hub");
@@ -2080,7 +2080,6 @@ $("fmt").addEventListener("change",function(){fmtIc();try{localStorage.setItem("
 
 /* ---------- WORD (.docx): isi sama dengan PDF, tetapi bisa diedit ---------- */
 function build(){
-  if(V("kertas")!=="F4")return build1(1).output("blob");
   var dasar=build1(1).getNumberOfPages(),sk=[1.2,1.15,1.1,1.05,1];
   for(var i=0;i<sk.length;i++){var dd=build1(sk[i]);if(dd.getNumberOfPages()<=dasar||sk[i]===1)return dd.output("blob")}
 }
@@ -2096,7 +2095,7 @@ function buildDocx(){
   function b64(u){var s=atob(u.split(",")[1]),a=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
   /* khusus F4: huruf Word 10-11,5 pt jadi 12 pt, judul 12 pt jadi 13 pt; A4 tidak berubah */
   var dataMode=false;
-  function FSZ(n){return (F4&&!dataMode)?(n>=20&&n<=23?24:n===24?26:n):n}   /* surat data (isinya terpanjang) tetap ukuran semula agar muat satu halaman */
+  function FSZ(n){return (!dataMode)?(n>=20&&n<=23?24:n===24?26:n):n}   /* dataMode = pakai ukuran semula: surat data (isinya terpanjang) dan N1 di A4, agar muat satu halaman */
   function R(s,o){o=o||{};return new D.TextRun({text:String(s==null?"":s),bold:!!o.b,size:FSZ(o.sz||20),font:FONT,underline:o.u?{}:undefined})}
   function P(s,o){o=o||{};return new D.Paragraph({tabStops:o.tabs,children:[].concat(typeof s==="string"?R(s,o):s),alignment:o.al||((typeof s==="string"&&s.length>60)?AL.JUSTIFIED:undefined),
     spacing:{before:o.bf||0,after:o.af==null?60:o.af},indent:(o.ind||o.fl)?{left:o.ind||0,firstLine:o.fl||0}:undefined,pageBreakBefore:!!o.pb})}
@@ -2105,7 +2104,7 @@ function buildDocx(){
   function Cell(ch,w){return new D.TableCell({children:ch,width:{size:w,type:D.WidthType.DXA},borders:NBS})}
   function Tbl(rows,ws){return new D.Table({rows:rows,width:{size:ws.reduce(function(a,b){return a+b},0),type:D.WidthType.DXA},columnWidths:ws,
     borders:{top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB}})}
-  function KV(rows,o){o=o||{};var i0=o.ind||0,nm=!!o.num,nw=rows.length>9?(F4?660:560):(F4?500:420),lw=Math.round((o.lw||3300)*(F4?1.12:1)),sz=o.sz,ws=[];
+  function KV(rows,o){o=o||{};var i0=o.ind||0,nm=!!o.num,nw=rows.length>9?(dataMode?560:660):(dataMode?420:500),lw=Math.round((o.lw||3300)*(dataMode?1:1.12)),sz=o.sz,ws=[];
     if(i0)ws.push(i0);if(nm)ws.push(nw);ws.push(lw,260);var vw=TW-ws.reduce(function(a,b){return a+b},0);ws.push(vw);
     return Tbl(rows.map(function(r,i){var c=[];
       if(i0)c.push(Cell([P("",{af:0})],i0));if(nm)c.push(Cell([P((i+1)+".",{af:20,sz:sz})],nw));
@@ -2127,7 +2126,8 @@ function buildDocx(){
   function JUD(t,sz){kids.push(T0(t,{al:AL.CENTER,b:1,u:1,sz:sz||22,af:160}))}
   function J(t,sz){var q=String(t);if(q.indexOf("\u0001")>=0)q=q.split(/(\u0001[^\u0002]*\u0002)/).filter(Boolean).map(function(x){return x.charAt(0)==="\u0001"?R(x.slice(1,-1),{b:1,sz:sz}):R(x,{sz:sz})});kids.push(P(q,{al:AL.JUSTIFIED,fl:567,af:100,sz:sz}))}
 
-  function N1(p,ay,ib,male){
+  function N1(p,ay,ib,male){dataMode=!F4;try{return N10(p,ay,ib,male)}finally{dataMode=false}}
+  function N10(p,ay,ib,male){
     hdr("V","FORMULIR PENGANTAR NIKAH","N1");
     kids.push(KV([["KANTOR DESA/KELURAHAN",T(p.desa)],["KECAMATAN",T(p.kec)],["KABUPATEN/KOTA",T(p.kab)]]));
     kids.push(P("PENGANTAR NIKAH",{al:AL.CENTER,u:1,sz:21,bf:200,af:0}),P("Nomor : "+nomorN1(p),{al:AL.CENTER,af:120}),
