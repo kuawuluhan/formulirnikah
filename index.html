@@ -1016,12 +1016,22 @@ function openWarp(p,auto){
 /* ---------- upload KTP (OCR di browser) ---------- */
 (function(){
   var ocr=null,nikLabel=null,onProg=function(){};
-  function getWorker(){
-    if(!window.Tesseract)return Promise.reject(new Error("Pustaka pembaca teks belum termuat. Periksa koneksi lalu muat ulang halaman."));
-    if(!ocr)ocr=window.Tesseract.createWorker("ind",1,{logger:function(m){
+/* OCR memakai beberapa jalur unduhan: jalur utama, lalu server cadangan bila koneksi ke server pertama gagal */
+  var LGR=function(m){
       if(!m||!m.status)return;
       if(m.status==="recognizing text")onProg("Membaca KTP… "+Math.round((m.progress||0)*100)+"%");
-      else onProg("Memuat pembaca teks… (pertama kali butuh beberapa saat)")}}).then(function(w){return w.setParameters({preserve_interword_spaces:"1"}).then(function(){return w})}).catch(function(e){ocr=null;throw e});
+      else onProg("Memuat pembaca teks… (pertama kali butuh beberapa saat)")};
+  var JALUR=[{},
+    {workerPath:"https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js",corePath:"https://unpkg.com/tesseract.js-core@5.1.1",langPath:"https://unpkg.com/@tesseract.js-data/ind@1.0.0/4.0.0"},
+    {workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/ind@1.0.0/4.0.0"}];
+  function buatWorker(i){
+    var o={logger:LGR},k;for(k in JALUR[i])o[k]=JALUR[i][k];
+    return window.Tesseract.createWorker("ind",1,o).catch(function(er){
+      if(i+1<JALUR.length){onProg("Koneksi bermasalah, mencoba jalur lain…");return buatWorker(i+1)}
+      throw er})}
+  function getWorker(){
+    if(!window.Tesseract)return Promise.reject(new Error("Pustaka pembaca teks belum termuat. Periksa koneksi lalu muat ulang halaman."));
+    if(!ocr)ocr=buatWorker(0).then(function(w){return w.setParameters({preserve_interword_spaces:"1"}).then(function(){return w})}).catch(function(e){ocr=null;throw e});
     return ocr}
   /* ---- PaddleOCR (dicoba lebih dulu); bila gagal dimuat, otomatis memakai Tesseract ---- */
   var paddle=null,paddleGagal=false;
@@ -1381,7 +1391,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         else if(o.warn.length)msg("Terisi "+o.n+" kolom (bertanda kuning). Perhatian: "+o.warn.join("; ")+". Ini hanya bantuan awal, ubah langsung di kolomnya bila ada yang salah.","err");
         else msg("Terisi "+o.n+" kolom (bertanda kuning). Ini hanya bantuan awal, periksa dan ubah langsung di kolomnya bila ada yang salah.","ok");
         if(o.n&&engine&&box.textContent)box.textContent+=" [Dibaca dengan "+engine+"]"})
-      .catch(function(e){msg("Gagal membaca KTP: "+(e&&e.message||e),"err")})
+      .catch(function(e){var t=String(e&&e.message||e);if(/importScripts|NetworkError|Failed to fetch|Load failed|network/i.test(t))t="Koneksi untuk memuat pembaca KTP terputus. Pastikan internet stabil lalu unggah KTP lagi, atau isi data secara manual.";msg("Gagal membaca KTP: "+t,"err")})
       .then(function(){inp.value=""})})});
 })();
 
@@ -1616,7 +1626,7 @@ function tempatAkad(){var t=V("tempat");
 function build1(FK0){
   var F4=V("kertas")==="F4",PW=F4?215:210,PH=F4?330:297;
   var J=window.jspdf.jsPDF,d=new J({unit:"mm",format:F4?[215,330]:"a4"});
-  var FK=FK0,FG=(FK-1)/.2,L=22,R=PW-22,MID=PW/2,BOT=PH-(F4?8:12),y=14,LH=4.5*FK,FS=10,pg=0;
+  var FK=FK0,FG=(FK-1)/.2,L=22,R=PW-22,MID=PW/2,BOT=PH-8,y=14,LH=4.5*FK,FS=10,pg=0;
   /* huruf >= 10 pt diperbesar sebesar FK (maks. 1,2 => 10 pt jadi 12 pt) */
   if(FK>1){var _sf=d.setFontSize.bind(d);d.setFontSize=function(n){return _sf(n>=10?n*FK:n)}}
   var S=C("s"),I=C("i"),SA=O("sA"),SI=O("sI"),IA=O("iA"),II=O("iI");
@@ -1677,7 +1687,7 @@ function build1(FK0){
     if(p.hp)nrow("Nomor HP / WhatsApp",p.hp);
     if(p.email)nrow("Email",p.email);
     y+=1.5;
-    function rowsA(q){[["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].forEach(function(x){K(x[0],x[1],0)})}
+    function rowsA(q){[["Nama Lengkap dan alias",U(q.nama)],["Nomor Induk Kependudukan (NIK)",q.nik],["Tempat dan tanggal lahir",T(q.ttl)],["Kewarganegaraan",T(q.wn)],["Agama",T(q.agm)],["Pekerjaan",T(q.kerja)],["Alamat",T(q.alm)]].forEach(function(x,i){K(x[0],x[1],0,i+1)})}
     para("Adalah benar anak dari pernikahan seorang pria:",0,.5);rowsA(ay);y+=1;
     para("dengan seorang wanita:",0,.5);rowsA(ib);y+=1;
     para("Demikian, surat pengantar ini dibuat dengan mengingat sumpah jabatan dan untuk dipergunakan sebagaimana mestinya.",0,1);
@@ -2137,11 +2147,11 @@ function buildDocx(){
       ["Status pernikahan",T(p.stat)]];
     if(p.stat&&p.stat!=="Belum Kawin"&&p.stat!=="Jejaka"&&p.stat!=="Perawan")rows.push([(male?"Nama Istri ":"Nama Suami ")+(p.stat==="Kawin"?"Saat Ini":"Terdahulu"),p.lama?U(p.lama):"-"]);
     if(p.hp)rows.push(["Nomor HP / WhatsApp",p.hp]);if(p.email)rows.push(["Email",p.email]);
-    kids.push(KV(rows,{num:1}),P("Adalah benar anak dari pernikahan seorang pria:",{bf:100,af:40}),KV(ORTU(ay)),
-      P("dengan seorang wanita:",{bf:100,af:40}),KV(ORTU(ib)),
+    kids.push(KV(rows,{num:1}),P("Adalah benar anak dari pernikahan seorang pria:",{bf:100,af:40}),KV(ORTU(ay),{num:1}),
+      P("dengan seorang wanita:",{bf:100,af:40}),KV(ORTU(ib),{num:1}),
       P("Demikian, surat pengantar ini dibuat dengan mengingat sumpah jabatan dan untuk dipergunakan sebagaimana mestinya.",{al:AL.JUSTIFIED,fl:567,bf:100,af:100}));
     var kd=p.kades_nama?[U(p.kades_nama),p.kades_jab||"Kepala Desa"]:null,dn=tc2(U(p.desa).replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,""));
-    kids.push(Sign([{},{top:[(dn&&tglS)?dn+", "+tglS:"........................, ....................... 20....",(kd?kd[1]:"Kepala Desa/Lurah")+(dn?" "+dn:"")],name:kd?kd[0]:"................................*",u:!!kd,sp:1275}]),
+    kids.push(Sign([{},{top:[(dn&&tglS)?dn+", "+tglS:"........................, ....................... 20....",(kd?kd[1]:"Kepala Desa/Lurah")+(dn?" "+dn:"")],name:kd?kd[0]:"................................*",u:!!kd,sp:F4?900:1275}]),
       P("*) nama lengkap",{sz:18}))}
 
   function N2(){
@@ -2276,7 +2286,7 @@ function buildDocx(){
   if($("c_ktp").checked)LampKTP();
   if(!kids.length&&!ktpKids.length)throw new Error("Tidak ada berkas yang dibuat. N5 hanya untuk calon pengantin berusia kurang dari 21 tahun saat akad, dan surat wali nikah hanya untuk wali nasab (untuk wali hakim yang dibuat ikrar permohonan wali hakim).");
   var PG={width:F4?12189:11906,height:F4?18709:16838},secs=[];
-  if(kids.length)secs.push({properties:{page:{size:PG,margin:{top:794,bottom:F4?454:794,left:1247,right:1247}}},children:kids});
+  if(kids.length)secs.push({properties:{page:{size:PG,margin:{top:794,bottom:454,left:1247,right:1247}}},children:kids});
   if(ktpKids.length)secs.push({properties:{page:{size:PG,margin:{top:567,bottom:567,left:567,right:567}}},children:ktpKids});
   return D.Packer.toBlob(new D.Document({creator:"Formulir Pendaftaran Nikah",title:"Berkas Pendaftaran Nikah",sections:secs}))}
 
