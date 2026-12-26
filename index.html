@@ -1156,6 +1156,27 @@ function openWarp(p,auto){
               baru=r.nama.replace(h0,pisah);
           if(baru.split(" ").length>r.nama.split(" ").length)r.nama=fixTanda(baru)})})});
     return seq.then(function(){return r},function(){return r})}
+  /* NIK belum lengkap: perbesar & pertajam baris NIK saja, lalu baca khusus dengan PaddleOCR */
+  function nikGambar(r){
+    var cv=pdCv,sv=pdSv;if(!cv||!sv||(r.nik||"").length===16)return Promise.resolve(r);
+    var q=pdItems.filter(function(i){return /^\s*N[I1l|]K/i.test(i.t)})[0]||pdItems.filter(function(i){return ktpDigits(i.t).length>=10&&i.b.y<cv.height*.35})[0];
+    if(!q)return Promise.resolve(r);
+    var y=Math.max(0,Math.floor(q.b.y-q.b.h*.2)),h=Math.min(cv.height-y,Math.ceil(q.b.h*1.4)),x=Math.max(0,Math.floor(q.b.x)),w=Math.round(cv.width*.74)-x;
+    if(w<50||h<8)return Promise.resolve(r);
+    var seq=Promise.resolve();
+    [1,1.6].forEach(function(tajam){seq=seq.then(function(){
+      if((r.nik||"").length===16)return;
+      var c=document.createElement("canvas");c.height=96+40;c.width=Math.round(w*96/h)+40;
+      var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(cv,x,y,w,h,20,20,c.width-40,96);
+      var d=g.getImageData(0,0,c.width,c.height),a=d.data,i,v,lo=255,hi=0;
+      for(i=0;i<a.length;i+=4){v=a[i+1];if(v<lo)lo=v;if(v>hi)hi=v}
+      for(i=0;i<a.length;i+=4){v=(a[i+1]-lo)/Math.max(1,hi-lo);v=255*Math.pow(v,tajam);a[i]=a[i+1]=a[i+2]=v}
+      g.putImageData(d,0,0);
+      return sv.recognize(c).then(function(res){
+        var n=ktpDigits(teksOcr(res).replace(/^\s*N[I1l|]K/i,""));
+        if(n.length===16){r.nik=n;delete r.nikSebagian}
+        else if(n.length>=10&&n.length<16&&n.length>(r.nikSebagian||"").length)r.nikSebagian=n})})});
+    return seq.then(function(){return r},function(){return r})}
   function paddleRead(p,f,imFallback){pdCv=null;pdItems=[];pdSv=null;onProg("Memuat PaddleOCR… (pertama kali butuh beberapa saat)");
     return getPaddle().then(function(sv){onProg("Membaca KTP dengan "+paddleLabel+"…");
       var cv;
@@ -1269,7 +1290,7 @@ function parseKTP(text){
   function fz(lab){var mx=Math.ceil(lab.length*.3);for(var i=0;i<L.length;i++){var j=L[i].search(/[:;]/);if(j<2)continue;var k=L[i].slice(0,j).toLowerCase().replace(/[^a-z]/g,"");if(k&&Math.abs(k.length-lab.length)<=mx&&lev(k,lab)<=mx)return ktpClean(L[i].slice(j+1))}return ""}
   var nk=ktpDigits(pick(/\bN[I1l|]K\b\s*[:;.\-]*\s*(.+)/i)).slice(0,16);
   if(nk.length<16){for(var i=0;i<L.length;i++){var m=L[i].replace(/\s/g,"").match(/[0-9OoDQIl|!ZSBG]{15,17}/);if(m){var d=ktpDigits(m[0]);if(d.length===16){nk=d;break}}}}
-  if(nk.length===16)out.nik=nk;
+  if(nk.length===16)out.nik=nk;else if(nk.length>=10)out.nikSebagian=nk;
   out.nama=(pick(/^\s*nama\s*[:;.\-]*\s*(.+)/i)||fz("nama")).replace(/[\u2018\u2019\u02BC\u02BB`\u00B4]/g,"'").replace(/[^A-Za-z'.\- ]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();/* nama panjang di KTP turun ke baris berikutnya (tanpa label/titik dua): gabungkan sampai ketemu baris label berikutnya */
   (function(){var ni=-1,ti=-1,i;for(i=0;i<L.length;i++){if(/^\s*n[a4]ma/i.test(L[i])){ni=i;break}}
     if(ni<0)return;
@@ -1395,7 +1416,7 @@ function fixTanda(v){var t=String(v||"").split(/\s+/).filter(Boolean),o=[],i;
   for(i=0;i<t.length;i++){var k1=t[i].replace(/[^A-Z]/g,""),k2=i+1<t.length?k1+t[i+1].replace(/[^A-Z]/g,""):"";
     if(APOS[k1]&&t[i].indexOf("'")<0){o.push(APOS[k1]);continue}
     if(k2&&APOS[k2]&&k1.length>=2&&t[i+1].replace(/[^A-Z]/g,"").length>=2){o.push(APOS[k2]);i++;continue}
-    var w=t[i];
+    var w=t[i].replace(/^(MUH|MOH|MOCH|MUCH|MOCHAMAD|MOCHAMMAD|ACH|AKH|ABD|NUR|NURUL|ST|HJ)\.(?=[A-Z]{2})/,"$1. ");
     if(/^[A-Z]$/.test(w)&&i+1<t.length&&t[i+1].length>=2)w+=".";            /* "M RISQI" -> "M. RISQI" */
     else if(/^[A-Z]\.[A-Z]{2,}/.test(w))w=w.charAt(0)+". "+w.slice(2);       /* "M.RISQI" -> "M. RISQI" */
     else if(/^M[BCDFGHJKLNPQRSTVWXYZ][A-Z]{3,}$/.test(w)&&!NAMAW[w]&&NAMAW[w.slice(1)])w="M. "+w.slice(1);   /* "MRISQI" -> "M. RISQI" */
@@ -1426,7 +1447,7 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
       else{el.value=v;if(el.tagName==="SELECT"&&el.value!==v){el.value="";return}}
       el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));
       el.classList.add("auto");n++}
-    put("nama",r.nama);put("nik",r.nik);put("kerja",r.kerja);put("alm",r.alm);
+    put("nama",r.nama);put("nik",r.nik||r.nikSebagian);put("kerja",r.kerja);put("alm",r.alm);
     if(couple){
       put("tmp",tc(r.tmp));put("tgl",r.tgl);
       if(/SLAM/.test(r.agm))put("agm","Islam");
@@ -1447,7 +1468,7 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
       put("tmp",tc(r.tmp));put("tgl",r.tgl);
     }
     if(/\S{13,}/.test(r.nama||""))warn.push("nama mungkin belum lengkap atau spasinya hilang, cocokkan dengan KTP");
-    if(!r.nik)warn.push("NIK tidak terbaca");
+    if(!r.nik)warn.push(r.nikSebagian?"NIK baru terbaca "+r.nikSebagian.length+" digit (belum lengkap), cocokkan seluruhnya dengan KTP":"NIK tidak terbaca");
     if(!r.alm)warn.push("alamat tidak terbaca, isi manual");
     else if(!/RT \d+\/RW \d+/.test(r.alm)||!r.desaKtp)warn.push("alamat belum lengkap (RT/RW atau desa tidak terbaca), periksa dan lengkapi");
     if(r.nik&&r.tgl){var ni=nikInfo(r.nik),a=r.tgl.split("-");
@@ -1510,7 +1531,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         onProg("Memeriksa ulang dengan Tesseract…");
         return tessRead(o.src).then(function(rt){engine=rp&&ktpScore(rp)>0?paddleLabel+" + Tesseract":"Tesseract"+(paddleGagal?" (PaddleOCR tidak tersedia)":"");return rp&&ktpScore(rp)>0?spasiNama(mergeKTP(rp,rt),rp,rt):rt},
           function(e){if(rp&&ktpScore(rp)>0){engine=paddleLabel;return rp}throw e})})
-      .then(spasiGambar)
+      .then(spasiGambar).then(nikGambar)
       .then(function(r){
         var o=apply(p,r);
         if(!o.n)msg("KTP belum terbaca. Coba foto yang lebih terang, lurus, dan tidak silau — atau atur potong foto lalu ketuk \"Baca ulang KTP\".","err");
