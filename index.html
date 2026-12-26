@@ -123,6 +123,10 @@ button.ktpb{font:inherit;font-weight:inherit;color:inherit;text-align:left}
 .kopt .ki{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--ac);display:flex;align-items:center;justify-content:center}
 .kopt small{display:block;font-weight:500;color:var(--mut);font-size:.82rem;margin-top:2px}
 .ktpm{display:block;margin-top:6px;color:var(--mut);font-size:.8rem}.ktpm:empty{display:none}
+.ktpact{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ktpact button{width:auto;margin:0;box-shadow:none;background-image:none;padding:6px 11px;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ktpact button:hover{background:var(--soft)}
+.ktpact button:disabled{opacity:.55;cursor:wait}
 .same{display:flex;align-items:center;gap:10px;margin:0;padding:9px 12px;border:1.5px dashed color-mix(in srgb,var(--ac) 55%,var(--line));border-radius:11px;background:var(--soft);color:var(--ac);font-weight:700;font-size:.85rem;cursor:pointer}
 .same input{width:20px;height:20px;padding:0;margin:0;flex:none;accent-color:var(--ac);appearance:auto;-webkit-appearance:checkbox;box-shadow:none}
 .reset{position:static;z-index:60;width:auto;margin:0;padding:8px 12px;border:0;border-radius:10px;background:#d92d20;color:#fff;font:700 .78rem/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -747,22 +751,38 @@ function renderKtp(im,sx,sy,sw,sh,mode){
       res={url:url,w:ow,h:oh,mode:mode,box:[sx,sy,sw,sh]};
       if(url.length*.75<=MAXB)return res}}
   return res}
-var KTPSRC={},SRCURL={};
+var KTPSRC={},SRCURL={},KTPOCR={},runKtpOcr={};
+/* kanvas khusus OCR: tegak, resolusi tinggi (maks 1800 px), tanpa kompresi JPEG agar teks kecil & NIK tetap tajam */
+function makeOcrCanvas(im,sx,sy,sw,sh){
+  var rot=sh>sw*1.1,ow=Math.min(1800,Math.max(1,Math.round(rot?sh:sw))),oh=Math.max(1,Math.round(ow*(rot?sw/sh:sh/sw)));
+  var o=document.createElement("canvas");o.width=ow;o.height=oh;var y2=o.getContext("2d");
+  y2.fillStyle="#fff";y2.fillRect(0,0,ow,oh);y2.imageSmoothingQuality="high";
+  if(rot){y2.translate(ow,0);y2.rotate(Math.PI/2);y2.drawImage(im,sx,sy,sw,sh,0,0,oh,ow)}
+  else y2.drawImage(im,sx,sy,sw,sh,0,0,ow,oh);
+  return o}
+function saveKtpOcr(p,im,sx,sy,sw,sh){
+  try{KTPOCR[p]=makeOcrCanvas(im,sx,sy,sw,sh)}catch(e){delete KTPOCR[p]}}
 /* foto asli diperkecil (maks 1400 px) supaya "Atur potong foto" tetap bisa dipakai setelah halaman dibuka lagi atau data dimuat dari riwayat */
-function makeSrc(im){var W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,1400/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
+function makeSrc(im){var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,k=Math.min(1,1400/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
   var g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.72)}
 function useSrc(p,cb){if(KTPSRC[p])return cb();
   var u=SRCURL[p],fb=false;if(!u){u=KTPIMG[p]&&KTPIMG[p].url;fb=true}if(!u)return;
   var im=new Image();im.onload=function(){KTPSRC[p]={im:im,fb:fb};cb()};im.src=u}
-function ensureWarpBtn(p){var pv=$(p+"_ktp_pv");if(!pv||$(p+"_ktp_warp"))return;
+function ensureWarpBtn(p){var pv=$(p+"_ktp_pv");if(!pv||$(p+"_ktp_act"))return;
+  var row=document.createElement("div");row.id=p+"_ktp_act";row.className="ktpact";
   var bw=document.createElement("button");bw.type="button";bw.id=p+"_ktp_warp";
-  bw.style.cssText="display:block;margin-top:6px;padding:6px 10px;border:1px solid #0b4d36;background:#fff;color:#0b4d36;border-radius:8px;font:inherit;font-size:13px;cursor:pointer";
-  bw.textContent="\u2702\ufe0f Atur potong foto";bw.onclick=function(){useSrc(p,function(){openWarp(p)})};pv.parentNode.appendChild(bw)}
+  bw.textContent="\u2702\ufe0f Atur potong foto";bw.onclick=function(){useSrc(p,function(){openWarp(p)})};
+  var br=document.createElement("button");br.type="button";br.id=p+"_ktp_rescan";
+  br.textContent="\ud83d\udd04 Baca ulang KTP";br.onclick=function(){if(runKtpOcr[p])runKtpOcr[p]()};
+  row.appendChild(bw);row.appendChild(br);pv.parentNode.appendChild(row)}
 var _dsig="";
 function syncDraftSrc(){var sig=Object.keys(SRCURL).map(function(q){return q+(SRCURL[q]||"").length}).join(",");if(sig===_dsig)return;_dsig=sig;
   try{fPut("draft_src",Object.assign({},SRCURL)).catch(function(){})}catch(e){}}
 function saveKtp(p,im,box){
-  var r=cropKtp(im);KTPIMG[p]=r;KTPSRC[p]={im:im};try{SRCURL[p]=makeSrc(im)}catch(e){delete SRCURL[p]}
+  var r=cropKtp(im);KTPIMG[p]=r;KTPSRC[p]={im:im};
+  if(r&&r.box)saveKtpOcr(p,im,r.box[0],r.box[1],r.box[2],r.box[3]);
+  else saveKtpOcr(p,im,0,0,im.naturalWidth||im.width,im.naturalHeight||im.height);
+  try{SRCURL[p]=makeSrc(im)}catch(e){delete SRCURL[p]}
   var pv=$(p+"_ktp_pv");if(!pv){pv=document.createElement("img");pv.id=p+"_ktp_pv";pv.className="ktpv";pv.alt="Hasil potongan KTP";box.parentNode.appendChild(pv)}
   pv.src=r.url;
   try{openWarp(p,true)}catch(e){}      /* langsung deteksi & luruskan 4 sudut; bila gagal tetap hasil potong biasa, dan tombol "Atur potong foto" jadi cadangan */
@@ -843,8 +863,8 @@ function openCrop(p){
   bar.appendChild(bl);
   bar.appendChild(B("Foto utuh",function(){rc={x:0,y:0,w:IW,h:IH};draw()}));
   bar.appendChild(B("Batal",close));
-  bar.appendChild(B("Simpan",function(){var r=renderKtp(im,rc.x,rc.y,rc.w,rc.h,rc.w>=IW-1&&rc.h>=IH-1?"utuh":"manual");r.ang=ang;KTPIMG[p]=r;
-    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close()},true));
+  bar.appendChild(B("Simpan",function(){var r=renderKtp(im,rc.x,rc.y,rc.w,rc.h,rc.w>=IW-1&&rc.h>=IH-1?"utuh":"manual");r.ang=ang;KTPIMG[p]=r;saveKtpOcr(p,im,rc.x,rc.y,rc.w,rc.h);
+    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;var mb=$(p+"_ktp_msg");if(mb){mb.textContent='Potongan foto diperbarui. Ketuk "Baca ulang KTP" bila ingin memindai ulang data dari hasil potongan ini.';mb.className="ktpm"}close()},true));
   ov.appendChild(tx);ov.appendChild(cv);ov.appendChild(rot);ov.appendChild(bar);document.body.appendChild(ov);lab();alab();draw()}
 
 
@@ -997,10 +1017,12 @@ function openWarp(p,auto){
     var w=(L(0,1)+L(3,2))/2,h=(L(0,3)+L(1,2))/2,r=85.6/54,por=h>w*1.1;
     return {por:por,long:Math.max(w,h)}}
   function close(){if(ov.parentNode)ov.parentNode.removeChild(ov)}
-  function simpan(){var d=dims(),W=Math.min(1400,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
+  function simpan(){var d=dims(),W=Math.min(1800,Math.max(500,Math.round(d.long))),H=Math.round(W*54/85.6),o;
     if(d.por){var t2=W;W=H;H=t2}
-    o=warp(W,H);var r=renderKtp(o,0,0,W,H,"lurus");r.ang=0;r.box=null;r.quad=Q.map(function(q){return q.slice()});KTPIMG[p]=r;
-    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close();if(pv&&!auto)setTimeout(function(){try{pv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},50)}
+    o=warp(W,H);saveKtpOcr(p,o,0,0,W,H);var r=renderKtp(o,0,0,W,H,"lurus");r.ang=0;r.box=null;r.quad=Q.map(function(q){return q.slice()});KTPIMG[p]=r;
+    var pv=$(p+"_ktp_pv");if(pv)pv.src=r.url;close();
+    if(!auto){var mb=$(p+"_ktp_msg");if(mb){mb.textContent='Potongan foto diperbarui. Ketuk "Baca ulang KTP" bila ingin memindai ulang data dari hasil potongan ini.';mb.className="ktpm"}
+      if(pv)setTimeout(function(){try{pv.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}},50)}}
   function B(t,f,pri){var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;
     b.style.cssText="width:auto;margin:0;box-shadow:none;padding:9px 14px;border-radius:8px;border:1px solid #fff;font:inherit;font-size:14px;cursor:pointer;"+(pri?"background:#0b4d36;color:#fff":"background:#fff;color:#111");return b}
   var bar=document.createElement("div");bar.style.cssText="display:flex;gap:8px;flex-wrap:wrap;justify-content:center";
@@ -1033,14 +1055,33 @@ function openWarp(p,auto){
     if(!window.Tesseract)return Promise.reject(new Error("Pustaka pembaca teks belum termuat. Periksa koneksi lalu muat ulang halaman."));
     if(!ocr)ocr=buatWorker(0).then(function(w){return w.setParameters({preserve_interword_spaces:"1"}).then(function(){return w})}).catch(function(e){ocr=null;throw e});
     return ocr}
-  /* ---- PaddleOCR (dicoba lebih dulu); bila gagal dimuat, otomatis memakai Tesseract ---- */
-  var paddle=null,paddleGagal=false;
+  /* ---- PaddleOCR v6 (dicoba lebih dulu); bila gagal dimuat, otomatis memakai Tesseract ---- */
+  var PADDLE_CDNS=[
+    "https://esm.sh/ppu-paddle-ocr@6.12.0/web",
+    "https://cdn.jsdelivr.net/npm/ppu-paddle-ocr@6.12.0/web/+esm",
+    "https://esm.sh/ppu-paddle-ocr@6.0.0/web"
+  ];
+  var paddle=null,paddleGagal=false,paddleLabel="PaddleOCR";
+  function importPaddle(i){
+    if(i>=PADDLE_CDNS.length)return Promise.reject(new Error("PaddleOCR tidak tersedia"));
+    return import(PADDLE_CDNS[i]).catch(function(){return importPaddle(i+1)})}
+  function initPaddleMod(mod){
+    var Svc=mod.PaddleOcrService||(mod.default&&mod.default.PaddleOcrService);
+    if(!Svc)throw new Error("PaddleOCR tidak tersedia");
+    var small=mod.V6_SMALL_MODEL||(mod.default&&mod.default.V6_SMALL_MODEL);
+    function start(opts,lbl){
+      var sv=opts?new Svc(opts):new Svc();
+      return Promise.resolve(sv.initialize()).then(function(){paddleLabel=lbl;return sv},function(er){
+        try{if(sv&&sv.destroy)sv.destroy()}catch(x){}throw er})}
+    if(small){
+      onProg("Memuat PaddleOCR v6 (small)… (pertama kali butuh beberapa saat)");
+      return start({model:small},"PaddleOCR v6-small").catch(function(){
+        onProg("Model small gagal dimuat, beralih ke mode ringan…");
+        return start(null,"PaddleOCR v6-tiny")})}
+    return start(null,"PaddleOCR")}
   function getPaddle(){
     if(paddleGagal)return Promise.reject(new Error("PaddleOCR tidak tersedia"));
-    if(!paddle)paddle=import("https://esm.sh/ppu-paddle-ocr@6.0.0/web").then(function(mod){
-      var Svc=mod.PaddleOcrService||(mod.default&&mod.default.PaddleOcrService);
-      if(!Svc)throw new Error("PaddleOCR tidak tersedia");
-      var sv=new Svc();return Promise.resolve(sv.initialize()).then(function(){return sv})}).catch(function(e){paddle=null;paddleGagal=true;throw e});
+    if(!paddle)paddle=importPaddle(0).then(initPaddleMod).catch(function(e){paddle=null;paddleGagal=true;throw e});
     return paddle}
   function boxOf(b){if(!b)return null;var x,y,w,h,i,xs,ys;
     if(Array.isArray(b)){
@@ -1065,32 +1106,58 @@ function openWarp(p,auto){
     items.forEach(function(q){var cy=q.b.y+q.b.h/2;
       if(cur&&Math.abs(cy-cur.cy)<=mh*.6){cur.a.push(q);cur.cy=(cur.cy*(cur.a.length-1)+cy)/cur.a.length}else{cur={cy:cy,a:[q]};rows.push(cur)}});
     return rows.map(function(r){return r.a.sort(function(a,b){return a.b.x-b.b.x}).map(function(q){return q.t.trim()}).join(" ")}).join("\n")}
-  function toCanvas(src,max){return new Promise(function(res,rej){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
-    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=function(){rej(new Error("gambar"))};im.src=src})}
-  function paddleRead(p,f){onProg("Memuat PaddleOCR… (pertama kali butuh beberapa saat)");
-    return getPaddle().then(function(sv){onProg("Membaca KTP dengan PaddleOCR…");
-      var src=KTPIMG[p]&&KTPIMG[p].url;
-      var cv=src?toCanvas(src,1600):toCanvas(URL.createObjectURL(f),1600);
-      return cv.then(function(c){return sv.recognize(c)})}).then(paddleText)}
+  function toCanvas(src,max){
+    if(!src)return Promise.reject(new Error("gambar"));
+    if(src.getContext||src.naturalWidth){
+      var sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(sw,sh));
+      if(src.getContext&&k>=1)return Promise.resolve(src);
+      var cc=document.createElement("canvas");cc.width=Math.max(1,Math.round(sw*k));cc.height=Math.max(1,Math.round(sh*k));
+      var cg=cc.getContext("2d");cg.imageSmoothingQuality="high";cg.drawImage(src,0,0,cc.width,cc.height);return Promise.resolve(cc)}
+    return new Promise(function(res,rej){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));var gx=c.getContext("2d");gx.imageSmoothingQuality="high";gx.drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=function(){rej(new Error("gambar"))};im.src=src})}
+  function paddleRead(p,f,imFallback){onProg("Memuat PaddleOCR… (pertama kali butuh beberapa saat)");
+    return getPaddle().then(function(sv){onProg("Membaca KTP dengan "+paddleLabel+"…");
+      var cv;
+      if(KTPOCR[p])cv=toCanvas(KTPOCR[p],1800);
+      else if(KTPIMG[p]&&KTPIMG[p].url)cv=toCanvas(KTPIMG[p].url,1800);
+      else if(imFallback&&(imFallback.getContext||imFallback.naturalWidth))cv=toCanvas(imFallback,1800);
+      else if(f){var u=URL.createObjectURL(f);cv=toCanvas(u,1800).then(function(c){URL.revokeObjectURL(u);return c},function(er){URL.revokeObjectURL(u);throw er})}
+      else cv=Promise.reject(new Error("gambar"));
+      return cv.then(function(c){return c?sv.recognize(c):Promise.reject(new Error("gambar"))})}).then(paddleText)}
   function loadImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
-    im.onload=function(){URL.revokeObjectURL(u);res(im)};im.onerror=function(){rej(new Error("File gambar tidak bisa dibuka."))};im.src=u})}
+    im.onload=function(){URL.revokeObjectURL(u);res(im)};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("File gambar tidak bisa dibuka."))};im.src=u})}
+  /* adaptive threshold (Bradley integral image): tahan bayangan sebagian & kilau lampu pada e-KTP */
+  function adapBin(gr,w,h,rad,pct){
+    var iw1=w+1,ii=new Uint32Array(iw1*(h+1)),x,y,row,prev,s,x0,x1,y0,y1,cnt,o=new Uint8ClampedArray(w*h);
+    for(y=0;y<h;y++){row=(y+1)*iw1;prev=y*iw1;s=0;for(x=0;x<w;x++){s+=gr[y*w+x];ii[row+x+1]=ii[prev+x+1]+s}}
+    for(y=0;y<h;y++){y0=y>rad?y-rad:0;y1=y+rad<h?y+rad:h-1;for(x=0;x<w;x++){x0=x>rad?x-rad:0;x1=x+rad<w?x+rad:w-1;
+      cnt=(x1-x0+1)*(y1-y0+1);s=ii[(y1+1)*iw1+x1+1]-ii[y0*iw1+x1+1]-ii[(y1+1)*iw1+x0]+ii[y0*iw1+x0];
+      o[y*w+x]=(gr[y*w+x]*cnt<s*pct)?0:255}}
+    return o}
+  function despeckle(o,w,h){
+    var out=new Uint8ClampedArray(o.length),y,xx,j,k,cnt;
+    for(y=1;y<h-1;y++)for(xx=1;xx<w-1;xx++){j=y*w+xx;cnt=0;
+      for(k=-1;k<=1;k++)cnt+=(o[j+k-w]===0)+(o[j+k]===0)+(o[j+k+w]===0);
+      out[j]=cnt>=5?0:255}
+    return out}
   function prep(im,mode){
-    var W=2000,c=document.createElement("canvas");c.width=W;c.height=Math.round(im.naturalHeight*W/im.naturalWidth);
+    var iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,W=2000,c=document.createElement("canvas");
+    c.width=W;c.height=Math.max(1,Math.round(ih*W/iw));
     var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);
     var w=c.width,h=c.height,d=x.getImageData(0,0,w,h),a=d.data,n=w*h,gr=new Uint8ClampedArray(n),i,j,g,lo=255,hi=0;
     for(i=0,j=0;j<n;i+=4,j++){g=a[i+1];gr[j]=g;if(g<lo)lo=g;if(g>hi)hi=g}
     var r=Math.max(hi-lo,1);
     for(j=0;j<n;j++)gr[j]=(gr[j]-lo)/r*255;
-    if(mode==="bin"){
-      var hist=new Array(256).fill(0),sum=0,sB=0,wB=0,wF,mx=0,th=110,bt,mB,mF,y,xx,k,cnt,o=new Uint8ClampedArray(n);
+    if(mode==="adap"){
+      gr=despeckle(adapBin(gr,w,h,Math.max(12,Math.round(Math.min(w,h)/40)),.84),w,h);
+    }else if(mode==="bin"){
+      var hist=new Array(256).fill(0),sum=0,sB=0,wB=0,wF,mx=0,th=110,bt,mB,mF,o=new Uint8ClampedArray(n);
       for(j=0;j<n;j++)hist[gr[j]]++;
       for(i=0;i<256;i++)sum+=i*hist[i];
       for(i=0;i<256;i++){wB+=hist[i];if(!wB)continue;wF=n-wB;if(!wF)break;sB+=i*hist[i];mB=sB/wB;mF=(sum-sB)/wF;bt=wB*wF*(mB-mF)*(mB-mF);if(bt>mx){mx=bt;th=i}}
       th=Math.min(Math.max(Math.round(th*.75),85),125);
       for(j=0;j<n;j++)o[j]=gr[j]<th?0:255;
-      for(y=1;y<h-1;y++)for(xx=1;xx<w-1;xx++){j=y*w+xx;cnt=0;
-        for(k=-1;k<=1;k++)cnt+=(o[j+k-w]===0)+(o[j+k]===0)+(o[j+k+w]===0);
-        gr[j]=cnt>=5?0:255}
+      gr=despeckle(o,w,h);
     }
     for(i=0,j=0;j<n;i+=4,j++){a[i]=a[i+1]=a[i+2]=gr[j]}
     x.putImageData(d,0,0);return c}
@@ -1116,6 +1183,7 @@ function openWarp(p,auto){
     if(cw<100||ch<10)return Promise.resolve("");
     var dd=cg.getContext("2d").getImageData(x0,y0,cw,ch).data;
     for(i=0;i<cw*ch;i++)g.push(dd[i*4]);
+    var adapArr=Array.prototype.slice.call(adapBin(g,cw,ch,Math.max(8,Math.round(ch*.6)),.86));
     function bin(t){return g.map(function(v){return v<t?0:255})}
     function segs(arr){var cols=[],a=[],s=-1,X,Y;
       for(X=0;X<cw;X++){var ink=0;for(Y=0;Y<ch;Y++)if(arr[Y*cw+X]===0){ink=1;break}cols.push(ink)}
@@ -1124,11 +1192,12 @@ function openWarp(p,auto){
       return a.filter(function(q,k){return hh[k]>=.6*mh&&q[1]-q[0]>=4})}
     var sg=[],T=[115,100,130,90,140],ti;
     for(ti=0;ti<T.length&&sg.length!==16;ti++)sg=segs(bin(T[ti]));
+    if(sg.length!==16)sg=segs(adapArr);
     if(sg.length!==16)return Promise.resolve("");
     function mk(arr){var c=document.createElement("canvas");c.width=cw+20;c.height=ch+20;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
       var d=x.getImageData(10,10,cw,ch),k;for(k=0;k<arr.length;k++){d.data[k*4]=d.data[k*4+1]=d.data[k*4+2]=arr[k];d.data[k*4+3]=255}x.putImageData(d,10,10);return c}
     var jobs=[],votes=[];
-    [g,bin(100),bin(115),bin(130)].forEach(function(arr){[7,13].forEach(function(psm){jobs.push([arr,psm])})});
+    [g,adapArr,bin(100),bin(115),bin(130)].forEach(function(arr){[7,13].forEach(function(psm){jobs.push([arr,psm])})});
     for(i=0;i<16;i++)votes.push({});
     function add(dg,cx){cx-=10;for(var k=0;k<16;k++)if(cx>=sg[k][0]-4&&cx<=sg[k][1]+4){votes[k][dg]=(votes[k][dg]||0)+1;return}}
     var seq=Promise.resolve();
@@ -1361,38 +1430,56 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
     try{var dt=new DataTransfer();dt.items.add(f);g.files=dt.files;g.dispatchEvent(new Event("change"))}catch(x){}
     c.value=""})});
   ["s","i","sA","sI","iA","iI","w","sk1","sk2"].forEach(function(p){
-    var inp=$(p+"_ktp"),box=$(p+"_ktp_msg");if(!inp)return;
+    var inp=$(p+"_ktp"),box=$(p+"_ktp_msg"),busy=false;if(!inp)return;
     function msg(t,cls){box.textContent=t;box.className="ktpm"+(cls?" "+cls:"")}
-    inp.addEventListener("change",function(){
-      var f=this.files&&this.files[0];if(!f)return;
-      msg("Menyiapkan foto…");onProg=function(t){msg(t)};
+    function setBtns(dis){var b1=$(p+"_ktp_rescan"),b2=$(p+"_ktp_warp");if(b1)b1.disabled=dis;if(b2)b2.disabled=dis}
+    function tessRead(src){return getWorker().then(function(w){
+      nikLabel=null;
+      return readLines(w,prep(src,"adap"),6).then(function(t1){var r1=parseKTP(t1);
+        if(ktpScore(r1)>=8)return r1;
+        onProg("Membaca ulang dengan kontras tinggi…");
+        return readLines(w,prep(src,"bin"),6).then(function(t2){var r12=mergeKTP(r1,parseKTP(t2));
+          if(ktpScore(r12)>=8)return r12;
+          onProg("Membaca ulang dengan skala abu-abu…");
+          return readLines(w,prep(src,"gray"),6).then(function(t3){return mergeKTP(r12,parseKTP(t3))})})})
+      .then(function(r){onProg("Memeriksa NIK digit demi digit…");
+        return nikRead(w,src).then(function(n){
+          if(n){var q=(r.nik||"").length===16?r.nik:"";n=n.replace(/\?/g,function(m,i){return q?q.charAt(i):"?"});
+            if(n.indexOf("?")<0){r.nik=n;r.nikFix=0;ktpFixNik(r)}else r.nik=""}
+          return r})})})}
+    function runScan(im,f,isRescan){
+      if(busy)return;busy=true;setBtns(true);
+      msg(isRescan?"Memindai ulang dari hasil potongan…":"Menyiapkan foto…");onProg=function(t){msg(t)};
       var engine="";
-      function tessRead(im){return getWorker().then(function(w){
-        nikLabel=null;
-        return readLines(w,prep(im,"bin"),6).then(function(t1){var r1=parseKTP(t1);
-          if(ktpScore(r1)>=8)return r1;
-          onProg("Membaca ulang dengan cara lain…");
-          return readLines(w,prep(im,"gray"),6).then(function(t2){return mergeKTP(r1,parseKTP(t2))})})
-        .then(function(r){onProg("Memeriksa NIK digit demi digit…");
-          return nikRead(w,im).then(function(n){
-            if(n){var q=(r.nik||"").length===16?r.nik:"";n=n.replace(/\?/g,function(m,i){return q?q.charAt(i):"?"});
-              if(n.indexOf("?")<0){r.nik=n;r.nikFix=0;ktpFixNik(r)}else r.nik=""}
-            return r})})})}
-      loadImg(f).then(function(im){try{saveKtp(p,im,box)}catch(e){}
-        return paddleRead(p,f).then(function(t){return{im:im,t:t}},function(){return{im:im,t:""}})})
+      Promise.resolve().then(function(){
+        if(!isRescan&&im){try{saveKtp(p,im,box)}catch(e){}}
+        var src=KTPOCR[p]||im;
+        return paddleRead(p,f,src).then(function(t){return{src:src,t:t}},function(){return{src:src,t:""}})})
       .then(function(o){var rp=o.t?parseKTP(o.t):null;
-        if(rp&&ktpScore(rp)>=9&&rp.nik&&rp.nik.length===16&&!/\S{13,}/.test(rp.nama||"")){engine="PaddleOCR";return rp}
+        if(rp&&ktpScore(rp)>=9&&rp.nik&&rp.nik.length===16&&!/\S{13,}/.test(rp.nama||"")){engine=paddleLabel;return rp}
         onProg("Memeriksa ulang dengan Tesseract…");
-        return tessRead(o.im).then(function(rt){engine=rp&&ktpScore(rp)>0?"PaddleOCR + Tesseract":"Tesseract"+(paddleGagal?" (PaddleOCR tidak tersedia)":"");return rp&&ktpScore(rp)>0?spasiNama(mergeKTP(rp,rt),rp,rt):rt},
-          function(e){if(rp&&ktpScore(rp)>0){engine="PaddleOCR";return rp}throw e})})
+        return tessRead(o.src).then(function(rt){engine=rp&&ktpScore(rp)>0?paddleLabel+" + Tesseract":"Tesseract"+(paddleGagal?" (PaddleOCR tidak tersedia)":"");return rp&&ktpScore(rp)>0?spasiNama(mergeKTP(rp,rt),rp,rt):rt},
+          function(e){if(rp&&ktpScore(rp)>0){engine=paddleLabel;return rp}throw e})})
       .then(function(r){
         var o=apply(p,r);
-        if(!o.n)msg("KTP belum terbaca. Coba foto yang lebih terang, lurus, dan tidak silau.","err");
+        if(!o.n)msg("KTP belum terbaca. Coba foto yang lebih terang, lurus, dan tidak silau — atau atur potong foto lalu ketuk \"Baca ulang KTP\".","err");
         else if(o.warn.length)msg("Terisi "+o.n+" kolom (bertanda kuning). Perhatian: "+o.warn.join("; ")+". Ini hanya bantuan awal, ubah langsung di kolomnya bila ada yang salah.","err");
         else msg("Terisi "+o.n+" kolom (bertanda kuning). Ini hanya bantuan awal, periksa dan ubah langsung di kolomnya bila ada yang salah.","ok");
         if(o.n&&engine&&box.textContent)box.textContent+=" [Dibaca dengan "+engine+"]"})
       .catch(function(e){var t=String(e&&e.message||e);if(/importScripts|NetworkError|Failed to fetch|Load failed|network/i.test(t))t="Koneksi untuk memuat pembaca KTP terputus. Pastikan internet stabil lalu unggah KTP lagi, atau isi data secara manual.";msg("Gagal membaca KTP: "+t,"err")})
-      .then(function(){inp.value=""})})});
+      .then(function(){busy=false;setBtns(false);inp.value=""})}
+    runKtpOcr[p]=function(){
+      if(busy)return;
+      if(KTPOCR[p]){runScan(KTPOCR[p],null,true);return}
+      var u=(KTPIMG[p]&&KTPIMG[p].url)||SRCURL[p];
+      if(!u){msg("Belum ada foto KTP untuk dibaca ulang.","err");return}
+      var im=new Image();im.onload=function(){runScan(im,null,true)};
+      im.onerror=function(){msg("Foto KTP tidak bisa dibuka untuk dibaca ulang.","err")};
+      im.src=u};
+    inp.addEventListener("change",function(){
+      var f=this.files&&this.files[0];if(!f)return;
+      msg("Menyiapkan foto…");
+      loadImg(f).then(function(im){runScan(im,f,false)},function(e){msg("Gagal membaca KTP: "+String(e&&e.message||e),"err");inp.value=""})})});
 })();
 
 /* usia & N5 */
@@ -2336,7 +2423,7 @@ function restoreDraft(o0){
   Array.prototype.forEach.call(document.querySelectorAll("#form select,#form input[type=checkbox]"),function(e){e.dispatchEvent(new Event("change",{bubbles:true}))});
   put();
   if(o.k&&o.k._src)Object.keys(o.k._src).forEach(function(q){SRCURL[q]=o.k._src[q]});
-  Object.keys(o.k||{}).forEach(function(p){var box=$(p+"_ktp_msg");if(!box||!o.k[p]||p==="_src")return;KTPIMG[p]=o.k[p];delete KTPSRC[p];
+  Object.keys(o.k||{}).forEach(function(p){var box=$(p+"_ktp_msg");if(!box||!o.k[p]||p==="_src")return;KTPIMG[p]=o.k[p];delete KTPSRC[p];delete KTPOCR[p];
     var pv=$(p+"_ktp_pv");if(!pv){pv=document.createElement("img");pv.id=p+"_ktp_pv";pv.className="ktpv";pv.alt="Hasil potongan KTP";box.parentNode.appendChild(pv)}
     pv.src=o.k[p].url;ensureWarpBtn(p)});
   if(!o0)fGet("draft_src").then(function(m){if(m)Object.keys(m).forEach(function(q){if(!SRCURL[q])SRCURL[q]=m[q]})}).catch(function(){});
@@ -2391,7 +2478,8 @@ function hTgl(t){var d=new Date(t),z=function(n){return("0"+n).slice(-2)};return
 function hMuat(r){
   addRiwayat(true);                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
   Object.keys(KTPIMG).forEach(function(k){delete KTPIMG[k]});
-  ["s","i","ay","ib","w"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_warp"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
+  Object.keys(KTPOCR).forEach(function(k){delete KTPOCR[k]});
+  ["s","i","sA","sI","iA","iI","w","sk1","sk2","ay","ib"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_act","_ktp_warp","_ktp_rescan"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
   Array.prototype.forEach.call(document.querySelectorAll("#form input,#form textarea"),function(e){if(e.type==="checkbox"||e.type==="file")return;e.value=""});
   function pasang(k){var c=Object.assign({},r.c||{});
     restoreDraft({v:r.v,c:c,t:r.t,k:k||undefined});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
