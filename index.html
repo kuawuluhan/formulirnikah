@@ -1286,8 +1286,31 @@ function potongLabel(v){var t=String(v||"").split(/\s+/).filter(Boolean),lbl=["T
     if(i>0&&(/PEREMPUAN|DARAH|LAKILAKI/.test(k)||lbl.some(function(w){return k.length>=w.length&&lev(k.slice(0,w.length),w)<=(w.length>=6?2:w==="KELAMIN"?2:0)})))break;
     o.push(t[i])}
   return o.join(" ")}
+/* kenali dulu label dasar KTP (urutannya selalu tetap), baru ambil isiannya: tiap baris berlabel ditulis ulang "Label : isi" */
+var LABEL_KTP=["NIK","Nama","Tempat/Tgl Lahir","Jenis Kelamin","Alamat","RT/RW","Kel/Desa","Kecamatan","Agama","Status Perkawinan","Pekerjaan","Kewarganegaraan","Berlaku Hingga"];
+function cocokLabel(line,j){
+  var kunci=LABEL_KTP[j].toUpperCase().replace(/[^A-Z]/g,""),m=line.match(/^([^:;]{2,30})[:;](.*)$/),best=null,calon=[],k;
+  if(m)calon.push([m[1],m[2]]);
+  var t=line.split(/\s+/);for(k=1;k<=3&&k<=t.length;k++)calon.push([t.slice(0,k).join(" "),t.slice(k).join(" ")]);
+  calon.forEach(function(c,i){var h=c[0].toUpperCase().replace(/[^A-Z]/g,"");if(h.length<2)return;
+    var sk=1-lev(h,kunci)/Math.max(h.length,kunci.length),min=kunci.length<=5?.75:.6;
+    if(j===1&&!(m&&i===0)&&!/^(NAMA|NMA|NARNA|NEMA)$/.test(h))return;   /* jangan sampai nama "NANA ..." dianggap label */
+    if(sk>=min&&(!best||sk>best.s))best={s:sk,v:c[1].replace(/^[\s:;.\-]+/,"")}});
+  return best}
+function rapikanLabel(L){
+  var n=L.length,J=LABEL_KTP.length,C=[],D=[],i,j;
+  for(i=0;i<n;i++){C[i]=[];for(j=0;j<J;j++)C[i][j]=cocokLabel(L[i],j)}
+  for(i=n;i>=0;i--){D[i]=[];for(j=J;j>=0;j--){if(i===n||j===J){D[i][j]=0;continue}
+    D[i][j]=Math.max(D[i+1][j],D[i][j+1],C[i][j]?C[i][j].s+D[i+1][j+1]:0)}}
+  var O=L.slice(),baris=[];i=0;j=0;
+  while(i<n&&j<J){if(C[i][j]&&D[i][j]===C[i][j].s+D[i+1][j+1]){baris[j]=i;O[i]=LABEL_KTP[j]+" : "+C[i][j].v;i++;j++}else if(D[i][j]===D[i+1][j])i++;else j++}
+  /* label yang rusak total: bila jumlah baris di antara dua label yang dikenal pas, isi sesuai urutan */
+  var a=-1;for(j=0;j<J;j++){if(baris[j]===undefined)continue;
+    if(a>=0&&j-a>1&&a>=2&&baris[j]-baris[a]===j-a){for(i=1;i<j-a;i++)O[baris[a]+i]=LABEL_KTP[a+i]+" : "+L[baris[a]+i].replace(/^[^:;]*[:;]\s*/,"")}
+    a=j}
+  return O}
 function parseKTP(text){
-  var out={},L=String(text||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),all=L.join("\n");
+  var out={},L=String(text||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);L=rapikanLabel(L);var all=L.join("\n");
   function pick(re){for(var i=0;i<L.length;i++){var m=L[i].match(re);if(m)return ktpClean(m[1])}return ""}
   function pickDate(){var re=/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/;
     for(var i=0;i<L.length;i++){if(/berlaku|seumur/i.test(L[i]))continue;var m=L[i].match(re);if(!m)continue;
@@ -1515,22 +1538,27 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
     var inp=$(p+"_ktp"),box=$(p+"_ktp_msg"),busy=false;if(!inp)return;
     function msg(t,cls){box.textContent=t;box.className="ktpm"+(cls?" "+cls:"")}
     function setBtns(dis){var b1=$(p+"_ktp_rescan"),b2=$(p+"_ktp_warp");if(b1)b1.disabled=dis;if(b2)b2.disabled=dis}
+    var mentah=[];function catat(t){mentah.push(t);return t}
+    function tampilMentah(){var d=$(p+"_ktp_raw");if(d)d.remove();if(!mentah.length)return;
+      d=document.createElement("details");d.id=p+"_ktp_raw";d.className="ktpm";var sm=document.createElement("summary");sm.textContent="Lihat teks hasil baca";
+      var pre=document.createElement("pre");pre.style.cssText="white-space:pre-wrap;user-select:text";pre.textContent=mentah.map(function(t,i){return "--- Bacaan "+(i+1)+" ---\n"+t}).join("\n");
+      d.appendChild(sm);d.appendChild(pre);box.parentNode.insertBefore(d,box.nextSibling)}
     function tessRead(src){return getWorker().then(function(w){
       nikLabel=null;
-      return readLines(w,prep(src,"adap"),6).then(function(t1){var r1=parseKTP(t1);
+      return readLines(w,prep(src,"adap"),6).then(function(t1){var r1=parseKTP(catat(t1));
         if(ktpScore(r1)>=8)return r1;
         onProg("Membaca ulang dengan kontras tinggi…");
-        return readLines(w,prep(src,"bin"),6).then(function(t2){var r12=mergeKTP(r1,parseKTP(t2));
+        return readLines(w,prep(src,"bin"),6).then(function(t2){var r12=mergeKTP(r1,parseKTP(catat(t2)));
           if(ktpScore(r12)>=8)return r12;
           onProg("Membaca ulang dengan skala abu-abu…");
-          return readLines(w,prep(src,"gray"),6).then(function(t3){return mergeKTP(r12,parseKTP(t3))})})})
+          return readLines(w,prep(src,"gray"),6).then(function(t3){return mergeKTP(r12,parseKTP(catat(t3)))})})})
       .then(function(r){onProg("Memeriksa NIK digit demi digit…");
         return nikRead(w,src).then(function(n){
           if(n){var q=(r.nik||"").length===16?r.nik:"";n=n.replace(/\?/g,function(m,i){return q?q.charAt(i):"?"});
             if(n.indexOf("?")<0){r.nik=n}else r.nik=""}
           return r})})})}
     function runScan(im,f,isRescan){
-      if(busy)return;busy=true;setBtns(true);
+      if(busy)return;busy=true;setBtns(true);mentah=[];
       var pct=1,teks=isRescan?"Memindai ulang dari hasil potongan…":"Menyiapkan foto…",pb=null;
       if(isRescan){var row=$(p+"_ktp_act");pb=$(p+"_ktp_prog");
         if(!pb&&row){pb=document.createElement("small");pb.id=p+"_ktp_prog";row.parentNode.insertBefore(pb,row.nextSibling)}
@@ -1543,7 +1571,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         if(!isRescan&&im){try{saveKtp(p,im,box)}catch(e){}}
         var src=KTPOCR[p]||im;
         return paddleRead(p,f,src).then(function(t){return{src:src,t:t}},function(){return{src:src,t:""}})})
-      .then(function(o){var rp=o.t?parseKTP(o.t):null;
+      .then(function(o){var rp=o.t?parseKTP(catat(o.t)):null;
         if(rp&&ktpScore(rp)>=9&&rp.nik&&rp.nik.length===16&&!/\S{13,}/.test(rp.nama||"")){engine=paddleLabel;return rp}
         onProg("Memeriksa ulang dengan Tesseract…");
         return tessRead(o.src).then(function(rt){engine=rp&&ktpScore(rp)>0?paddleLabel+" + Tesseract":"Tesseract"+(paddleGagal?" (PaddleOCR tidak tersedia)":"");return rp&&ktpScore(rp)>0?spasiNama(mergeKTP(rp,rt),rp,rt):rt},
@@ -1556,7 +1584,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         else msg("Terisi "+o.n+" kolom (bertanda kuning). Ini hanya bantuan awal, periksa dan ubah langsung di kolomnya bila ada yang salah.","ok");
         if(o.n&&engine&&box.textContent)box.textContent+=" [Dibaca dengan "+engine+"]"})
       .catch(function(e){var t=String(e&&e.message||e);if(/importScripts|NetworkError|Failed to fetch|Load failed|network/i.test(t))t="Koneksi untuk memuat pembaca KTP terputus. Pastikan internet stabil lalu unggah KTP lagi, atau isi data secara manual.";msg("Gagal membaca KTP: "+t,"err")})
-      .then(function(){clearInterval(jam);if(pb){pb.className=box.className;pb.textContent=(/^Gagal/.test(box.textContent)?"":"100% · ")+box.textContent}
+      .then(function(){clearInterval(jam);tampilMentah();if(pb){pb.className=box.className;pb.textContent=(/^Gagal/.test(box.textContent)?"":"100% · ")+box.textContent}
         busy=false;setBtns(false);inp.value=""})}
     runKtpOcr[p]=function(){
       if(busy)return;
@@ -2569,7 +2597,7 @@ function hMuat(r){
   addRiwayat(true);                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
   Object.keys(KTPIMG).forEach(function(k){delete KTPIMG[k]});
   Object.keys(KTPOCR).forEach(function(k){delete KTPOCR[k]});
-  ["s","i","sA","sI","iA","iI","w","sk1","sk2","ay","ib"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_act","_ktp_warp","_ktp_rescan","_ktp_prog"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
+  ["s","i","sA","sI","iA","iI","w","sk1","sk2","ay","ib"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_act","_ktp_warp","_ktp_rescan","_ktp_prog","_ktp_raw"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
   Array.prototype.forEach.call(document.querySelectorAll("#form input,#form textarea"),function(e){if(e.type==="checkbox"||e.type==="file")return;e.value=""});
   function pasang(k){var c=Object.assign({},r.c||{});
     restoreDraft({v:r.v,c:c,t:r.t,k:k||undefined});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
