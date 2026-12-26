@@ -1280,6 +1280,12 @@ function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=0;j<=b.len
   for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));return m[a.length][b.length]}
 function tc(x){return (x||"").toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
 var BUKAN_NAMA=/^(ISLAM|KRISTEN|KATH?OLIK|HINDU|BUDD?HA|KONGHUCU|(BELUM )?KAWIN|CERAI( HIDUP| MATI)?|WNI|WNA|SEUMUR HIDUP|LAKI[ -]*LAKI|PEREMPUAN|WIRASWASTA)$/;
+/* potong nama begitu ketemu kata yang mirip label KTP (label sering salah baca, mis. "TEMATTGLAR") */
+function potongLabel(v){var t=String(v||"").split(/\s+/).filter(Boolean),lbl=["TEMPAT","LAHIR","JENIS","KELAMIN","ALAMAT","AGAMA","PEKERJAAN","KECAMATAN"],o=[],i;
+  for(i=0;i<t.length;i++){var k=t[i].toUpperCase().replace(/[^A-Z]/g,"");
+    if(i>0&&(/PEREMPUAN|DARAH|LAKILAKI/.test(k)||lbl.some(function(w){return k.length>=w.length&&lev(k.slice(0,w.length),w)<=(w.length>=6?2:w==="KELAMIN"?2:0)})))break;
+    o.push(t[i])}
+  return o.join(" ")}
 function parseKTP(text){
   var out={},L=String(text||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),all=L.join("\n");
   function pick(re){for(var i=0;i<L.length;i++){var m=L[i].match(re);if(m)return ktpClean(m[1])}return ""}
@@ -1296,20 +1302,21 @@ function parseKTP(text){
   (function(){var ni=-1,ti=-1,i;for(i=0;i<L.length;i++){if(/^\s*n[a4]ma/i.test(L[i])){ni=i;break}}
     if(ni<0)return;
     for(i=ni+1;i<L.length&&i<=ni+4;i++){if(/tempat|lahir|jenis|kelamin|(^|\D)\d{1,2}\s*[-\/.]\s*\d{1,2}\s*[-\/.]\s*\d{4}/i.test(L[i])){ti=i;break}}
-    var akhir=ti<0?Math.min(L.length,ni+3):ti;
+    var akhir=Math.min(ti<0?L.length:ti,ni+2);
     for(i=ni+1;i<akhir;i++){
       if(/alamat|gol\.?\s*darah|agama|status|pekerjaan|kewarga|berlaku|kecamatan|desa/i.test(L[i]))break;
       var kata=L[i].split(/[\s:;|]+/).map(function(w){return /\d/.test(w)?"":w.replace(/[^A-Za-z'.\-]/g,"").replace(/^[.\-']+|[\-']+$/g,"")}).filter(Boolean);
+      if(potongLabel("X "+kata.join(" "))!=="X "+kata.join(" "))break;
       if(kata.join("").replace(/[^A-Za-z]/g,"").length<3){if(ti<0)break;continue}
       out.nama=(out.nama+" "+kata.join(" ").toUpperCase()).trim()}})();
   if(BUKAN_NAMA.test(out.nama))out.nama="";
   if(!out.nama)(function(){var ti=-1,i,j,hasil=[];for(i=0;i<L.length;i++){if(/tempat|t[ge]l\s*lah|(^|\D)\d{1,2}\s*[-\/.]\s*\d{1,2}\s*[-\/.]\s*\d{4}/i.test(L[i])){ti=i;break}}
-    for(j=ti-1;j>=0&&j>=ti-3;j--){
+    for(j=ti-1;j>=0&&j>=ti-4;j--){
       if(/N[I1l|]K/i.test(L[j])||ktpDigits(L[j]).length>=10){out.nama=hasil.join(" ");return}
       var t=L[j].replace(/^[^:;]*[:;]/,"").replace(/^\s*(n[a4]m[a4]|nma|narna)\b/i,"").replace(/[^A-Za-z'.\- ]/g," ").replace(/\s{2,}/g," ").replace(/^[\s.\-']+|[\s\-']+$/g,"").toUpperCase();
       if(/PROVINSI|KABUPATEN/.test(t))return;
-      if(t.replace(/[^A-Z]/g,"").length>=3&&!BUKAN_NAMA.test(t))hasil.unshift(t)}})();
-  out.nama=fixNama(out.nama);
+      if(t.replace(/[^A-Z]/g,"").length>=3&&!BUKAN_NAMA.test(t)&&potongLabel("X "+t)==="X "+t)hasil.unshift(t)}})();
+  out.nama=fixNama(potongLabel(out.nama));
   var t=pick(/tempat.{0,8}lahir\s*[:;.\-]*\s*(.+)/i)||fz("tempattgllahir")||pickDate();
   var dm=t.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/);
   if(dm){var da=+dm[1],mo=+dm[2],ye=+dm[3];if(da>=1&&da<=31&&mo>=1&&mo<=12&&ye>=1900&&ye<=2100)out.tgl=ye+"-"+pad(mo)+"-"+pad(da)}
