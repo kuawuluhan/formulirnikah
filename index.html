@@ -1279,6 +1279,7 @@ function ktpDigits(v){return (v||"").toUpperCase().replace(/[ODQ]/g,"0").replace
 function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=0;j<=b.length;j++)m[0][j]=j;
   for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));return m[a.length][b.length]}
 function tc(x){return (x||"").toLowerCase().replace(/(^|\s)(\S)/g,function(m,a,b){return a+b.toUpperCase()})}
+var BUKAN_NAMA=/^(ISLAM|KRISTEN|KATH?OLIK|HINDU|BUDD?HA|KONGHUCU|(BELUM )?KAWIN|CERAI( HIDUP| MATI)?|WNI|WNA|SEUMUR HIDUP|LAKI[ -]*LAKI|PEREMPUAN|WIRASWASTA)$/;
 function parseKTP(text){
   var out={},L=String(text||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),all=L.join("\n");
   function pick(re){for(var i=0;i<L.length;i++){var m=L[i].match(re);if(m)return ktpClean(m[1])}return ""}
@@ -1287,7 +1288,7 @@ function parseKTP(text){
       var tk=L[i].slice(0,m.index).split(/\s+/).filter(Boolean),c=-1;
       tk.forEach(function(w,ix){var q=w.toLowerCase().replace(/[^a-z]/g,"");if(q.length>=3&&lev(q.slice(-5),"lahir")<=2)c=ix});
       tk=c>=0?tk.slice(c+1):tk.slice(-1);return ktpClean(tk.join(" ")+" "+m[0])}return ""}
-  function fz(lab){var mx=Math.ceil(lab.length*.3);for(var i=0;i<L.length;i++){var j=L[i].search(/[:;]/);if(j<2)continue;var k=L[i].slice(0,j).toLowerCase().replace(/[^a-z]/g,"");if(k&&Math.abs(k.length-lab.length)<=mx&&lev(k,lab)<=mx)return ktpClean(L[i].slice(j+1))}return ""}
+  function fz(lab){var mx=Math.ceil(lab.length*.3);for(var i=0;i<L.length;i++){var j=L[i].search(/[:;]/);if(j<2)continue;var k=L[i].slice(0,j).toLowerCase().replace(/[^a-z]/g,"");if(lab==="nama"&&k&&lev(k,"agama")<=1)continue;if(k&&Math.abs(k.length-lab.length)<=mx&&lev(k,lab)<=mx)return ktpClean(L[i].slice(j+1))}return ""}
   var nk=ktpDigits(pick(/\bN[I1l|]K\b\s*[:;.\-]*\s*(.+)/i)).slice(0,16);
   if(nk.length<16){for(var i=0;i<L.length;i++){var m=L[i].replace(/\s/g,"").match(/[0-9OoDQIl|!ZSBG]{15,17}/);if(m){var d=ktpDigits(m[0]);if(d.length===16){nk=d;break}}}}
   if(nk.length===16)out.nik=nk;else if(nk.length>=10)out.nikSebagian=nk;
@@ -1301,6 +1302,13 @@ function parseKTP(text){
       var kata=L[i].split(/[\s:;|]+/).map(function(w){return /\d/.test(w)?"":w.replace(/[^A-Za-z'.\-]/g,"").replace(/^[.\-']+|[\-']+$/g,"")}).filter(Boolean);
       if(kata.join("").replace(/[^A-Za-z]/g,"").length<3){if(ti<0)break;continue}
       out.nama=(out.nama+" "+kata.join(" ").toUpperCase()).trim()}})();
+  if(BUKAN_NAMA.test(out.nama))out.nama="";
+  if(!out.nama)(function(){var ti=-1,i,j,hasil=[];for(i=0;i<L.length;i++){if(/tempat|t[ge]l\s*lah|(^|\D)\d{1,2}\s*[-\/.]\s*\d{1,2}\s*[-\/.]\s*\d{4}/i.test(L[i])){ti=i;break}}
+    for(j=ti-1;j>=0&&j>=ti-3;j--){
+      if(/N[I1l|]K/i.test(L[j])||ktpDigits(L[j]).length>=10){out.nama=hasil.join(" ");return}
+      var t=L[j].replace(/^[^:;]*[:;]/,"").replace(/^\s*(n[a4]m[a4]|nma|narna)\b/i,"").replace(/[^A-Za-z'.\- ]/g," ").replace(/\s{2,}/g," ").replace(/^[\s.\-']+|[\s\-']+$/g,"").toUpperCase();
+      if(/PROVINSI|KABUPATEN/.test(t))return;
+      if(t.replace(/[^A-Z]/g,"").length>=3&&!BUKAN_NAMA.test(t))hasil.unshift(t)}})();
   out.nama=fixNama(out.nama);
   var t=pick(/tempat.{0,8}lahir\s*[:;.\-]*\s*(.+)/i)||fz("tempattgllahir")||pickDate();
   var dm=t.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/);
@@ -1447,6 +1455,8 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
       else{el.value=v;if(el.tagName==="SELECT"&&el.value!==v){el.value="";return}}
       el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));
       el.classList.add("auto");n++}
+    if(!r.nama){var en=$(p+"_nama");if(en&&(en.classList.contains("auto")||BUKAN_NAMA.test(en.value))){en.value="";en.classList.remove("auto");en.dispatchEvent(new Event("input",{bubbles:true}))}
+      warn.push("nama tidak terbaca, ketik sesuai KTP")}
     put("nama",r.nama);put("nik",r.nik||r.nikSebagian);put("kerja",r.kerja);put("alm",r.alm);
     if(couple){
       put("tmp",tc(r.tmp));put("tgl",r.tgl);
