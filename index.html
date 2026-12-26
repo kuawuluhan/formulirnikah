@@ -1452,7 +1452,13 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
           return r})})})}
     function runScan(im,f,isRescan){
       if(busy)return;busy=true;setBtns(true);
-      msg(isRescan?"Memindai ulang dari hasil potongan…":"Menyiapkan foto…");onProg=function(t){msg(t)};
+      var pct=1,teks=isRescan?"Memindai ulang dari hasil potongan…":"Menyiapkan foto…",pb=null;
+      if(isRescan){var row=$(p+"_ktp_act");pb=$(p+"_ktp_prog");
+        if(!pb&&row){pb=document.createElement("small");pb.id=p+"_ktp_prog";row.parentNode.insertBefore(pb,row.nextSibling)}
+        if(pb){pb.className="ktpm";pb.setAttribute("role","status")}}
+      var tampil=function(){var t=teks+" "+Math.round(pct)+"%";msg(t);if(pb)pb.textContent=t};
+      onProg=function(t){teks=String(t).replace(/\s*\d+%$/,"");pct=Math.min(95,pct+2);tampil()};
+      var jam=setInterval(function(){pct+=(95-pct)*.025;tampil()},400);tampil();
       var engine="";
       Promise.resolve().then(function(){
         if(!isRescan&&im){try{saveKtp(p,im,box)}catch(e){}}
@@ -1470,7 +1476,8 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
         else msg("Terisi "+o.n+" kolom (bertanda kuning). Ini hanya bantuan awal, periksa dan ubah langsung di kolomnya bila ada yang salah.","ok");
         if(o.n&&engine&&box.textContent)box.textContent+=" [Dibaca dengan "+engine+"]"})
       .catch(function(e){var t=String(e&&e.message||e);if(/importScripts|NetworkError|Failed to fetch|Load failed|network/i.test(t))t="Koneksi untuk memuat pembaca KTP terputus. Pastikan internet stabil lalu unggah KTP lagi, atau isi data secara manual.";msg("Gagal membaca KTP: "+t,"err")})
-      .then(function(){busy=false;setBtns(false);inp.value=""})}
+      .then(function(){clearInterval(jam);if(pb){pb.className=box.className;pb.textContent=(/^Gagal/.test(box.textContent)?"":"100% · ")+box.textContent}
+        busy=false;setBtns(false);inp.value=""})}
     runKtpOcr[p]=function(){
       if(busy)return;
       if(KTPOCR[p]){runScan(KTPOCR[p],null,true);return}
@@ -2482,7 +2489,7 @@ function hMuat(r){
   addRiwayat(true);                                     /* isian yang sedang dibuka disimpan dulu supaya tidak hilang */
   Object.keys(KTPIMG).forEach(function(k){delete KTPIMG[k]});
   Object.keys(KTPOCR).forEach(function(k){delete KTPOCR[k]});
-  ["s","i","sA","sI","iA","iI","w","sk1","sk2","ay","ib"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_act","_ktp_warp","_ktp_rescan"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
+  ["s","i","sA","sI","iA","iI","w","sk1","sk2","ay","ib"].forEach(function(p){["_ktp_pv","_ktp_adj","_ktp_act","_ktp_warp","_ktp_rescan","_ktp_prog"].forEach(function(x){var e=$(p+x);if(e&&e.parentNode)e.parentNode.removeChild(e)})});
   Array.prototype.forEach.call(document.querySelectorAll("#form input,#form textarea"),function(e){if(e.type==="checkbox"||e.type==="file")return;e.value=""});
   function pasang(k){var c=Object.assign({},r.c||{});
     restoreDraft({v:r.v,c:c,t:r.t,k:k||undefined});saveDraft();window.scrollTo({top:0,behavior:"smooth"});
