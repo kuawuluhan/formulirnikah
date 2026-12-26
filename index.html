@@ -1230,12 +1230,15 @@ function parseKTP(text){
   if(nk.length<16){for(var i=0;i<L.length;i++){var m=L[i].replace(/\s/g,"").match(/[0-9OoDQIl|!ZSBG]{15,17}/);if(m){var d=ktpDigits(m[0]);if(d.length===16){nk=d;break}}}}
   if(nk.length===16)out.nik=nk;
   out.nama=(pick(/^\s*nama\s*[:;.\-]*\s*(.+)/i)||fz("nama")).replace(/[\u2018\u2019\u02BC\u02BB`\u00B4]/g,"'").replace(/[^A-Za-z'.\- ]/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();/* nama panjang di KTP turun ke baris berikutnya (tanpa label/titik dua): gabungkan sampai ketemu baris label berikutnya */
-  (function(){var ni=-1;for(var i=0;i<L.length;i++){if(/^\s*n[a4]ma\s*[:;.\-]/i.test(L[i])){ni=i;break}}
+  (function(){var ni=-1,ti=-1,i;for(i=0;i<L.length;i++){if(/^\s*n[a4]ma/i.test(L[i])){ni=i;break}}
     if(ni<0)return;
-    for(var j=ni+1;j<=ni+2&&j<L.length;j++){var ln=L[j].replace(/^[:;.\-\s]+/,"").trim();
-      if(!ln||/[:;\d\/]/.test(ln)||!/^[A-Za-z'.\- ]{2,}$/.test(ln))break;
-      if(/tempat|t[ge]l\s*lahir|jenis|kelamin|alamat|gol\.?\s*darah|agama|status|pekerjaan|kewarga|berlaku|kecamatan|desa/i.test(ln))break;
-      out.nama=(out.nama+" "+ln.toUpperCase()).replace(/\s{2,}/g," ").trim()}})();
+    for(i=ni+1;i<L.length&&i<=ni+4;i++){if(/tempat|lahir|jenis|kelamin|(^|\D)\d{1,2}\s*[-\/.]\s*\d{1,2}\s*[-\/.]\s*\d{4}/i.test(L[i])){ti=i;break}}
+    var akhir=ti<0?Math.min(L.length,ni+3):ti;
+    for(i=ni+1;i<akhir;i++){
+      if(/alamat|gol\.?\s*darah|agama|status|pekerjaan|kewarga|berlaku|kecamatan|desa/i.test(L[i]))break;
+      var kata=L[i].split(/[\s:;|]+/).map(function(w){return /\d/.test(w)?"":w.replace(/[^A-Za-z'.\-]/g,"").replace(/^[.\-']+|[\-']+$/g,"")}).filter(Boolean);
+      if(kata.join("").replace(/[^A-Za-z]/g,"").length<3){if(ti<0)break;continue}
+      out.nama=(out.nama+" "+kata.join(" ").toUpperCase()).trim()}})();
   out.nama=fixNama(out.nama);
   var t=pick(/tempat.{0,8}lahir\s*[:;.\-]*\s*(.+)/i)||fz("tempattgllahir")||pickDate();
   var dm=t.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/);
@@ -1334,10 +1337,7 @@ function parseKTP(text){
   out.stat=(pick(/status\s*perk\w*\s*[:;.\-]*\s*(.+)/i)||fz("statusperkawinan")).toUpperCase();
   out.kerja=(pick(/pekerjaan\s*[:;.\-]*\s*(.+)/i)||fz("pekerjaan")).toUpperCase();
   out.wn=(pick(/kewarganegaraan\s*[:;.\-]*\s*(.+)/i)||fz("kewarganegaraan")).toUpperCase();
-  ktpFixNik(out);
   return out}
-function ktpFixNik(out){if(out.nik&&out.nik.length===16&&out.tgl&&out.jk){var tg=out.tgl.split("-"),ex=pad(+tg[2]+(out.jk==="P"?40:0))+pad(+tg[1])+tg[0].slice(2);
-  if(out.nik.slice(6,12)!==ex){out.nik=out.nik.slice(0,6)+ex+out.nik.slice(12);out.nikFix=1}}}
 /* nama: PaddleOCR sering menempelkan kata tanpa spasi (IFFAMIFTAHUROHMAH). Dipisah lagi memakai daftar kata nama umum. */
 var NAMAW={};"RISQI RISQY RISKY RIZQY RISTA MIFTAHUROHMAH MIFTAHURRAHMAN ASSIDDIQI ASSIDDIQ ASSIDIQI SIDDIQI ZAHROH ROHMAHWATI AS SYIFAUL ABDUL ABDULLAH ABDUR ABDURRAHIM ABDURRAHMAN ABU ABUL ACHMAD AFIF AFIFAH AFIFUDDIN AGUS AHMAD AHMADI AHSANUL AKBAR AKHMAD AKMAL ALFI ALFIN ALI ALIF ALIYA ALIYAH ALVI ALVIN AMALIA AMALIYAH AMELIA AMIN AMINAH AMIR AMIRUL ANA ANAS ANDI ANDRE ANDRI ANGGA ANGGRAINI ANI ANIS ANISA ANISAH ANNA APRILIA ARDI ARDIANSYAH ARI ARIEF ARIF ARIFIN ARINI ARIS ARIYANTO ARUM ARYA ASIH ASMA ASMAUL ASNA ASRI ASYIFA ASYROFI ATIK ATIKA AULIA AULIYA AYU AZHAR AZIZ AZIZAH AZKA AZZAHRA BADRUL BAGUS BAHRUL BAHTIAR BAIQ BAMBANG BASIR BASORI BAYU BELLA BINTANG BUDI CAHYA CAHYO CANDRA CHOIRIYAH CHOIRUL CHOIRUN CHOLIFAH CHUSNUL CINTA CITRA DANI DARMAWAN DAUD DAWAM DEDI DEVI DEWA DEWI DIAN DIANA DIKA DIMAS DINA DINI DITA DIYAH DIYAN DONI DWI DWIKI EFENDI EKA EKO ELI ELIS ELSA EMA ENDANG ERIK ERLINA ERNA ERWIN EVA EVI FADHIL FADIL FADILLAH FAHMA FAHMI FAHRUL FAIRUZ FAISAL FAIZ FAIZAH FAIZIN FAJAR FANI FARAH FARAS FARHAN FARHATUL FARID FARIDA FATHONI FATHUL FATHUR FATIMA FATIMAH FATMA FAUZAN FAUZI FAUZIA FAUZIAH FAUZIYAH FEBRI FERDY FIKRI FIRA FIRDA FIRDAUS FIRDHA FIRMAN FITA FITRAH FITRI FITRIA FITRIANI FITRIYAH GALIH GHOFUR GILANG GITA HABIB HADI HAFID HAFIDZ HAFSAH HAIRUL HAKIM HALIM HALIMAH HAMDAN HAMID HAMIDAH HAMZAH HANA HANIF HANIFAH HANIM HARI HARIS HARTONO HASAN HASANAH HASBI HASBIYALLAH HASIM HASYIM HAYATUN HENDRA HENDRI HERI HERMAN HERU HESTI HIDAYAT HIDAYATI HIDAYATUL HILMI HOLIFAH HUDA HUDAYA HUSAIN HUSEN HUSIN HUSNUL IBNU IBRAHIM IDA IDRIS IFA IFFA IFFAH IKA IKHSAN ILHAM ILMA IMAM IMRON IMRONI INAYAH INAYATUL INDAH INDAHSARI INDRA INTAN IQBAL IRAWAN IRFAN IRFANI IRMA ISKANDAR ISLAMIYAH ISMA ISMAIL ISNA ISNAINI ISROFIL ISTI ISTIQOMAH ITA IZZATUL IZZUL JAMAL JAMILA JANUAR JAUHAR JAZILAH JIHAN JOKO JULI JUMAT JUNAID JUNAIDI KAMAL KAMILA KARIM KARTIKA KHAIRIYAH KHAIRUL KHAIRUN KHALIL KHANSA KHOIRIN KHOIRIYAH KHOIRUL KHOIRUN KHOLIFAH KHOLIK KHOTIB KHUSNUL KIRANA KURNIA KURNIAWAN KUSUMA LAILA LAILATUL LAILATUN LAILI LAILIYAH LARAS LATHIFAH LATIF LENI LESTARI LIA LILIS LINA LISA LISTIANA LUBNA LUKMAN LUQMAN LUTFI LUTFIAH LUTFIYAH LUTHFI MAHARANI MAHDI MAHESA MAHFUD MAHFUDZ MAHMUD MAHMUDAH MAIMUNAH MAISAROH MALIK MALIKAH MANSUR MARDIANA MARDIYAH MARIA MARIAM MARIYAM MARTA MARYAM MARYATI MASITHOH MASRUR MASRUROH MASYITOH MAULANA MAULID MAULIDAH MAULIDIA MAULIDYA MAWAR MAYA MEGA MELA MELI MIFTA MIFTAH MIFTAHUL MIFTAHUR MIFTAHURROHMAH MILA MIRZA MISBAHUL MOCHAMAD MOCHAMMAD MOH MOHAMAD MOHAMED MOHAMMAD MUBARAK MUBAROK MUCHAMAD MUCHAMMAD MUFARIDAH MUFID MUFIDAH MUFLIHAH MUH MUHAIMIN MUHAJIR MUHAMAD MUHAMMAD MUHAMMADUN MUHIBBAH MUHLISIN MUHSIN MUHTADI MUHTAROM MUJIB MUJIONO MUKAROMAH MUKHLIS MUKTI MULYANI MUNA MUNAWAROH MUNIR MUNIRAH MUNTAHA MUSA MUSHOFA MUSLIM MUSLIMAH MUSTAFA MUSTAKIM MUSTAQIM MUSTOFA MUZAYYANAH NABIL NABILA NADIA NADIYA NAFI NAFISAH NAILA NAILUL NAJIB NAJLA NAJWA NANDA NANI NASIHIN NASIKHAH NASIR NASRUL NAUFAL NAYLA NAZILAH NIA NIDA NIKMAH NIKMATUL NIKMATUS NINA NINGRUM NINGSIH NISA NISAA NISAK NOVAL NOVI NOVITA NUGROHO NUR NURAINI NURANI NURCHOLIS NURDIN NURFADILAH NURFITRIA NURHADI NURHALIZA NURHASAN NURHAYATI NURI NURIL NURJANAH NURKHOLIS NURMALA NURMALASARI NURSALIM NURSYAFA NURUDDIN NURUL NURWAHID NUZULUL OKTA OKTAVIA ONI PANGESTU PARAMITA PERMATA PRASETYA PRASETYO PRATAMA PRATIWI PUJI PURNAMA PURWANTO PUSPA PUSPITA PUTERI PUTRA PUTRI PUTU QOLBI QOMARIYAH QURROTA QURROTUL RACHMAN RACHMAT RADEN RAFI RAFIQ RAFLI RAHARJO RAHAYU RAHIM RAHMA RAHMADI RAHMAH RAHMAN RAHMAT RAHMATUL RAHMAWATI RAHMI RAISA RAMADAN RAMADHAN RAMLI RANI RATIH RATNA RAYHAN REFI RENI RETNO REVA REZA RIANA RICKY RIDHO RIDWAN RIFAI RIFKI RIFQI RINA RISA RISKA RISKI RIZAL RIZKA RIZKI RIZQI ROBBY ROBI RODIAH ROFIQ ROFIQAH ROHIM ROHMAH ROHMAN ROHMAT ROHMATUL ROIS ROMADHON ROMLAH ROSA ROSIDAH ROSITA ROSYAD ROSYID ROSYIDA ROSYIDAH ROZI RUDI RUDY RUKMANA RUSDI SABRINA SAFIRA SAFITRI SAHRUL SAID SAIFA SAIFI SAIFUDDIN SAIFUL SAIFULLAH SALAMAH SALEHA SALIM SALMA SALSABILA SAMSUL SAMSURI SANTI SANTOSO SAPUTRA SAPUTRI SARI SARIFAH SARIFUDDIN SAVITRI SAYYIDAH SELVI SEPTIAN SEPTIANI SETIAWAN SETIAWATI SHINTA SHOFIA SHOFIYAH SHOLEH SHOLEHAH SHOLIHAH SHOLIHIN SIDDIQ SIDIQ SINTA SIROJUL SITI SOFIA SOFIAN SOFIYAH SOLEH SOLEHA SOLIHIN SOLIKHIN SRI SUBUR SUCI SUDARSONO SUGENG SUHARTO SUKAMTI SUKMA SULAIMAN SULTAN SULTON SUMARNI SUMIATI SUNARTO SUPARMAN SUPRAPTO SUPRIYANTO SURYA SURYANI SUSANTI SUSANTO SUSILO SUTIKNO SUTRISNO SUWITO SYAFI SYAFIQ SYAHDAN SYAHRA SYAHRIL SYAHRUL SYAIFUDDIN SYAIFUL SYAIFULLAH SYAKIRA SYARIF SYARIFAH SYARIFUDDIN SYIFA SYIFAUL TAUFAN TAUFIK TAUFIQ TAUFIQOH TAUFIQURROHMAN TAZKIYA TEGUH TIARA TITIK TOHA TOHIR TRI TRIA TRIANA TSALITSA ULFA ULFAH ULIL UMAIROH UMAMI UMAR UMI UMMI UMMU URSULA USMAN UTAMI UTOMO VANIA VERA VIA VINA WAFA WAHID WAHIDAH WAHYU WAHYUDI WAHYUNI WAHYUNINGSIH WANTI WARDAH WARDI WIDIA WIDODO WIDYA WIJAYA WIJI WILDAN WINARTI WINDA WINDI YAHYA YANTI YASIN YASMIN YASMINE YENI YOGA YOSI YUDHA YUDI YULI YULIA YULIANA YULIANTI YUNI YUNITA YUSRIL YUSRON YUSUF ZAENAL ZAHIRA ZAHRA ZAHROTUL ZAHROTUN ZAIDAH ZAINAB ZAINAL ZAINUDDIN ZAINUL ZAKARIA ZAKI ZAKIA ZAKIYAH ZIDAN ZUBAIDAH ZUHDI ZUHRI ZUHRIYAH ZULAIKHA ZULAIKHAH ZULFA ZULFIKAR ZULKIFLI".split(" ").forEach(function(w){NAMAW[w]=1});
 function segTok(t){var n=t.length,i,j,c=[0],bk=[];
@@ -1362,7 +1362,9 @@ function fixTanda(v){var t=String(v||"").split(/\s+/).filter(Boolean),o=[],i;
   return o.join(" ")}
 function fixNama(v){return fixTanda(String(v||"").split(/\s+/).map(function(t){return (t.length>=10&&!NAMAW[t])?segTok(t):t}).join(" "))}
 /* nama dari Paddle masih menempel panjang: pakai spasi dari Tesseract bila huruf-hurufnya mirip */
-function spasiNama(m,rp,rt){var a=(rp.nama||""),b=(rt.nama||"");
+function spasiNama(m,rp,rt){var a=(rp.nama||""),b=(rt.nama||"").replace(/(\s+[A-Z]{1,2})+$/,"");
+  var x0=a.replace(/[^A-Z]/g,""),y0=b.replace(/[^A-Z]/g,""),kata=function(v){return v.split(" ").length};
+  if(x0.length>=5&&y0.length>=x0.length&&kata(b)>kata(a)&&(/\S{13,}/.test(a)||y0.length-x0.length>=4)&&lev(x0,y0.slice(0,x0.length))<=Math.max(1,Math.floor(x0.length*.1))){m.nama=b;return m}
   if(/\S{13,}/.test(a)&&b.indexOf(" ")>0){var x=a.replace(/ /g,""),y=b.replace(/ /g,"");if(lev(x,y)<=Math.max(2,Math.floor(x.length*.2)))m.nama=b}
   return m}
 function ktpScore(r){var n=0;["nik","nama","tmp","tgl","jk","alm","agm","stat","kerja","wn"].forEach(function(k){if(r[k])n++});return n}
@@ -1403,6 +1405,7 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
     }else{
       put("tmp",tc(r.tmp));put("tgl",r.tgl);
     }
+    if(/\S{13,}/.test(r.nama||""))warn.push("nama mungkin belum lengkap atau spasinya hilang, cocokkan dengan KTP");
     if(!r.nik)warn.push("NIK tidak terbaca");
     if(!r.alm)warn.push("alamat tidak terbaca, isi manual");
     else if(!/RT \d+\/RW \d+/.test(r.alm)||!r.desaKtp)warn.push("alamat belum lengkap (RT/RW atau desa tidak terbaca), periksa dan lengkapi");
@@ -1445,7 +1448,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
       .then(function(r){onProg("Memeriksa NIK digit demi digit…");
         return nikRead(w,src).then(function(n){
           if(n){var q=(r.nik||"").length===16?r.nik:"";n=n.replace(/\?/g,function(m,i){return q?q.charAt(i):"?"});
-            if(n.indexOf("?")<0){r.nik=n;r.nikFix=0;ktpFixNik(r)}else r.nik=""}
+            if(n.indexOf("?")<0){r.nik=n}else r.nik=""}
           return r})})})}
     function runScan(im,f,isRescan){
       if(busy)return;busy=true;setBtns(true);
