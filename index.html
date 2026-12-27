@@ -1309,6 +1309,20 @@ function rapikanLabel(L){
     if(a>=0&&j-a>1&&a>=2&&baris[j]-baris[a]===j-a){for(i=1;i<j-a;i++)O[baris[a]+i]=LABEL_KTP[a+i]+" : "+L[baris[a]+i].replace(/^[^:;]*[:;]\s*/,"")}
     a=j}
   return O}
+/* kecamatan & desa/kelurahan se-Kabupaten Jember (31 kecamatan, 248 desa/kel; Kepmendagri 300.2.2-2138/2025, sumber github.com/cahyadsn/wilayah) */
+var WIL_JEMBER={};"JOMBANG:PADOMASAN,KETING,JOMBANG,NGAMPELREJO,WRINGINAGUNG,SARIMULYO;KENCONG:CAKRU,PASEBAN,KRATON,KENCONG,WONOREJO;SUMBERBARU:JAMINTORO,JATIROTO,KALIGLAGAH,JAMBESARI,YOSORATI,SUMBERAGUNG,GELANG,ROWOTENGAH,PRINGGOWIRAWAN,KARANGBAYAT;GUMUKMAS:KEPANJEN,MAYANGAN,GUMUKMAS,MENAMPU,TEMBOKREJO,PURWOASRI,BAGOREJO,KARANGREJO;UMBULSARI:SUKORENO,SIDOREJO,GUNUNGSARI,GADINGREJO,UMBULREJO,UMBULSARI,TANJUNGSARI,TEGALWANGI,PALERAN,MUNDUREJO;TANGGUL:TANGGULKULON,TANGGULWETAN,PATEMON,DARUNGAN,MANGGISAN,SELODAKON,KRAMAT SUKOHARJO,KLATAKAN;SEMBORO:PONDOKJOYO,PONDOKDALEM,REJOAGUNG,SEMBORO,SIDOMEKAR,SIDOMULYO;PUGER:MLOKOREJO,MOJOMULYO,MOJOSARI,PUGERKULON,WRINGINTELU,KASIYAN,BAGON,KASIYAN TIMUR,WONOSARI,JAMBEARUM,GRENDEN,PUGERWETAN;BANGSALSARI:CURAHKALONG,GAMBIRONO,BANGSALSARI,TUGUSARI,KARANGSONO,SUKOREJO,LANGKAP,TISNOGAMBAR,PETUNG,BANJARSARI,BADEAN;BALUNG:KARANGDUREN,KARANG SEMANDING,TUTUL,BALUNGKULON,BALUNGLOR,BALUNGKIDUL,CURAHLELE,GUMELAR;WULUHAN:LOJEJER,AMPEL,TAMANSARI,DUKUHDEMPOK,GLUNDENGAN,TANJUNGREJO,KESILIR;AMBULU:TEGALSARI,SABRANG,SUMBEREJO,AMBULU,KARANGANYAR,ANDONGSARI,PONTANG;RAMBIPUJI:NOGOSARI,CURAHMALANG,ROWOTAMTU,KALIWINING,PECORO,RAMBIPUJI,GUGUT,RAMBIGUNDAM;PANTI:PAKIS,KEMUNING SARI LOR,PANTI,GLAGAHWERO,SUCI,KEMIRI,SERUT;SUKORAMBI:JUBUNG,DUKUHMENCEK,SUKORAMBI,KARANGPRING,KLUNGKUNG;JENGGAWAH:KEMUNINGSARIKIDUL,WONOJATI,JENGGAWAH,KERTONEGORO,SRUNI,JATISARI,JATIMULYO,CANGKRING;AJUNG:SUKAMAKMUR,MANGARAN,PANCAKARYA,AJUNG,KLOMPANGAN,WIROWONGSO,ROWOINDAH;TEMPUREJO:SIDODADI,TEMPUREJO,ANDONGREJO,PONDOKREJO,WONOASRI,CURAHNONGKO,CURAHTAKIR,SANENREJO;KALIWATES:MANGLI,SEMPUSARI,KEBONAGUNG,KALIWATES,JEMBERKIDUL,KEPATIHAN,TEGALBESAR;PATRANG:BANJARSENGON,JUMERTO,GEBANG,SLAWU,BINTORO,JEMBERLOR,PATRANG,BARATAN;SUMBERSARI:KEBONSARI,SUMBERSARI,KRANJINGAN,KARANGREJO,TEGALGEDE,WIROLEGI,ANTIROGO;ARJASA:KEMUNINGLOR,DARSONO,ARJASA,CANDIJATI,BITING,KAMAL;MUMBULSARI:LENGKONG,KAWANGREJO,TAMANSARI,MUMBULSARI,SUCO,LAMPEJI,KARANG KEDAWUNG;PAKUSARI:PATEMON,BEDADUNG,SUMBERPINANG,SUBO,KERTOSARI,JATIAN,PAKUSARI;JELBUK:SUCOPANGEPOK,PANDUMAN,SUKOJEMBER,JELBUK,SUKOWIRYO,SUGERKIDUL;MAYANG:MRAWAN,MAYANG,SEPUTIH,TEGALWARU,TEGALREJO,SUMBERKEJAYAN,SIDOMUKTI;KALISAT:GUMUKSARI,SUKORENO,PATEMPURAN,SUMBERKALONG,SUMBERJERUK,GLAGAHWERO,KALISAT,AJUNG,PLALANGAN,GAMBIRAN,SUMBERKETEMPA,SEBANEN;LEDOKOMBO:LEMBENGAN,SUREN,KARANGPAITON,SUMBERANGET,SUKOGIDRI,LEDOKOMBO,SUMBERLESUNG,SUMBERSALAK,SLATENG,SUMBERBULUS;SUKOWONO:SUMBERWRINGIN,SUKOKERTO,SUMBERWARU,SUKOWONO,BALETBARU,SUKOREJO,SUKOSARI,ARJASA,SUMBERDANTI,POCANGAN,DAWUHANMANGLI,MOJOGEMI;SILO:SEMPOLAN,HARJOMULYO,KARANGHARJO,SILO,PACE,MULYOREJO,SUMBERJATI,GARAHAN,SIDOMULYO;SUMBERJAMBE:PLEREAN,SUMBERPAKEM,PRINGGONDANI,RANDUAGUNG,CUMEDAK,SUMBERJAMBE,GUNUNGMALANG,JAMBEARUM,ROWOSARI".split(";").forEach(function(x){var a=x.split(":");WIL_JEMBER[a[0]]=a[1].split(",")});
+function hurufW(v){return String(v||"").toUpperCase().replace(/^\s*(DESA|KELURAHAN|KEL\.?)\s+/,"").replace(/[^A-Z]/g,"")}
+/* nama resmi yang paling mirip; kosong bila tidak cukup mirip atau ada dua calon yang sama mirip */
+function miripW(v,list){var k=hurufW(v),mx=k.length<5?0:k.length<7?1:2,bd=99,hasil=[];
+  list.forEach(function(x){var d=lev(k,hurufW(x));if(d<bd){bd=d;hasil=[x]}else if(d===bd&&hasil.indexOf(x)<0)hasil.push(x)});
+  return k&&bd<=mx&&hasil.length===1?hasil[0]:""}
+function wilayahJember(desa,kec){
+  var K=Object.keys(WIL_JEMBER),kc=miripW(kec,K),ds="",semua=[];
+  if(kc)ds=miripW(desa,WIL_JEMBER[kc]);
+  if(!ds){K.forEach(function(n){semua=semua.concat(WIL_JEMBER[n])});ds=miripW(desa,semua);
+    if(ds&&kc&&hurufW(ds)!==hurufW(desa))ds="";   /* kecamatan diketahui: desa kecamatan lain hanya diterima bila ejaannya persis */
+    if(ds&&!kc&&!hurufW(kec)){var p=K.filter(function(n){return WIL_JEMBER[n].indexOf(ds)>=0});if(p.length===1)kc=p[0]}}
+  return {desa:ds,kec:kc}}
 function parseKTP(text){
   var out={},L=String(text||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);L=rapikanLabel(L);var all=L.join("\n");
   function pick(re){for(var i=0;i<L.length;i++){var m=L[i].match(re);if(m)return ktpClean(m[1])}return ""}
@@ -1408,11 +1422,14 @@ function parseKTP(text){
   if(!kec){for(var kl=0;kl<L.length&&!kec;kl++){if(/\bKUA\b|KANTOR|KABUPATEN|PROVINSI/i.test(L[kl]))continue;
       L[kl].split(/[\s:;]+/).forEach(function(tk){var u=tk.toUpperCase().replace(/[^A-Z]/g,"");if(!kec&&u.length>=6&&lev(u,"WULUHAN")<=2)kec="WULUHAN"})}}
   if(!kec&&DESA.indexOf(String(canon(desa,DESA)||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0)kec="WULUHAN";
-  desa=canon(desa,DESA);kec=canon(String(kec||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),["WULUHAN"]);if(kec&&kec.length>=5&&kec.length<=9&&lev(kec,"WULUHAN")<=2)kec="WULUHAN";kb=canon(kb,["JEMBER"]);
+  kec=String(kec||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");kb=canon(kb,["JEMBER"]);
+  var luar=!!kb&&!/JEMBER/i.test(kb),wj=luar?{desa:"",kec:""}:wilayahJember(desa,kec);
+  if(wj.kec)kec=wj.kec;if(wj.desa)desa=wj.desa;
+  out.kecKtp=wj.kec;
   /* desa kosong/keliru (mis. terbaca "WULUHAN" dari baris kecamatan): cari nama desa yang dikenal di seluruh teks, juga yang terpisah spasi ("TANJUNG REJO") */
   function sq(x){return String(x||"").toUpperCase().replace(/[^A-Z]/g,"")}
   function inDesa(d){return DESA.indexOf(String(d||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0}
-  if(!inDesa(desa)){var fd="",fi,ql;
+  if(!luar&&!wj.desa&&(!wj.kec||wj.kec==="WULUHAN")&&!inDesa(desa)){var fd="",fi,ql;
     for(fi=0;fi<L.length&&!fd;fi++){ql=sq(L[fi]);if(!ql)continue;DESA.forEach(function(D){if(!fd&&ql.indexOf(D)>=0)fd=D})}
     if(!fd){for(fi=0;fi<L.length&&!fd;fi++){ql=sq(L[fi]);if(ql.length<7)continue;
       DESA.forEach(function(D){if(fd||D.length<7)return;for(var w0=-1;w0<=1;w0++){var wl=D.length+w0;for(var s0=0;s0+wl<=ql.length;s0++){if(lev(ql.slice(s0,s0+wl),D)<=1){fd=D;return}}}})}}
@@ -1501,7 +1518,8 @@ function mergeKTP(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b){if(!o[k]||(k=
       put("stat",st);
       if(r.desaKtp){var best="",bd=9,k=r.desaKtp.replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,"").toLowerCase();
         DESA.forEach(function(x){var dd=lev(k,x.toLowerCase());if(dd<bd){bd=dd;best=x}});
-        if(bd<=2)put("desa",best);
+        var kk=r.kecKtp,batas=kk==="WULUHAN"?2:kk?-1:2;if(r.kecKtp)put("kec",tc(r.kecKtp));
+        if(bd<=batas)put("desa",best);
         else{var de=$(p+"_desa"),dl=$(p+"_desa_lain");
           if(de&&dl){de.value="LAINNYA";de.dispatchEvent(new Event("change",{bubbles:true}));
             dl.value=r.desaKtp.replace(/^(DESA|KELURAHAN|KEL\.?)\s+/,"");dl.classList.add("auto");de.classList.add("auto");n++;
