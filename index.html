@@ -1345,6 +1345,7 @@ function parseKTP(text){
   var dm=t.match(/(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4})/);
   if(dm){var da=+dm[1],mo=+dm[2],ye=+dm[3];if(da>=1&&da<=31&&mo>=1&&mo<=12&&ye>=1900&&ye<=2100)out.tgl=ye+"-"+pad(mo)+"-"+pad(da)}
   out.tmp=ktpClean(t.replace(/[\d].*$/,"").replace(/[,;]+\s*$/,"")).replace(/[^A-Za-z .'\-]/g,"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"").replace(/\s{2,}/g," ").trim().toUpperCase();   /* tempat lahir: tanpa titik/koma/tanda lain di awal atau akhir */
+  if(out.tmp&&out.tmp.length>=4&&out.tmp.length<=8&&lev(out.tmp,"JEMBER")<=2)out.tmp="JEMBER";
   var g=pick(/jenis\s*kelamin\s*[:;.\-]*\s*(\S+)/i)||fz("jeniskelamin").split(/\s/)[0];
   if(/perem/i.test(g))out.jk="P";else if(/laki/i.test(g))out.jk="L";
   else if(/PEREMPUAN/i.test(all))out.jk="P";else if(/LAKI[\s-]*LAKI/i.test(all))out.jk="L";
@@ -1407,7 +1408,7 @@ function parseKTP(text){
   if(!kec){for(var kl=0;kl<L.length&&!kec;kl++){if(/\bKUA\b|KANTOR|KABUPATEN|PROVINSI/i.test(L[kl]))continue;
       L[kl].split(/[\s:;]+/).forEach(function(tk){var u=tk.toUpperCase().replace(/[^A-Z]/g,"");if(!kec&&u.length>=6&&lev(u,"WULUHAN")<=2)kec="WULUHAN"})}}
   if(!kec&&DESA.indexOf(String(canon(desa,DESA)||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0)kec="WULUHAN";
-  desa=canon(desa,DESA);kec=canon(String(kec||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),["WULUHAN"]);kb=canon(kb,["JEMBER"]);
+  desa=canon(desa,DESA);kec=canon(String(kec||"").replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,""),["WULUHAN"]);if(kec&&kec.length>=5&&kec.length<=9&&lev(kec,"WULUHAN")<=2)kec="WULUHAN";kb=canon(kb,["JEMBER"]);
   /* desa kosong/keliru (mis. terbaca "WULUHAN" dari baris kecamatan): cari nama desa yang dikenal di seluruh teks, juga yang terpisah spasi ("TANJUNG REJO") */
   function sq(x){return String(x||"").toUpperCase().replace(/[^A-Z]/g,"")}
   function inDesa(d){return DESA.indexOf(String(d||"").replace(/^(DESA|KELURAHAN|KEL\.?)\s+/i,"").toUpperCase().trim())>=0}
